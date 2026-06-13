@@ -16,7 +16,7 @@ extension GetProgramExerciseEntityCollection on Isar {
 
 const ProgramExerciseEntitySchema = CollectionSchema(
   name: r'ProgramExerciseEntity',
-  id: -5520474977333876027,
+  id: 10005,
   properties: {
     r'dayId': PropertySchema(
       id: 0,

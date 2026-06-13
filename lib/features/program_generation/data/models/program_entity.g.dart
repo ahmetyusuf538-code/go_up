@@ -15,7 +15,7 @@ extension GetProgramEntityCollection on Isar {
 
 const ProgramEntitySchema = CollectionSchema(
   name: r'ProgramEntity',
-  id: -8068497185279465720,
+  id: 10003,
   properties: {
     r'createdAt': PropertySchema(
       id: 0,

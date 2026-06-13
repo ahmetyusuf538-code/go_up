@@ -16,7 +16,7 @@ extension GetWorkoutSessionEntityCollection on Isar {
 
 const WorkoutSessionEntitySchema = CollectionSchema(
   name: r'WorkoutSessionEntity',
-  id: -6069350179983245833,
+  id: 10006,
   properties: {
     r'completedAt': PropertySchema(
       id: 0,

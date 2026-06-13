@@ -73,10 +73,31 @@ class ExerciseLibraryScreen extends ConsumerWidget {
                 return const Center(
                     child: Text('Eslesen egzersiz bulunamadi'));
               }
-              return ListView.builder(
-                itemCount: filtered.length,
-                itemBuilder: (context, index) =>
-                    _ExerciseListItem(exercise: filtered[index]),
+              return Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                    child: Row(
+                      children: [
+                        Text('${filtered.length} egzersiz',
+                          style: TextStyle(fontSize: 12, color: Colors.grey.shade600, fontWeight: FontWeight.w500),
+                        ),
+                        const Spacer(),
+                        Text('${exercises.length} toplam',
+                          style: TextStyle(fontSize: 12, color: Colors.grey.shade400),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: ListView.builder(
+                      itemCount: filtered.length,
+                      padding: const EdgeInsets.only(bottom: 16),
+                      itemBuilder: (context, index) =>
+                          _ExerciseListItem(exercise: filtered[index]),
+                    ),
+                  ),
+                ],
               );
             },
             loading: () => const Center(child: CircularProgressIndicator()),
@@ -120,52 +141,122 @@ class _ExerciseListItem extends StatelessWidget {
   final Exercise exercise;
   const _ExerciseListItem({required this.exercise});
 
+  Color _categoryColor(ExerciseCategory c) {
+    switch (c) {
+      case ExerciseCategory.chest: return Colors.red;
+      case ExerciseCategory.back: return Colors.blue;
+      case ExerciseCategory.legs: return Colors.orange;
+      case ExerciseCategory.shoulders: return Colors.purple;
+      case ExerciseCategory.arms: return Colors.teal;
+      case ExerciseCategory.core: return Colors.brown;
+      case ExerciseCategory.mobility: return Colors.green;
+      case ExerciseCategory.pelvicFloor: return Colors.pink;
+    }
+  }
+
+  IconData _categoryIcon(ExerciseCategory c) {
+    switch (c) {
+      case ExerciseCategory.chest:
+      case ExerciseCategory.back:
+      case ExerciseCategory.shoulders:
+        return Icons.accessibility_new;
+      case ExerciseCategory.legs: return Icons.directions_run;
+      case ExerciseCategory.arms: return Icons.fitness_center;
+      case ExerciseCategory.core: return Icons.self_improvement;
+      case ExerciseCategory.mobility: return Icons.accessibility;
+      case ExerciseCategory.pelvicFloor: return Icons.health_and_safety;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final catColor = _categoryColor(exercise.category);
+
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      child: ListTile(
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        title: Row(
-          children: [
-            Expanded(
-              child: Text(exercise.name,
-                  style: const TextStyle(fontWeight: FontWeight.bold)),
-            ),
-            if (exercise.isCompound)
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.secondary,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Text('Bilesik',
-                    style: TextStyle(color: Colors.white, fontSize: 12)),
-              ),
-          ],
-        ),
-        subtitle: Text(
-          '${_catLabel(exercise.category)} | ${_diffLabel(exercise.difficulty)} | ${_eqLabel(exercise.equipment)}',
-          style: TextStyle(
-              color: AppColors.onSurface.withAlpha(179), fontSize: 13),
-        ),
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
         onTap: () => context.push('/exercises/${exercise.id}'),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              Container(
+                width: 44, height: 44,
+                decoration: BoxDecoration(
+                  color: catColor.withAlpha(30),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(_categoryIcon(exercise.category), color: catColor, size: 22),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(exercise.name,
+                            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                            maxLines: 1, overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (exercise.isCompound)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: AppColors.secondary.withAlpha(25),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: const Text('Bilesik',
+                              style: TextStyle(color: AppColors.secondary, fontSize: 10, fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        _tag(exercise.category.name, catColor),
+                        const SizedBox(width: 6),
+                        _tag(_diffLabel(exercise.difficulty), _diffColor(exercise.difficulty)),
+                        const SizedBox(width: 6),
+                        Icon(Icons.local_fire_department, size: 12, color: Colors.grey.shade500),
+                        const SizedBox(width: 2),
+                        Text('${exercise.caloriePerMinute.toStringAsFixed(0)} kcal/dk',
+                          style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                        ),
+                        const Spacer(),
+                        Icon(Icons.chevron_right, size: 16, color: Colors.grey.shade400),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 
-  String _catLabel(ExerciseCategory c) {
-    switch (c) {
-      case ExerciseCategory.chest: return 'Gogus';
-      case ExerciseCategory.back: return 'Sirt';
-      case ExerciseCategory.legs: return 'Bacak';
-      case ExerciseCategory.shoulders: return 'Omuz';
-      case ExerciseCategory.arms: return 'Kol';
-      case ExerciseCategory.core: return 'Core';
-      case ExerciseCategory.mobility: return 'Mobilite';
-      case ExerciseCategory.pelvicFloor: return 'Pelvik';
+  Widget _tag(String label, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(
+        color: color.withAlpha(20),
+        borderRadius: BorderRadius.circular(3),
+      ),
+      child: Text(label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w500, color: color)),
+    );
+  }
+
+  Color _diffColor(DifficultyLevel d) {
+    switch (d) {
+      case DifficultyLevel.beginner: return Colors.green;
+      case DifficultyLevel.intermediate: return Colors.orange;
+      case DifficultyLevel.advanced: return Colors.red;
     }
   }
 
@@ -174,17 +265,6 @@ class _ExerciseListItem extends StatelessWidget {
       case DifficultyLevel.beginner: return 'Baslangic';
       case DifficultyLevel.intermediate: return 'Orta';
       case DifficultyLevel.advanced: return 'Ileri';
-    }
-  }
-
-  String _eqLabel(EquipmentType e) {
-    switch (e) {
-      case EquipmentType.bodyweight: return 'Vucut';
-      case EquipmentType.dumbbell: return 'Dambil';
-      case EquipmentType.barbell: return 'Barbell';
-      case EquipmentType.resistanceBand: return 'Bant';
-      case EquipmentType.machine: return 'Makine';
-      case EquipmentType.kettlebell: return 'Kettlebell';
     }
   }
 }

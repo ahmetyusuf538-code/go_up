@@ -15,7 +15,7 @@ extension GetSetLogEntityCollection on Isar {
 
 const SetLogEntitySchema = CollectionSchema(
   name: r'SetLogEntity',
-  id: -6712222618442144819,
+  id: 10007,
   properties: {
     r'completed': PropertySchema(
       id: 0,
