@@ -119,7 +119,7 @@ class _ProfileCard extends StatelessWidget {
             ),
             IconButton(
               icon: const Icon(Icons.edit, size: 20),
-              onPressed: () => context.go('/onboarding'),
+              onPressed: () => context.push('/profile/edit'),
               tooltip: 'Profili Duzenle',
             ),
           ],
@@ -172,7 +172,7 @@ class _MissingProfileCard extends StatelessWidget {
               ),
             ),
             ElevatedButton(
-              onPressed: () => context.go('/onboarding'),
+              onPressed: () => context.push('/profile/edit'),
               child: const Text('Olustur'),
             ),
           ],

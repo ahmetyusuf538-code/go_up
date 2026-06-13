@@ -16,7 +16,7 @@ extension GetBodyMeasurementEntityCollection on Isar {
 
 const BodyMeasurementEntitySchema = CollectionSchema(
   name: r'BodyMeasurementEntity',
-  id: 10008,
+  id: 6040660647702983784,
   properties: {
     r'arm': PropertySchema(
       id: 0,

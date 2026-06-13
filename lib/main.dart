@@ -6,6 +6,8 @@ import 'features/splash/presentation/screens/splash_screen.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/auth/presentation/screens/register_screen.dart';
 import 'features/onboarding/presentation/screens/onboarding_screen.dart';
+import 'features/profile/presentation/screens/profile_screen.dart';
+import 'features/profile/presentation/screens/profile_edit_screen.dart';
 import 'features/program_generation/presentation/screens/workout_day_screen.dart';
 import 'features/exercise_library/presentation/screens/exercise_detail_screen.dart';
 import 'features/progress/presentation/screens/add_measurement_screen.dart';
@@ -45,6 +47,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
       GoRoute(path: '/main', builder: (_, _) => MainShell(key: MainShell.shellKey)),
       GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
+      GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
+      GoRoute(path: '/profile/edit', builder: (_, _) => const ProfileEditScreen()),
       GoRoute(path: '/program/day/:id', builder: (_, s) =>
         WorkoutDayScreen(dayId: int.parse(s.pathParameters['id']!))),
       GoRoute(path: '/exercises/:id', builder: (_, s) =>

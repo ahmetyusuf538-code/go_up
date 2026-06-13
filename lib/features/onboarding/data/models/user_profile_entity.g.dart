@@ -15,7 +15,7 @@ extension GetUserProfileEntityCollection on Isar {
 
 const UserProfileEntitySchema = CollectionSchema(
   name: r'UserProfileEntity',
-  id: 10001,
+  id: -588086384777568406,
   properties: {
     r'activityLevel': PropertySchema(
       id: 0,

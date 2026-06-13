@@ -75,26 +75,49 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           const BodyPainScreen(),
         ],
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: ElevatedButton(
-          onPressed: state.isLoading
-              ? null
-              : () async {
-                  if (state.currentStep < 4) {
-                    notifier.nextStep();
-                    _goToPage(state.currentStep + 1);
-                  } else {
-                    await notifier.completeOnboarding();
-                    if (context.mounted) {
-                      context.go('/main');
-                    }
-                  }
-                },
-          child: state.isLoading
-              ? const CircularProgressIndicator()
-              : Text(state.currentStep < 4 ? 'Devam' : 'Tamamla'),
-        ),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (state.error != null)
+            Container(
+              width: double.infinity,
+              color: Colors.red.shade50,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: Row(
+                children: [
+                  const Icon(Icons.error_outline, color: Colors.red, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(state.error!,
+                        style: const TextStyle(color: Colors.red, fontSize: 13)),
+                  ),
+                ],
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: ElevatedButton(
+              onPressed: state.isLoading
+                  ? null
+                  : () async {
+                      if (state.currentStep < 4) {
+                        notifier.nextStep();
+                        _goToPage(state.currentStep + 1);
+                      } else {
+                        await notifier.completeOnboarding();
+                        if (!mounted) return;
+                        final currentState = ref.read(onboardingNotifierProvider);
+                        if (currentState.error == null && context.mounted) {
+                          context.go('/main');
+                        }
+                      }
+                    },
+              child: state.isLoading
+                  ? const CircularProgressIndicator()
+                  : Text(state.currentStep < 4 ? 'Devam' : 'Tamamla'),
+            ),
+          ),
+        ],
       ),
     );
   }

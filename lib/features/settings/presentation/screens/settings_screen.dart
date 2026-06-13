@@ -15,10 +15,10 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(
         children: [
           ListTile(
-            leading: const Icon(Icons.refresh),
-            title: const Text('Profili Duzenle'),
-            subtitle: const Text('Onboarding bilgilerini guncelle'),
-            onTap: () => context.go('/onboarding'),
+            leading: const Icon(Icons.person),
+            title: const Text('Profilim'),
+            subtitle: const Text('Profil bilgilerini goruntule ve duzenle'),
+            onTap: () => context.push('/profile'),
           ),
           const Divider(),
           ListTile(

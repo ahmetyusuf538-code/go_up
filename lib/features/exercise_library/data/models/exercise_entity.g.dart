@@ -15,7 +15,7 @@ extension GetExerciseEntityCollection on Isar {
 
 const ExerciseEntitySchema = CollectionSchema(
   name: r'ExerciseEntity',
-  id: 10002,
+  id: -1061429956440164644,
   properties: {
     r'caloriePerMinute': PropertySchema(
       id: 0,
@@ -115,7 +115,7 @@ const ExerciseEntitySchema = CollectionSchema(
   idName: r'id',
   indexes: {
     r'exerciseId': IndexSchema(
-      id: 20001,
+      id: -5431545612219001672,
       name: r'exerciseId',
       unique: true,
       replace: false,

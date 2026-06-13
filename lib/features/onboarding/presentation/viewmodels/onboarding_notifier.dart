@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/auth/auth_service.dart';
+import '../../../../core/data/isar_database.dart';
 import '../../../../core/domain/enums.dart';
 import '../../data/repositories/user_profile_repository_impl.dart';
 import '../../domain/models/user_profile.dart';
@@ -52,6 +53,21 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
 
   Future<void> completeOnboarding() async {
     state = state.copyWith(isLoading: true, error: null);
+
+    if (_data.age < 10 || _data.age > 120) {
+      state = state.copyWith(isLoading: false,
+          error: 'Lutfen gecerli bir yas girin (10-120)');
+      return;
+    }
+
+    try {
+      await IsarDatabase.instance;
+    } catch (e) {
+      state = state.copyWith(isLoading: false,
+          error: 'Veritabani baslatilamadi: $e');
+      return;
+    }
+
     try {
       final profile = UserProfile(
         age: _data.age,
@@ -64,14 +80,18 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
         location: _data.location,
         daysPerWeek: _data.daysPerWeek,
         sessionDuration: _data.sessionDuration,
-        painRegions: _data.painRegions.entries.where((e) => e.value).map((e) => e.key).toList(),
+        painRegions: _data.painRegions.entries
+            .where((e) => e.value)
+            .map((e) => e.key)
+            .toList(),
       );
       await _repository.saveUserProfile(profile);
       await _repository.setOnboardingCompleted(true);
       await AuthService().setOnboardingDone();
-      state = state.copyWith(isLoading: false);
+      state = state.copyWith(isLoading: false, error: null);
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false,
+          error: 'Kayit basarisiz: ${e.toString()}');
     }
   }
 }

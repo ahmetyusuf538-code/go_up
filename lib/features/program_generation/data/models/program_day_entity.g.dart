@@ -15,7 +15,7 @@ extension GetProgramDayEntityCollection on Isar {
 
 const ProgramDayEntitySchema = CollectionSchema(
   name: r'ProgramDayEntity',
-  id: 10004,
+  id: -733685422232432790,
   properties: {
     r'dayNumber': PropertySchema(
       id: 0,

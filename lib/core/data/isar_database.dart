@@ -11,33 +11,42 @@ import '../../features/progress/data/models/body_measurement_entity.dart';
 
 class IsarDatabase {
   static Isar? _instance;
+  static bool _opening = false;
 
   static Future<Isar> get instance async {
     if (_instance != null) return _instance!;
 
-    String dirPath;
-    try {
-      final dir = await getApplicationDocumentsDirectory();
-      dirPath = dir.path;
-    } catch (_) {
-      dirPath = '.';
+    if (_opening) {
+      while (_opening) {
+        await Future.delayed(const Duration(milliseconds: 50));
+        if (_instance != null) return _instance!;
+      }
     }
+    _opening = true;
 
-    _instance = await Isar.open(
-      [
-        UserProfileEntitySchema,
-        ExerciseEntitySchema,
-        ProgramEntitySchema,
-        ProgramDayEntitySchema,
-        ProgramExerciseEntitySchema,
-        WorkoutSessionEntitySchema,
-        SetLogEntitySchema,
-        BodyMeasurementEntitySchema,
-      ],
-      directory: dirPath,
-      maxSizeMiB: 256,
-    );
-    return _instance!;
+    try {
+      String dirPath;
+      try {
+        final dir = await getApplicationDocumentsDirectory();
+        dirPath = dir.path;
+      } catch (_) {
+        dirPath = '.';
+      }
+
+      _instance = await Isar.open(
+        [
+          UserProfileEntitySchema, ExerciseEntitySchema, ProgramEntitySchema,
+          ProgramDayEntitySchema, ProgramExerciseEntitySchema,
+          WorkoutSessionEntitySchema, SetLogEntitySchema,
+          BodyMeasurementEntitySchema,
+        ],
+        directory: dirPath,
+        maxSizeMiB: 256,
+      );
+      return _instance!;
+    } finally {
+      _opening = false;
+    }
   }
 
   static Future<void> close() async {
