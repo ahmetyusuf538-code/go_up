@@ -18,12 +18,19 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   }
 
   Future<void> _check() async {
-    await AuthService().init();
+    final auth = AuthService();
+    await auth.init();
     if (!mounted) return;
-    final isLoggedIn = AuthService().isLoggedIn;
-    if (mounted) {
-      context.go(isLoggedIn ? '/main' : '/login');
+
+    final isLoggedIn = auth.isLoggedIn;
+    if (!isLoggedIn) {
+      if (mounted) context.go('/login');
+      return;
     }
+
+    final onboardingDone = await auth.isOnboardingDone();
+    if (!mounted) return;
+    context.go(onboardingDone ? '/main' : '/onboarding');
   }
 
   @override

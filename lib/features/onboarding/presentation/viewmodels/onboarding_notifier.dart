@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/auth/auth_service.dart';
 import '../../../../core/domain/enums.dart';
 import '../../data/repositories/user_profile_repository_impl.dart';
 import '../../domain/models/user_profile.dart';
@@ -67,6 +68,7 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
       );
       await _repository.saveUserProfile(profile);
       await _repository.setOnboardingCompleted(true);
+      await AuthService().setOnboardingDone();
       state = state.copyWith(isLoading: false);
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());

@@ -65,9 +65,6 @@ class ExerciseLibraryScreen extends ConsumerWidget {
         Expanded(
           child: exercisesAsync.when(
             data: (exercises) {
-              ref
-                  .read(exerciseSearchProvider.notifier)
-                  .setExercises(exercises);
               final filtered = searchState.filtered;
               if (filtered.isEmpty) {
                 return const Center(

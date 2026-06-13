@@ -33,11 +33,11 @@ class GenerateProgramUseCase {
       throw Exception('Bu profilde program olusturulamadi');
     }
 
-    final warmupExercises = allExercises
+    final warmupExercises = filtered
         .where((e) => e.category == ExerciseCategory.mobility && e.difficulty == DifficultyLevel.beginner)
         .take(5)
         .toList();
-    final cooldownExercises = allExercises
+    final cooldownExercises = filtered
         .where((e) => e.category == ExerciseCategory.mobility && e.priority >= 3)
         .take(5)
         .toList();

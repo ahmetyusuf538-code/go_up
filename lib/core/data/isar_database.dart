@@ -20,7 +20,7 @@ class IsarDatabase {
       final dir = await getApplicationDocumentsDirectory();
       dirPath = dir.path;
     } catch (_) {
-      dirPath = '';
+      dirPath = '.';
     }
 
     _instance = await Isar.open(

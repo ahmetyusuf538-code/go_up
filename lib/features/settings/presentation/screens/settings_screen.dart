@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../auth/presentation/viewmodels/auth_notifier.dart';
+import '../../../program_generation/data/repositories/program_repository_impl.dart';
+import '../../../exercise_library/data/repositories/exercise_repository_impl.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -44,10 +46,21 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               );
               if (confirm == true && context.mounted) {
-                context.pop();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Program sifirlandi')),
-                );
+                try {
+                  final repo = ProgramRepositoryImpl(
+                    exerciseRepository: ExerciseRepositoryImpl(),
+                  );
+                  final program = await repo.getActiveProgram();
+                  if (program != null) {
+                    await repo.deleteProgram(program.id);
+                  }
+                } catch (_) {}
+                if (context.mounted) {
+                  context.pop();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Program sifirlandi')),
+                  );
+                }
               }
             },
           ),

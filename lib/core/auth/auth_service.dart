@@ -7,6 +7,7 @@ class AuthService {
 
   static const _emailKey = 'auth_email';
   static const _passKey = 'auth_pass';
+  static const _onboardingKey = 'onboarding_done';
 
   String? _email;
   bool _initialized = false;
@@ -21,12 +22,20 @@ class AuthService {
     _initialized = true;
   }
 
+  Future<bool> isOnboardingDone() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_onboardingKey) ?? false;
+  }
+
+  Future<void> setOnboardingDone() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_onboardingKey, true);
+  }
+
   Future<bool> register(String email, String password) async {
     final prefs = await SharedPreferences.getInstance();
     final existing = prefs.getString(_emailKey);
-    if (existing != null && existing != email) {
-      return false;
-    }
+    if (existing != null && existing != email) return false;
     await prefs.setString(_emailKey, email.trim());
     await prefs.setString(_passKey, password);
     _email = email.trim();
@@ -49,5 +58,9 @@ class AuthService {
 
   Future<void> logout() async {
     _email = null;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_emailKey);
+    await prefs.remove(_passKey);
+    await prefs.remove(_onboardingKey);
   }
 }

@@ -10,10 +10,10 @@ class AuthState {
 
   const AuthState({this.status = AuthStatus.unknown, this.email, this.error});
 
-  AuthState copyWith({AuthStatus? status, String? email, String? error}) {
+  AuthState copyWith({AuthStatus? status, String? email, String? error, bool clearEmail = false}) {
     return AuthState(
       status: status ?? this.status,
-      email: email ?? this.email,
+      email: clearEmail ? null : (email ?? this.email),
       error: error,
     );
   }
@@ -64,7 +64,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   Future<void> logout() async {
     await _auth.logout();
-    state = state.copyWith(status: AuthStatus.loggedOut, email: null, error: null);
+    state = state.copyWith(status: AuthStatus.loggedOut, clearEmail: true, error: null);
   }
 }
 

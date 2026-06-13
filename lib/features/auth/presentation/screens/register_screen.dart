@@ -57,7 +57,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Widget build(BuildContext context) {
     ref.listen(authProvider, (_, state) {
       if (state.status == AuthStatus.loggedIn) {
-        context.go('/main');
+        context.go('/onboarding');
       }
     });
 

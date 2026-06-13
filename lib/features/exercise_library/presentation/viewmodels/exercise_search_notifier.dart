@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/domain/enums.dart';
 import '../../domain/models/exercise.dart';
+import 'exercise_library_notifier.dart';
 
 class ExerciseSearchState {
   final String query;
@@ -69,5 +70,11 @@ class ExerciseSearchNotifier extends StateNotifier<ExerciseSearchState> {
 
 final exerciseSearchProvider =
     StateNotifierProvider<ExerciseSearchNotifier, ExerciseSearchState>((ref) {
-  return ExerciseSearchNotifier();
+  final notifier = ExerciseSearchNotifier();
+  ref.listen(exerciseLibraryProvider, (_, next) {
+    if (next.hasValue) {
+      notifier.setExercises(next.value!);
+    }
+  });
+  return notifier;
 });
