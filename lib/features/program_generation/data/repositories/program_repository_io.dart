@@ -18,7 +18,8 @@ class ProgramRepositoryImpl implements ProgramRepository {
 
   @override
   Future<Program?> getActiveProgram() async {
-    final isar = await IsarDatabase.instance;
+    try {
+      final isar = await IsarDatabase.instance;
     final programEntity = await isar.programEntitys
         .filter()
         .isActiveEqualTo(true)
@@ -52,10 +53,14 @@ class ProgramRepositoryImpl implements ProgramRepository {
     }).toList());
 
     return _mapProgramToDomain(programEntity, days);
+    } catch (_) {
+      return null;
+    }
   }
 
   @override
   Future<void> saveProgram(Program program) async {
+    try {
     final isar = await IsarDatabase.instance;
     await isar.writeTxn(() async {
       // Deactivate old program
@@ -83,6 +88,7 @@ class ProgramRepositoryImpl implements ProgramRepository {
         }
       }
     });
+    } catch (_) {}
   }
 
   @override

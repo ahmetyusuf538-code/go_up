@@ -8,10 +8,14 @@ import '../models/user_profile_entity.dart';
 class UserProfileRepositoryImpl implements UserProfileRepository {
   @override
   Future<UserProfile?> getUserProfile() async {
-    final isar = await IsarDatabase.instance;
-    final entity = await isar.userProfileEntitys.get(1);
-    if (entity == null) return null;
-    return _mapToDomain(entity);
+    try {
+      final isar = await IsarDatabase.instance;
+      final entity = await isar.userProfileEntitys.get(1);
+      if (entity == null) return null;
+      return _mapToDomain(entity);
+    } catch (_) {
+      return null;
+    }
   }
 
   @override
@@ -25,8 +29,12 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
 
   @override
   Future<bool> hasCompletedOnboarding() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool('onboarding_completed') ?? false;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getBool('onboarding_completed') ?? false;
+    } catch (_) {
+      return false;
+    }
   }
 
   @override

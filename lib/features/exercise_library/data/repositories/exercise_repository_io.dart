@@ -9,18 +9,26 @@ import '../sources/exercise_seed_loader.dart';
 class ExerciseRepositoryImpl implements ExerciseRepository {
   @override
   Future<List<Exercise>> getAllExercises() async {
-    await ExerciseSeedLoader.loadIfNeeded();
-    final isar = await IsarDatabase.instance;
-    final entities = await isar.exerciseEntitys.where().findAll();
-    return entities.map(_mapToDomain).toList();
+    try {
+      await ExerciseSeedLoader.loadIfNeeded();
+      final isar = await IsarDatabase.instance;
+      final entities = await isar.exerciseEntitys.where().findAll();
+      return entities.map(_mapToDomain).toList();
+    } catch (_) {
+      return [];
+    }
   }
 
   @override
   Future<Exercise?> getExerciseById(String id) async {
-    await ExerciseSeedLoader.loadIfNeeded();
-    final isar = await IsarDatabase.instance;
-    final entity = await isar.exerciseEntitys.where().exerciseIdEqualTo(id).findFirst();
-    return entity != null ? _mapToDomain(entity) : null;
+    try {
+      await ExerciseSeedLoader.loadIfNeeded();
+      final isar = await IsarDatabase.instance;
+      final entity = await isar.exerciseEntitys.where().exerciseIdEqualTo(id).findFirst();
+      return entity != null ? _mapToDomain(entity) : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   @override

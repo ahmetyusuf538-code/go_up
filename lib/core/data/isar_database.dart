@@ -1,6 +1,5 @@
 import 'package:isar/isar.dart';
 import 'package:path_provider/path_provider.dart';
-
 import '../../features/onboarding/data/models/user_profile_entity.dart';
 import '../../features/exercise_library/data/models/exercise_entity.dart';
 import '../../features/program_generation/data/models/program_entity.dart';
@@ -15,7 +14,15 @@ class IsarDatabase {
 
   static Future<Isar> get instance async {
     if (_instance != null) return _instance!;
-    final dir = await getApplicationDocumentsDirectory();
+
+    String dirPath;
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      dirPath = dir.path;
+    } catch (_) {
+      dirPath = '';
+    }
+
     _instance = await Isar.open(
       [
         UserProfileEntitySchema,
@@ -27,7 +34,8 @@ class IsarDatabase {
         SetLogEntitySchema,
         BodyMeasurementEntitySchema,
       ],
-      directory: dir.path,
+      directory: dirPath,
+      maxSizeMiB: 256,
     );
     return _instance!;
   }
