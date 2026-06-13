@@ -1,0 +1,124 @@
+{
+  "experienceRules": {
+    "BEGINNER": {
+      "maxDaysPerWeek": 3,
+      "setsRange": [2, 3],
+      "repsRange": "10-15",
+      "restSeconds": 60,
+      "splitType": "FULL_BODY"
+    },
+    "INTERMEDIATE": {
+      "maxDaysPerWeek": 4,
+      "setsRange": [3, 4],
+      "repsRange": "8-12",
+      "restSeconds": 90,
+      "splitType": "UPPER_LOWER"
+    },
+    "ADVANCED": {
+      "maxDaysPerWeek": 6,
+      "setsRange": [4, 5],
+      "repsRange": "6-12",
+      "restSeconds": 120,
+      "splitType": "PUSH_PULL_LEGS"
+    }
+  },
+  "goalRules": {
+    "LOSE_WEIGHT": {
+      "repRange": "12-15",
+      "restSeconds": 45,
+      "includeCardio": true
+    },
+    "BUILD_MUSCLE": {
+      "repRange": "8-12",
+      "restSeconds": 90,
+      "includeCardio": false
+    },
+    "GAIN_STRENGTH": {
+      "repRange": "4-6",
+      "restSeconds": 120,
+      "includeCardio": false
+    },
+    "GENERAL_HEALTH": {
+      "repRange": "10-15",
+      "restSeconds": 60,
+      "includeCardio": true
+    },
+    "MOBILITY": {
+      "repRange": "10-15",
+      "restSeconds": 60,
+      "focusOnMobility": true
+    },
+    "PELVIC_HEALTH": {
+      "repRange": "10-15",
+      "restSeconds": 60,
+      "focusOnPelvic": true
+    }
+  },
+  "locationRules": {
+    "HOME": {
+      "allowedEquipment": ["BODYWEIGHT", "RESISTANCE_BAND", "DUMBBELL"]
+    },
+    "GYM": {
+      "allowedEquipment": ["BODYWEIGHT", "DUMBBELL", "BARBELL", "KETTLEBELL", "MACHINE", "RESISTANCE_BAND", "CABLE", "BENCH", "BALL", "FOAM_ROLLER"]
+    }
+  },
+  "durationRules": {
+    "20": {
+      "maxExercises": 4,
+      "maxSetsPerExercise": 2
+    },
+    "30": {
+      "maxExercises": 5,
+      "maxSetsPerExercise": 3
+    },
+    "45": {
+      "maxExercises": 6,
+      "maxSetsPerExercise": 3
+    },
+    "60": {
+      "maxExercises": 7,
+      "maxSetsPerExercise": 4
+    },
+    "90": {
+      "maxExercises": 9,
+      "maxSetsPerExercise": 4
+    }
+  },
+  "safetyRules": {
+    "painContraindications": {
+      "LOWER_BACK": ["ex_back_005", "ex_legs_003", "ex_legs_004"],
+      "SHOULDER": ["ex_shoulder_004", "ex_chest_003", "ex_shoulder_006"],
+      "KNEE": ["ex_legs_002", "ex_legs_003", "ex_legs_004", "ex_cardio_002"],
+      "NECK": ["ex_back_007", "ex_shoulder_008"],
+      "ELBOW": ["ex_arms_005", "ex_arms_007", "ex_chest_005"],
+      "WRIST": ["ex_chest_001", "ex_chest_004", "ex_shoulder_005"],
+      "HIP": ["ex_legs_002", "ex_legs_007", "ex_mobility_004"],
+      "ANKLE": ["ex_legs_005", "ex_cardio_002", "ex_cardio_005"]
+    }
+  },
+  "splitTemplates": {
+    "FULL_BODY": {
+      "3": ["FULL_BODY", "REST", "FULL_BODY", "REST", "FULL_BODY", "REST", "REST"]
+    },
+    "UPPER_LOWER": {
+      "4": ["UPPER", "LOWER", "REST", "UPPER", "LOWER", "REST", "REST"]
+    },
+    "PUSH_PULL_LEGS": {
+      "5": ["PUSH", "PULL", "LEGS", "REST", "UPPER", "LOWER", "REST"],
+      "6": ["PUSH", "PULL", "LEGS", "PUSH", "PULL", "LEGS", "REST"]
+    }
+  },
+  "muscleGroupFocus": {
+    "UPPER": ["CHEST", "BACK", "SHOULDERS", "ARMS"],
+    "LOWER": ["LEGS", "GLUTES", "CALVES"],
+    "PUSH": ["CHEST", "SHOULDERS", "TRICEPS"],
+    "PULL": ["BACK", "BICEPS", "FOREARMS"],
+    "LEGS": ["LEGS", "GLUTES", "CALVES"],
+    "FULL_BODY": ["CHEST", "BACK", "LEGS", "SHOULDERS", "ARMS", "CORE"],
+    "PELVIC_CORE": ["PELVIC_FLOOR", "CORE", "GLUTES"],
+    "PELVIC_MOBILITY": ["PELVIC_FLOOR", "HIP_FLEXORS", "CORE", "GLUTES"],
+    "MOBILITY_FULL": ["CORE", "HIP_FLEXORS", "SHOULDERS", "BACK", "HAMSTRINGS"],
+    "MOBILITY_UPPER": ["SHOULDERS", "BACK", "FOREARMS"],
+    "MOBILITY_LOWER": ["HIP_FLEXORS", "HAMSTRINGS", "CALVES", "CORE"]
+  }
+}

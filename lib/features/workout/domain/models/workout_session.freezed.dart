@@ -1,0 +1,319 @@
+// coverage:ignore-file
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'workout_session.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+T _$identity<T>(T value) => value;
+
+final _privateConstructorUsedError = UnsupportedError(
+    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
+
+/// @nodoc
+mixin _$WorkoutSession {
+  int get id => throw _privateConstructorUsedError;
+  int get programId => throw _privateConstructorUsedError;
+  int get dayId => throw _privateConstructorUsedError;
+  DateTime get startedAt => throw _privateConstructorUsedError;
+  DateTime? get completedAt => throw _privateConstructorUsedError;
+  bool get isCompleted => throw _privateConstructorUsedError;
+  int get durationSeconds => throw _privateConstructorUsedError;
+  int get totalSetsCompleted => throw _privateConstructorUsedError;
+  List<SetLog> get setLogs => throw _privateConstructorUsedError;
+
+  @JsonKey(ignore: true)
+  $WorkoutSessionCopyWith<WorkoutSession> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $WorkoutSessionCopyWith<$Res> {
+  factory $WorkoutSessionCopyWith(
+          WorkoutSession value, $Res Function(WorkoutSession) then) =
+      _$WorkoutSessionCopyWithImpl<$Res, WorkoutSession>;
+  @useResult
+  $Res call(
+      {int id,
+      int programId,
+      int dayId,
+      DateTime startedAt,
+      DateTime? completedAt,
+      bool isCompleted,
+      int durationSeconds,
+      int totalSetsCompleted,
+      List<SetLog> setLogs});
+}
+
+/// @nodoc
+class _$WorkoutSessionCopyWithImpl<$Res, $Val extends WorkoutSession>
+    implements $WorkoutSessionCopyWith<$Res> {
+  _$WorkoutSessionCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? programId = null,
+    Object? dayId = null,
+    Object? startedAt = null,
+    Object? completedAt = freezed,
+    Object? isCompleted = null,
+    Object? durationSeconds = null,
+    Object? totalSetsCompleted = null,
+    Object? setLogs = null,
+  }) {
+    return _then(_value.copyWith(
+      id: null == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as int,
+      programId: null == programId
+          ? _value.programId
+          : programId // ignore: cast_nullable_to_non_nullable
+              as int,
+      dayId: null == dayId
+          ? _value.dayId
+          : dayId // ignore: cast_nullable_to_non_nullable
+              as int,
+      startedAt: null == startedAt
+          ? _value.startedAt
+          : startedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime,
+      completedAt: freezed == completedAt
+          ? _value.completedAt
+          : completedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      isCompleted: null == isCompleted
+          ? _value.isCompleted
+          : isCompleted // ignore: cast_nullable_to_non_nullable
+              as bool,
+      durationSeconds: null == durationSeconds
+          ? _value.durationSeconds
+          : durationSeconds // ignore: cast_nullable_to_non_nullable
+              as int,
+      totalSetsCompleted: null == totalSetsCompleted
+          ? _value.totalSetsCompleted
+          : totalSetsCompleted // ignore: cast_nullable_to_non_nullable
+              as int,
+      setLogs: null == setLogs
+          ? _value.setLogs
+          : setLogs // ignore: cast_nullable_to_non_nullable
+              as List<SetLog>,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$WorkoutSessionImplCopyWith<$Res>
+    implements $WorkoutSessionCopyWith<$Res> {
+  factory _$$WorkoutSessionImplCopyWith(_$WorkoutSessionImpl value,
+          $Res Function(_$WorkoutSessionImpl) then) =
+      __$$WorkoutSessionImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call(
+      {int id,
+      int programId,
+      int dayId,
+      DateTime startedAt,
+      DateTime? completedAt,
+      bool isCompleted,
+      int durationSeconds,
+      int totalSetsCompleted,
+      List<SetLog> setLogs});
+}
+
+/// @nodoc
+class __$$WorkoutSessionImplCopyWithImpl<$Res>
+    extends _$WorkoutSessionCopyWithImpl<$Res, _$WorkoutSessionImpl>
+    implements _$$WorkoutSessionImplCopyWith<$Res> {
+  __$$WorkoutSessionImplCopyWithImpl(
+      _$WorkoutSessionImpl _value, $Res Function(_$WorkoutSessionImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? programId = null,
+    Object? dayId = null,
+    Object? startedAt = null,
+    Object? completedAt = freezed,
+    Object? isCompleted = null,
+    Object? durationSeconds = null,
+    Object? totalSetsCompleted = null,
+    Object? setLogs = null,
+  }) {
+    return _then(_$WorkoutSessionImpl(
+      id: null == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as int,
+      programId: null == programId
+          ? _value.programId
+          : programId // ignore: cast_nullable_to_non_nullable
+              as int,
+      dayId: null == dayId
+          ? _value.dayId
+          : dayId // ignore: cast_nullable_to_non_nullable
+              as int,
+      startedAt: null == startedAt
+          ? _value.startedAt
+          : startedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime,
+      completedAt: freezed == completedAt
+          ? _value.completedAt
+          : completedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      isCompleted: null == isCompleted
+          ? _value.isCompleted
+          : isCompleted // ignore: cast_nullable_to_non_nullable
+              as bool,
+      durationSeconds: null == durationSeconds
+          ? _value.durationSeconds
+          : durationSeconds // ignore: cast_nullable_to_non_nullable
+              as int,
+      totalSetsCompleted: null == totalSetsCompleted
+          ? _value.totalSetsCompleted
+          : totalSetsCompleted // ignore: cast_nullable_to_non_nullable
+              as int,
+      setLogs: null == setLogs
+          ? _value._setLogs
+          : setLogs // ignore: cast_nullable_to_non_nullable
+              as List<SetLog>,
+    ));
+  }
+}
+
+/// @nodoc
+
+class _$WorkoutSessionImpl implements _WorkoutSession {
+  const _$WorkoutSessionImpl(
+      {required this.id,
+      required this.programId,
+      required this.dayId,
+      required this.startedAt,
+      this.completedAt,
+      required this.isCompleted,
+      required this.durationSeconds,
+      required this.totalSetsCompleted,
+      required final List<SetLog> setLogs})
+      : _setLogs = setLogs;
+
+  @override
+  final int id;
+  @override
+  final int programId;
+  @override
+  final int dayId;
+  @override
+  final DateTime startedAt;
+  @override
+  final DateTime? completedAt;
+  @override
+  final bool isCompleted;
+  @override
+  final int durationSeconds;
+  @override
+  final int totalSetsCompleted;
+  final List<SetLog> _setLogs;
+  @override
+  List<SetLog> get setLogs {
+    if (_setLogs is EqualUnmodifiableListView) return _setLogs;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_setLogs);
+  }
+
+  @override
+  String toString() {
+    return 'WorkoutSession(id: $id, programId: $programId, dayId: $dayId, startedAt: $startedAt, completedAt: $completedAt, isCompleted: $isCompleted, durationSeconds: $durationSeconds, totalSetsCompleted: $totalSetsCompleted, setLogs: $setLogs)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$WorkoutSessionImpl &&
+            (identical(other.id, id) || other.id == id) &&
+            (identical(other.programId, programId) ||
+                other.programId == programId) &&
+            (identical(other.dayId, dayId) || other.dayId == dayId) &&
+            (identical(other.startedAt, startedAt) ||
+                other.startedAt == startedAt) &&
+            (identical(other.completedAt, completedAt) ||
+                other.completedAt == completedAt) &&
+            (identical(other.isCompleted, isCompleted) ||
+                other.isCompleted == isCompleted) &&
+            (identical(other.durationSeconds, durationSeconds) ||
+                other.durationSeconds == durationSeconds) &&
+            (identical(other.totalSetsCompleted, totalSetsCompleted) ||
+                other.totalSetsCompleted == totalSetsCompleted) &&
+            const DeepCollectionEquality().equals(other._setLogs, _setLogs));
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      runtimeType,
+      id,
+      programId,
+      dayId,
+      startedAt,
+      completedAt,
+      isCompleted,
+      durationSeconds,
+      totalSetsCompleted,
+      const DeepCollectionEquality().hash(_setLogs));
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$WorkoutSessionImplCopyWith<_$WorkoutSessionImpl> get copyWith =>
+      __$$WorkoutSessionImplCopyWithImpl<_$WorkoutSessionImpl>(
+          this, _$identity);
+}
+
+abstract class _WorkoutSession implements WorkoutSession {
+  const factory _WorkoutSession(
+      {required final int id,
+      required final int programId,
+      required final int dayId,
+      required final DateTime startedAt,
+      final DateTime? completedAt,
+      required final bool isCompleted,
+      required final int durationSeconds,
+      required final int totalSetsCompleted,
+      required final List<SetLog> setLogs}) = _$WorkoutSessionImpl;
+
+  @override
+  int get id;
+  @override
+  int get programId;
+  @override
+  int get dayId;
+  @override
+  DateTime get startedAt;
+  @override
+  DateTime? get completedAt;
+  @override
+  bool get isCompleted;
+  @override
+  int get durationSeconds;
+  @override
+  int get totalSetsCompleted;
+  @override
+  List<SetLog> get setLogs;
+  @override
+  @JsonKey(ignore: true)
+  _$$WorkoutSessionImplCopyWith<_$WorkoutSessionImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}

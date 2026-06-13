@@ -1,0 +1,3744 @@
+[
+  {
+    "id": "ex_legs_001",
+    "name": "Bodyweight Squat",
+    "description": "Temel bacak egzersizi. Vucut agirliği ile squat.",
+    "instructions": [
+      "Ayaklar omuz genisliginde acilir",
+      "Sirt duz tutulur",
+      "Dizler bukulerak asagi inilir",
+      "Baslangic pozisyonuna donulur"
+    ],
+    "category": "LEGS",
+    "primaryMuscles": [
+      "QUADRICEPS",
+      "GLUTES"
+    ],
+    "secondaryMuscles": [
+      "HAMSTRINGS",
+      "CORE"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "KNEE"
+    ],
+    "replacementExercises": [
+      "BOX_SQUAT",
+      "WALL_SIT"
+    ],
+    "images": {
+      "startPositionUrl": "squat_start",
+      "midPositionUrl": "squat_mid",
+      "endPositionUrl": "squat_end"
+    },
+    "movementPattern": "SQUAT",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_legs_002",
+    "name": "Lunge",
+    "description": "Tek bacak ileri adimlama egzersizi.",
+    "instructions": [
+      "Ayakta basla",
+      "Bir ayakla buyuk adim at",
+      "Arka diz yere yaklasana kadar in",
+      "Baslangic pozisyonuna don"
+    ],
+    "category": "LEGS",
+    "primaryMuscles": [
+      "QUADRICEPS",
+      "GLUTES"
+    ],
+    "secondaryMuscles": [
+      "HAMSTRINGS",
+      "CORE"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "KNEE",
+      "HIP"
+    ],
+    "replacementExercises": [
+      "REVERSE_LUNGE",
+      "STEP_UP"
+    ],
+    "images": {
+      "startPositionUrl": "lunge_start",
+      "midPositionUrl": "lunge_mid",
+      "endPositionUrl": "lunge_end"
+    },
+    "movementPattern": "LUNGE",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_legs_003",
+    "name": "Glute Bridge",
+    "description": "Sirtustu yatarak kalca kaldirma.",
+    "instructions": [
+      "Sirtustu yat, dizler bukuk",
+      "Ayaklar yere basi",
+      "Kalcayi yukari kaldir",
+      "Tepe noktada sikistir ve indir"
+    ],
+    "category": "LEGS",
+    "primaryMuscles": [
+      "GLUTES",
+      "HAMSTRINGS"
+    ],
+    "secondaryMuscles": [
+      "CORE"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "LOWER_BACK"
+    ],
+    "replacementExercises": [
+      "HIP_THRUST",
+      "SINGLE_LEG_BRIDGE"
+    ],
+    "images": {
+      "startPositionUrl": "glute_bridge_start",
+      "midPositionUrl": "glute_bridge_mid",
+      "endPositionUrl": "glute_bridge_end"
+    },
+    "movementPattern": "HINGE",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_legs_004",
+    "name": "Wall Sit",
+    "description": "Duvara sirtini dayayarak bekleme.",
+    "instructions": [
+      "Duvara sirtini daya",
+      "Dizler 90 derece olana kadar in",
+      "Pozisyonu koru",
+      "Sure boyunca nefes al"
+    ],
+    "category": "LEGS",
+    "primaryMuscles": [
+      "QUADRICEPS"
+    ],
+    "secondaryMuscles": [
+      "GLUTES",
+      "CORE"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "KNEE"
+    ],
+    "replacementExercises": [
+      "CHAIR_SIT",
+      "PARTIAL_SQUAT"
+    ],
+    "images": {
+      "startPositionUrl": "wall_sit_start",
+      "midPositionUrl": "wall_sit_mid",
+      "endPositionUrl": "wall_sit_end"
+    },
+    "movementPattern": "SQUAT",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_legs_005",
+    "name": "Calf Raise",
+    "description": "Ayak parmak ucu yukselme.",
+    "instructions": [
+      "Ayakta duz dur",
+      "Ayak parmak ucunda yuksel",
+      "Tepe noktada bekle",
+      "Yavas indir"
+    ],
+    "category": "LEGS",
+    "primaryMuscles": [
+      "CALVES"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "ANKLE"
+    ],
+    "replacementExercises": [
+      "SEATED_CALF_RAISE",
+      "SINGLE_LEG_CALF_RAISE"
+    ],
+    "images": {
+      "startPositionUrl": "calf_start",
+      "midPositionUrl": "calf_mid",
+      "endPositionUrl": "calf_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": false,
+    "priority": 3
+  },
+  {
+    "id": "ex_legs_006",
+    "name": "Sumo Squat",
+    "description": "Genis acik bacak squat.",
+    "instructions": [
+      "Ayaklar genis acik, ayak parmaklari disa",
+      "Dizler bukularak in",
+      "Gogusu dik tut",
+      "Baslangica don"
+    ],
+    "category": "LEGS",
+    "primaryMuscles": [
+      "QUADRICEPS",
+      "GLUTES"
+    ],
+    "secondaryMuscles": [
+      "HIP_FLEXORS",
+      "HAMSTRINGS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "KNEE",
+      "HIP"
+    ],
+    "replacementExercises": [
+      "WIDE_SQUAT",
+      "GOBLET_SQUAT"
+    ],
+    "images": {
+      "startPositionUrl": "sumo_start",
+      "midPositionUrl": "sumo_mid",
+      "endPositionUrl": "sumo_end"
+    },
+    "movementPattern": "SQUAT",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_legs_007",
+    "name": "Step Up",
+    "description": "Yuksek yere adim cikma.",
+    "instructions": [
+      "Bir sandalye veya basamak onune gec",
+      "Bir ayakla yukari cik",
+      "Diger ayagi takip et",
+      "Geri adimla in"
+    ],
+    "category": "LEGS",
+    "primaryMuscles": [
+      "QUADRICEPS",
+      "GLUTES"
+    ],
+    "secondaryMuscles": [
+      "HAMSTRINGS",
+      "CALVES"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "KNEE"
+    ],
+    "replacementExercises": [
+      "LOW_STEP_UP",
+      "LUNGE"
+    ],
+    "images": {
+      "startPositionUrl": "stepup_start",
+      "midPositionUrl": "stepup_mid",
+      "endPositionUrl": "stepup_end"
+    },
+    "movementPattern": "SQUAT",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_legs_008",
+    "name": "Single Leg Deadlift",
+    "description": "Tek bacak uzerinde one egilme.",
+    "instructions": [
+      "Tek bacak uzerinde dur",
+      "Serbest bacak geriye uzanir",
+      "Govde one dogru eglir",
+      "Dengeyi koruyarak baslangica don"
+    ],
+    "category": "LEGS",
+    "primaryMuscles": [
+      "HAMSTRINGS",
+      "GLUTES"
+    ],
+    "secondaryMuscles": [
+      "CORE",
+      "CALVES"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "LOWER_BACK",
+      "KNEE",
+      "ANKLE"
+    ],
+    "replacementExercises": [
+      "SUPPORTED_SL_DEADLIFT",
+      "GLUTE_BRIDGE"
+    ],
+    "images": {
+      "startPositionUrl": "sldl_start",
+      "midPositionUrl": "sldl_mid",
+      "endPositionUrl": "sldl_end"
+    },
+    "movementPattern": "HINGE",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_legs_009",
+    "name": "Bulgarian Split Squat",
+    "description": "Arka ayak yuksekide split squat.",
+    "instructions": [
+      "Arka ayagi sandalyeye koy",
+      "On bacakla squat yap",
+      "Diz yere yaklasir",
+      "Baslangica don"
+    ],
+    "category": "LEGS",
+    "primaryMuscles": [
+      "QUADRICEPS",
+      "GLUTES"
+    ],
+    "secondaryMuscles": [
+      "HAMSTRINGS",
+      "CORE"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "KNEE",
+      "HIP"
+    ],
+    "replacementExercises": [
+      "LUNGE",
+      "STEP_UP"
+    ],
+    "images": {
+      "startPositionUrl": "bulgarian_start",
+      "midPositionUrl": "bulgarian_mid",
+      "endPositionUrl": "bulgarian_end"
+    },
+    "movementPattern": "SQUAT",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_legs_010",
+    "name": "Jump Squat",
+    "description": "Sicramali squat.",
+    "instructions": [
+      "Squat pozisyonuna in",
+      "Patlayici sekilde yukari sicra",
+      "Yumusacagina in",
+      "Tekrar squat yap"
+    ],
+    "category": "LEGS",
+    "primaryMuscles": [
+      "QUADRICEPS",
+      "GLUTES"
+    ],
+    "secondaryMuscles": [
+      "HAMSTRINGS",
+      "CALVES"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "KNEE",
+      "ANKLE",
+      "LOWER_BACK"
+    ],
+    "replacementExercises": [
+      "SQUAT",
+      "BOX_JUMP"
+    ],
+    "images": {
+      "startPositionUrl": "jump_squat_start",
+      "midPositionUrl": "jump_squat_mid",
+      "endPositionUrl": "jump_squat_end"
+    },
+    "movementPattern": "SQUAT",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_chest_001",
+    "name": "Push Up",
+    "description": "Klasik serbest bastirma.",
+    "instructions": [
+      "Yuzukoyun yat, eller omuz genisliginde",
+      "Vucut duz cizgide",
+      "Gogusu yere yaklastir",
+      "Kollari iterek yukari kaldir"
+    ],
+    "category": "CHEST",
+    "primaryMuscles": [
+      "CHEST",
+      "TRICEPS"
+    ],
+    "secondaryMuscles": [
+      "SHOULDERS",
+      "CORE"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "SHOULDER",
+      "WRIST",
+      "ELBOW"
+    ],
+    "replacementExercises": [
+      "INCLINE_PUSH_UP",
+      "KNEE_PUSH_UP"
+    ],
+    "images": {
+      "startPositionUrl": "pushup_start",
+      "midPositionUrl": "pushup_mid",
+      "endPositionUrl": "pushup_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_chest_002",
+    "name": "Knee Push Up",
+    "description": "Diz uzerinde serbest bastirma.",
+    "instructions": [
+      "Dizler uzerinde yat",
+      "Eller omuz genisliginde",
+      "Gogusu yere yaklastir",
+      "Yukari it"
+    ],
+    "category": "CHEST",
+    "primaryMuscles": [
+      "CHEST",
+      "TRICEPS"
+    ],
+    "secondaryMuscles": [
+      "SHOULDERS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "SHOULDER",
+      "WRIST"
+    ],
+    "replacementExercises": [
+      "INCLINE_PUSH_UP",
+      "WALL_PUSH_UP"
+    ],
+    "images": {
+      "startPositionUrl": "knee_pushup_start",
+      "midPositionUrl": "knee_pushup_mid",
+      "endPositionUrl": "knee_pushup_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_chest_003",
+    "name": "Incline Push Up",
+    "description": "Yuksek yuzeyde serbest bastirma.",
+    "instructions": [
+      "Elleri sandalyeye koy",
+      "Vucut duz",
+      "Gogusu yaklastir",
+      "It"
+    ],
+    "category": "CHEST",
+    "primaryMuscles": [
+      "CHEST",
+      "TRICEPS"
+    ],
+    "secondaryMuscles": [
+      "SHOULDERS",
+      "CORE"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "SHOULDER",
+      "WRIST"
+    ],
+    "replacementExercises": [
+      "KNEE_PUSH_UP",
+      "WALL_PUSH_UP"
+    ],
+    "images": {
+      "startPositionUrl": "incline_pushup_start",
+      "midPositionUrl": "incline_pushup_mid",
+      "endPositionUrl": "incline_pushup_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_chest_004",
+    "name": "Diamond Push Up",
+    "description": "Elmas pozisyonda serbest bastirma.",
+    "instructions": [
+      "Elleri birlestir, elmas sekli olustur",
+      "Gogusu yere yaklastir",
+      "Yukari it"
+    ],
+    "category": "CHEST",
+    "primaryMuscles": [
+      "TRICEPS",
+      "CHEST"
+    ],
+    "secondaryMuscles": [
+      "SHOULDERS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "ELBOW",
+      "WRIST",
+      "SHOULDER"
+    ],
+    "replacementExercises": [
+      "PUSH_UP",
+      "CLOSE_GRIP_PUSH_UP"
+    ],
+    "images": {
+      "startPositionUrl": "diamond_start",
+      "midPositionUrl": "diamond_mid",
+      "endPositionUrl": "diamond_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_chest_005",
+    "name": "Wide Push Up",
+    "description": "Genis el pozisyonunda serbest bastirma.",
+    "instructions": [
+      "Eller omuz genisliginden genis",
+      "Gogusu yere yaklastir",
+      "Yukari it"
+    ],
+    "category": "CHEST",
+    "primaryMuscles": [
+      "CHEST",
+      "SHOULDERS"
+    ],
+    "secondaryMuscles": [
+      "TRICEPS",
+      "CORE"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "SHOULDER",
+      "WRIST"
+    ],
+    "replacementExercises": [
+      "PUSH_UP",
+      "INCLINE_PUSH_UP"
+    ],
+    "images": {
+      "startPositionUrl": "wide_pushup_start",
+      "midPositionUrl": "wide_pushup_mid",
+      "endPositionUrl": "wide_pushup_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_chest_006",
+    "name": "Dumbbell Floor Press",
+    "description": "Yerde dambıl ile gogus pres.",
+    "instructions": [
+      "Sirtustu yat, dambillar ellerinde",
+      "Dirsekler yere degene kadar indir",
+      "Gogus kaslarini sikistirarak yukari it"
+    ],
+    "category": "CHEST",
+    "primaryMuscles": [
+      "CHEST",
+      "TRICEPS"
+    ],
+    "secondaryMuscles": [
+      "SHOULDERS"
+    ],
+    "equipment": "DUMBBELL",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "SHOULDER"
+    ],
+    "replacementExercises": [
+      "PUSH_UP",
+      "DUMBBELL_BENCH_PRESS"
+    ],
+    "images": {
+      "startPositionUrl": "floor_press_start",
+      "midPositionUrl": "floor_press_mid",
+      "endPositionUrl": "floor_press_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_chest_007",
+    "name": "Dumbbell Chest Fly",
+    "description": "Yerde dambıl ile acma.",
+    "instructions": [
+      "Sirtustu yat, dambillar yukarida",
+      "Kollari hafif bukuk yanlara ac",
+      "Gogus kaslarini hissederek kapat"
+    ],
+    "category": "CHEST",
+    "primaryMuscles": [
+      "CHEST"
+    ],
+    "secondaryMuscles": [
+      "SHOULDERS"
+    ],
+    "equipment": "DUMBBELL",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "SHOULDER"
+    ],
+    "replacementExercises": [
+      "RESISTANCE_BAND_FLY",
+      "PUSH_UP"
+    ],
+    "images": {
+      "startPositionUrl": "fly_start",
+      "midPositionUrl": "fly_mid",
+      "endPositionUrl": "fly_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": false,
+    "priority": 3
+  },
+  {
+    "id": "ex_chest_008",
+    "name": "Decline Push Up",
+    "description": "Ayaklar yuksekide serbest bastirma.",
+    "instructions": [
+      "Ayaklari sandalyeye koy",
+      "Eller yerde",
+      "Gogusu yere yaklastir",
+      "Yukari it"
+    ],
+    "category": "CHEST",
+    "primaryMuscles": [
+      "CHEST",
+      "SHOULDERS"
+    ],
+    "secondaryMuscles": [
+      "TRICEPS",
+      "CORE"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "SHOULDER",
+      "WRIST",
+      "LOWER_BACK"
+    ],
+    "replacementExercises": [
+      "PUSH_UP",
+      "PIKE_PUSH_UP"
+    ],
+    "images": {
+      "startPositionUrl": "decline_pushup_start",
+      "midPositionUrl": "decline_pushup_mid",
+      "endPositionUrl": "decline_pushup_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_chest_009",
+    "name": "Archer Push Up",
+    "description": "Asimetrik serbest bastirma.",
+    "instructions": [
+      "Bir kola agirlik ver",
+      "Diger kol yan tarafa uzanir",
+      "Asimetrik bastirma yap",
+      "Kol degistir"
+    ],
+    "category": "CHEST",
+    "primaryMuscles": [
+      "CHEST",
+      "TRICEPS"
+    ],
+    "secondaryMuscles": [
+      "SHOULDERS",
+      "CORE"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "ADVANCED",
+    "contraindications": [
+      "SHOULDER",
+      "WRIST",
+      "ELBOW"
+    ],
+    "replacementExercises": [
+      "PUSH_UP",
+      "DIAMOND_PUSH_UP"
+    ],
+    "images": {
+      "startPositionUrl": "archer_start",
+      "midPositionUrl": "archer_mid",
+      "endPositionUrl": "archer_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_chest_010",
+    "name": "Resistance Band Chest Press",
+    "description": "Lastik ile gogus pres.",
+    "instructions": [
+      "Lastik sirtin arkasindan gecir",
+      "Uclari ellerinde tut",
+      "Ileri dogru it",
+      "Yavas geri birak"
+    ],
+    "category": "CHEST",
+    "primaryMuscles": [
+      "CHEST",
+      "TRICEPS"
+    ],
+    "secondaryMuscles": [
+      "SHOULDERS"
+    ],
+    "equipment": "RESISTANCE_BAND",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "SHOULDER"
+    ],
+    "replacementExercises": [
+      "PUSH_UP",
+      "DUMBBELL_FLOOR_PRESS"
+    ],
+    "images": {
+      "startPositionUrl": "band_press_start",
+      "midPositionUrl": "band_press_mid",
+      "endPositionUrl": "band_press_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_back_001",
+    "name": "Superman",
+    "description": "Yuzukoyun yatip kol ve bacak kaldirma.",
+    "instructions": [
+      "Yuzukoyun yat",
+      "Kollari one uzat",
+      "Kol ve bacaklari ayni anda kaldir",
+      "Birkac saniye tut ve indir"
+    ],
+    "category": "BACK",
+    "primaryMuscles": [
+      "BACK",
+      "GLUTES"
+    ],
+    "secondaryMuscles": [
+      "HAMSTRINGS",
+      "CORE"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "LOWER_BACK"
+    ],
+    "replacementExercises": [
+      "BIRD_DOG",
+      "PRONE_COBRA"
+    ],
+    "images": {
+      "startPositionUrl": "superman_start",
+      "midPositionUrl": "superman_mid",
+      "endPositionUrl": "superman_end"
+    },
+    "movementPattern": "PULL",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_back_002",
+    "name": "Bird Dog",
+    "description": "Dort ayak uzerinde karsi kol ve bacak uzatma.",
+    "instructions": [
+      "Dort ayak uzerinde pozisyon al",
+      "Sag kol ve sol bacagi uzat",
+      "Dengeyi koru",
+      "Kol degistir"
+    ],
+    "category": "BACK",
+    "primaryMuscles": [
+      "BACK",
+      "CORE"
+    ],
+    "secondaryMuscles": [
+      "GLUTES",
+      "SHOULDERS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "LOWER_BACK"
+    ],
+    "replacementExercises": [
+      "SUPERMAN",
+      "QUADRUPED_HIP_EXTENSION"
+    ],
+    "images": {
+      "startPositionUrl": "birddog_start",
+      "midPositionUrl": "birddog_mid",
+      "endPositionUrl": "birddog_end"
+    },
+    "movementPattern": "PULL",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_back_003",
+    "name": "Prone Cobra",
+    "description": "Yuzukoyun yatip gogus kaldirma.",
+    "instructions": [
+      "Yuzukoyun yat",
+      "Kollar yanlarda, avuclar yere",
+      "Gogusu yerden kaldir",
+      "Kulaklari omuzlardan uzak tut"
+    ],
+    "category": "BACK",
+    "primaryMuscles": [
+      "BACK",
+      "SHOULDERS"
+    ],
+    "secondaryMuscles": [
+      "CORE",
+      "GLUTES"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "LOWER_BACK",
+      "NECK"
+    ],
+    "replacementExercises": [
+      "SUPERMAN",
+      "LOCUST_POSE"
+    ],
+    "images": {
+      "startPositionUrl": "cobra_start",
+      "midPositionUrl": "cobra_mid",
+      "endPositionUrl": "cobra_end"
+    },
+    "movementPattern": "PULL",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_back_004",
+    "name": "Reverse Snow Angel",
+    "description": "Yuzukoyun yatip kollarla yarim daire.",
+    "instructions": [
+      "Yuzukoyun yat, alniniz yere",
+      "Kollari yerden kaldir",
+      "Yanim daire ciz",
+      "Baslangica don"
+    ],
+    "category": "BACK",
+    "primaryMuscles": [
+      "BACK",
+      "SHOULDERS"
+    ],
+    "secondaryMuscles": [
+      "CORE"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "LOWER_BACK",
+      "SHOULDER"
+    ],
+    "replacementExercises": [
+      "SUPERMAN",
+      "PRONE_COBRA"
+    ],
+    "images": {
+      "startPositionUrl": "snow_angel_start",
+      "midPositionUrl": "snow_angel_mid",
+      "endPositionUrl": "snow_angel_end"
+    },
+    "movementPattern": "PULL",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_back_005",
+    "name": "Dumbbell Row",
+    "description": "Dambıl ile sirt cekme.",
+    "instructions": [
+      "One dogrul, hafif one egil",
+      "Dambili karina dogru cek",
+      "Sirt kaslarini sikistir",
+      "Yavas indir"
+    ],
+    "category": "BACK",
+    "primaryMuscles": [
+      "BACK",
+      "BICEPS"
+    ],
+    "secondaryMuscles": [
+      "SHOULDERS",
+      "FOREARMS"
+    ],
+    "equipment": "DUMBBELL",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "LOWER_BACK",
+      "SHOULDER"
+    ],
+    "replacementExercises": [
+      "RESISTANCE_BAND_ROW",
+      "SUPERMAN"
+    ],
+    "images": {
+      "startPositionUrl": "row_start",
+      "midPositionUrl": "row_mid",
+      "endPositionUrl": "row_end"
+    },
+    "movementPattern": "PULL",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_back_006",
+    "name": "Resistance Band Row",
+    "description": "Lastik ile sirt cekme.",
+    "instructions": [
+      "Lastigi bir yere bagla",
+      "Iki el ile tut",
+      "Dirsekleri geri cek",
+      "Sirt kaslarini sikistir"
+    ],
+    "category": "BACK",
+    "primaryMuscles": [
+      "BACK",
+      "BICEPS"
+    ],
+    "secondaryMuscles": [
+      "FOREARMS",
+      "SHOULDERS"
+    ],
+    "equipment": "RESISTANCE_BAND",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "SHOULDER"
+    ],
+    "replacementExercises": [
+      "DUMBBELL_ROW",
+      "SUPERMAN"
+    ],
+    "images": {
+      "startPositionUrl": "band_row_start",
+      "midPositionUrl": "band_row_mid",
+      "endPositionUrl": "band_row_end"
+    },
+    "movementPattern": "PULL",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_back_007",
+    "name": "Dumbbell Deadlift",
+    "description": "Dambıl ile yerden kaldirma.",
+    "instructions": [
+      "Dambillar ayak onunde",
+      "Sirti duz tut, dizleri buk",
+      "Yukari kaldir, kalca sikistir",
+      "Yavas indir"
+    ],
+    "category": "BACK",
+    "primaryMuscles": [
+      "BACK",
+      "GLUTES"
+    ],
+    "secondaryMuscles": [
+      "HAMSTRINGS",
+      "CORE",
+      "QUADRICEPS"
+    ],
+    "equipment": "DUMBBELL",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "LOWER_BACK",
+      "KNEE"
+    ],
+    "replacementExercises": [
+      "DUMBBELL_ROMANIAN_DEADLIFT",
+      "GLUTE_BRIDGE"
+    ],
+    "images": {
+      "startPositionUrl": "ddls_start",
+      "midPositionUrl": "ddls_mid",
+      "endPositionUrl": "ddls_end"
+    },
+    "movementPattern": "HINGE",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_back_008",
+    "name": "Dumbbell Romanian Deadlift",
+    "description": "Dambıl ile Rumen deadlift.",
+    "instructions": [
+      "Dambillar ellerinde",
+      "Bir bacak hafif one cikar",
+      "Kalca ile geri it",
+      "Hamstring gerilimini hisset"
+    ],
+    "category": "BACK",
+    "primaryMuscles": [
+      "HAMSTRINGS",
+      "GLUTES"
+    ],
+    "secondaryMuscles": [
+      "BACK",
+      "CORE"
+    ],
+    "equipment": "DUMBBELL",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "LOWER_BACK",
+      "KNEE"
+    ],
+    "replacementExercises": [
+      "GLUTE_BRIDGE",
+      "SINGLE_LEG_DEADLIFT"
+    ],
+    "images": {
+      "startPositionUrl": "rdl_start",
+      "midPositionUrl": "rdl_mid",
+      "endPositionUrl": "rdl_end"
+    },
+    "movementPattern": "HINGE",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_back_009",
+    "name": "Dumbbell Reverse Fly",
+    "description": "Dambıl ile arka omuz acma.",
+    "instructions": [
+      "Hafif one egil",
+      "Dambillari yanlara ac",
+      "Arka omuzlari sikistir",
+      "Yavas indir"
+    ],
+    "category": "BACK",
+    "primaryMuscles": [
+      "BACK",
+      "SHOULDERS"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "DUMBBELL",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "SHOULDER",
+      "LOWER_BACK"
+    ],
+    "replacementExercises": [
+      "RESISTANCE_BAND_REVERSE_FLY",
+      "PRONE_COBRA"
+    ],
+    "images": {
+      "startPositionUrl": "rev_fly_start",
+      "midPositionUrl": "rev_fly_mid",
+      "endPositionUrl": "rev_fly_end"
+    },
+    "movementPattern": "PULL",
+    "isCompound": false,
+    "priority": 3
+  },
+  {
+    "id": "ex_back_010",
+    "name": "Resistance Band Pull Apart",
+    "description": "Lastik ile yanlara acma.",
+    "instructions": [
+      "Lastiki iki el ile tut",
+      "Kollar onunde gergin",
+      "Lastiki yanlara cek",
+      "Omuzlari sikistir"
+    ],
+    "category": "BACK",
+    "primaryMuscles": [
+      "BACK",
+      "SHOULDERS"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "RESISTANCE_BAND",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "SHOULDER"
+    ],
+    "replacementExercises": [
+      "REVERSE_FLY",
+      "PRONE_COBRA"
+    ],
+    "images": {
+      "startPositionUrl": "pull_apart_start",
+      "midPositionUrl": "pull_apart_mid",
+      "endPositionUrl": "pull_apart_end"
+    },
+    "movementPattern": "PULL",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_shoulder_001",
+    "name": "Pike Push Up",
+    "description": "V pozisyonunda serbest bastirma.",
+    "instructions": [
+      "V vucut pozisyonu al",
+      "Basi yere yaklastir",
+      "Kollarla yukari it"
+    ],
+    "category": "SHOULDERS",
+    "primaryMuscles": [
+      "SHOULDERS",
+      "TRICEPS"
+    ],
+    "secondaryMuscles": [
+      "CHEST",
+      "CORE"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "SHOULDER",
+      "WRIST",
+      "NECK"
+    ],
+    "replacementExercises": [
+      "INCLINE_PUSH_UP",
+      "DUMBBELL_SHOULDER_PRESS"
+    ],
+    "images": {
+      "startPositionUrl": "pike_start",
+      "midPositionUrl": "pike_mid",
+      "endPositionUrl": "pike_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_shoulder_002",
+    "name": "Dumbbell Shoulder Press",
+    "description": "Dambıl ile omuz pres.",
+    "instructions": [
+      "Dambillar omuz hizasinda",
+      "Yukari dogru it",
+      "Tepe noktada birlestir",
+      "Yavas indir"
+    ],
+    "category": "SHOULDERS",
+    "primaryMuscles": [
+      "SHOULDERS",
+      "TRICEPS"
+    ],
+    "secondaryMuscles": [
+      "CHEST"
+    ],
+    "equipment": "DUMBBELL",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "SHOULDER",
+      "ELBOW"
+    ],
+    "replacementExercises": [
+      "PIKE_PUSH_UP",
+      "RESISTANCE_BAND_PRESS"
+    ],
+    "images": {
+      "startPositionUrl": "shoulder_press_start",
+      "midPositionUrl": "shoulder_press_mid",
+      "endPositionUrl": "shoulder_press_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_shoulder_003",
+    "name": "Lateral Raise",
+    "description": "Dambıl ile yan kaldirma.",
+    "instructions": [
+      "Dambillar yanlarda",
+      "Kollari yanlara kaldir",
+      "Omuz hizasinda dur",
+      "Yavas indir"
+    ],
+    "category": "SHOULDERS",
+    "primaryMuscles": [
+      "SHOULDERS"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "DUMBBELL",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "SHOULDER"
+    ],
+    "replacementExercises": [
+      "RESISTANCE_BAND_LATERAL_RAISE"
+    ],
+    "images": {
+      "startPositionUrl": "lat_raise_start",
+      "midPositionUrl": "lat_raise_mid",
+      "endPositionUrl": "lat_raise_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": false,
+    "priority": 3
+  },
+  {
+    "id": "ex_shoulder_004",
+    "name": "Front Raise",
+    "description": "Dambıl ile on kaldirma.",
+    "instructions": [
+      "Dambillar onunde",
+      "Kollari one kaldir",
+      "Omuz hizasinda dur",
+      "Yavas indir"
+    ],
+    "category": "SHOULDERS",
+    "primaryMuscles": [
+      "SHOULDERS"
+    ],
+    "secondaryMuscles": [
+      "CHEST"
+    ],
+    "equipment": "DUMBBELL",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "SHOULDER"
+    ],
+    "replacementExercises": [
+      "RESISTANCE_BAND_FRONT_RAISE"
+    ],
+    "images": {
+      "startPositionUrl": "front_raise_start",
+      "midPositionUrl": "front_raise_mid",
+      "endPositionUrl": "front_raise_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": false,
+    "priority": 3
+  },
+  {
+    "id": "ex_shoulder_005",
+    "name": "Resistance Band Shoulder Press",
+    "description": "Lastik ile omuz pres.",
+    "instructions": [
+      "Lastigin uzerine bas",
+      "Uclari ellerinde tut",
+      "Yukari it",
+      "Yavas indir"
+    ],
+    "category": "SHOULDERS",
+    "primaryMuscles": [
+      "SHOULDERS",
+      "TRICEPS"
+    ],
+    "secondaryMuscles": [
+      "CHEST"
+    ],
+    "equipment": "RESISTANCE_BAND",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "SHOULDER"
+    ],
+    "replacementExercises": [
+      "DUMBBELL_SHOULDER_PRESS",
+      "PIKE_PUSH_UP"
+    ],
+    "images": {
+      "startPositionUrl": "band_press_start",
+      "midPositionUrl": "band_press_mid",
+      "endPositionUrl": "band_press_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_shoulder_006",
+    "name": "Resistance Band Lateral Raise",
+    "description": "Lastik ile yan kaldirma.",
+    "instructions": [
+      "Lastigin uzerine bas",
+      "Kollari yanlara kaldir",
+      "Omuz hizasinda dur",
+      "Yavas indir"
+    ],
+    "category": "SHOULDERS",
+    "primaryMuscles": [
+      "SHOULDERS"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "RESISTANCE_BAND",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "SHOULDER"
+    ],
+    "replacementExercises": [
+      "DUMBBELL_LATERAL_RAISE"
+    ],
+    "images": {
+      "startPositionUrl": "band_lat_start",
+      "midPositionUrl": "band_lat_mid",
+      "endPositionUrl": "band_lat_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": false,
+    "priority": 3
+  },
+  {
+    "id": "ex_shoulder_007",
+    "name": "Arnold Press",
+    "description": "Donerek omuz pres.",
+    "instructions": [
+      "Dambillar onunde, avuclar yuze",
+      "Kaldirirken disa dondur",
+      "Tepe noktada avuclar ileri",
+      "Ters hareketle indir"
+    ],
+    "category": "SHOULDERS",
+    "primaryMuscles": [
+      "SHOULDERS",
+      "TRICEPS"
+    ],
+    "secondaryMuscles": [
+      "CHEST"
+    ],
+    "equipment": "DUMBBELL",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "SHOULDER",
+      "ELBOW"
+    ],
+    "replacementExercises": [
+      "DUMBBELL_SHOULDER_PRESS"
+    ],
+    "images": {
+      "startPositionUrl": "arnold_start",
+      "midPositionUrl": "arnold_mid",
+      "endPositionUrl": "arnold_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_shoulder_008",
+    "name": "Dumbbell Shrug",
+    "description": "Dambıl ile omuz sikistirma.",
+    "instructions": [
+      "Dambillar yanlarda",
+      "Omuzlari kulaklara dogru kaldir",
+      "Tepe noktada sikistir",
+      "Yavas indir"
+    ],
+    "category": "SHOULDERS",
+    "primaryMuscles": [
+      "SHOULDERS"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "DUMBBELL",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "NECK",
+      "SHOULDER"
+    ],
+    "replacementExercises": [
+      "RESISTANCE_BAND_SHRUG"
+    ],
+    "images": {
+      "startPositionUrl": "shrug_start",
+      "midPositionUrl": "shrug_mid",
+      "endPositionUrl": "shrug_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": false,
+    "priority": 3
+  },
+  {
+    "id": "ex_arms_001",
+    "name": "Bicep Curl",
+    "description": "Dambıl ile pazı curl.",
+    "instructions": [
+      "Dambillar yanlarda, avuclar one",
+      "Dirsekleri sabit tut",
+      "Dambillari omuzlara kaldir",
+      "Yavas indir"
+    ],
+    "category": "ARMS",
+    "primaryMuscles": [
+      "BICEPS"
+    ],
+    "secondaryMuscles": [
+      "FOREARMS"
+    ],
+    "equipment": "DUMBBELL",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "ELBOW",
+      "WRIST"
+    ],
+    "replacementExercises": [
+      "RESISTANCE_BAND_CURL",
+      "HAMMER_CURL"
+    ],
+    "images": {
+      "startPositionUrl": "curl_start",
+      "midPositionUrl": "curl_mid",
+      "endPositionUrl": "curl_end"
+    },
+    "movementPattern": "PULL",
+    "isCompound": false,
+    "priority": 3
+  },
+  {
+    "id": "ex_arms_002",
+    "name": "Hammer Curl",
+    "description": "Notal tutus bicep curl.",
+    "instructions": [
+      "Dambillar yanlarda, avuclar iceri",
+      "Dirsekleri sabit tut",
+      "Omuzlara kaldir",
+      "Yavas indir"
+    ],
+    "category": "ARMS",
+    "primaryMuscles": [
+      "BICEPS",
+      "FOREARMS"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "DUMBBELL",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "ELBOW",
+      "WRIST"
+    ],
+    "replacementExercises": [
+      "BICEP_CURL",
+      "RESISTANCE_BAND_CURL"
+    ],
+    "images": {
+      "startPositionUrl": "hammer_start",
+      "midPositionUrl": "hammer_mid",
+      "endPositionUrl": "hammer_end"
+    },
+    "movementPattern": "PULL",
+    "isCompound": false,
+    "priority": 3
+  },
+  {
+    "id": "ex_arms_003",
+    "name": "Tricep Dip",
+    "description": "Sandalye uzerinde triceps dip.",
+    "instructions": [
+      "Sandalyenin kenarini tut",
+      "Bacagini one uzat",
+      "Vucutu asagi indir",
+      "Kollarla yukari it"
+    ],
+    "category": "ARMS",
+    "primaryMuscles": [
+      "TRICEPS"
+    ],
+    "secondaryMuscles": [
+      "CHEST",
+      "SHOULDERS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "ELBOW",
+      "SHOULDER",
+      "WRIST"
+    ],
+    "replacementExercises": [
+      "TRICEP_KICKBACK",
+      "DIAMOND_PUSH_UP"
+    ],
+    "images": {
+      "startPositionUrl": "dip_start",
+      "midPositionUrl": "dip_mid",
+      "endPositionUrl": "dip_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_arms_004",
+    "name": "Tricep Kickback",
+    "description": "Dambıl ile triceps uzatma.",
+    "instructions": [
+      "One egil, dirsekler yukarida",
+      "Onkolu geriye uzat",
+      "Triceps sikistir",
+      "Yavas geri getir"
+    ],
+    "category": "ARMS",
+    "primaryMuscles": [
+      "TRICEPS"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "DUMBBELL",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "ELBOW",
+      "SHOULDER"
+    ],
+    "replacementExercises": [
+      "TRICEP_DIP",
+      "OVERHEAD_EXTENSION"
+    ],
+    "images": {
+      "startPositionUrl": "kickback_start",
+      "midPositionUrl": "kickback_mid",
+      "endPositionUrl": "kickback_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": false,
+    "priority": 3
+  },
+  {
+    "id": "ex_arms_005",
+    "name": "Overhead Tricep Extension",
+    "description": "Bas uzerinde triceps uzatma.",
+    "instructions": [
+      "Dambili iki elle bas uzerine kaldir",
+      "Dirsekleri buk",
+      "Dambili bas arkasina indir",
+      "Yukari uzat"
+    ],
+    "category": "ARMS",
+    "primaryMuscles": [
+      "TRICEPS"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "DUMBBELL",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "ELBOW",
+      "SHOULDER"
+    ],
+    "replacementExercises": [
+      "TRICEP_KICKBACK",
+      "TRICEP_DIP"
+    ],
+    "images": {
+      "startPositionUrl": "overhead_start",
+      "midPositionUrl": "overhead_mid",
+      "endPositionUrl": "overhead_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": false,
+    "priority": 3
+  },
+  {
+    "id": "ex_arms_006",
+    "name": "Resistance Band Bicep Curl",
+    "description": "Lastik ile bicep curl.",
+    "instructions": [
+      "Lastigin uzerine bas",
+      "Uclari ellerinde tut",
+      "Omuzlara dogru cek",
+      "Yavas indir"
+    ],
+    "category": "ARMS",
+    "primaryMuscles": [
+      "BICEPS"
+    ],
+    "secondaryMuscles": [
+      "FOREARMS"
+    ],
+    "equipment": "RESISTANCE_BAND",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "ELBOW"
+    ],
+    "replacementExercises": [
+      "DUMBBELL_CURL",
+      "HAMMER_CURL"
+    ],
+    "images": {
+      "startPositionUrl": "band_curl_start",
+      "midPositionUrl": "band_curl_mid",
+      "endPositionUrl": "band_curl_end"
+    },
+    "movementPattern": "PULL",
+    "isCompound": false,
+    "priority": 3
+  },
+  {
+    "id": "ex_arms_007",
+    "name": "Resistance Band Tricep Pushdown",
+    "description": "Lastik ile triceps asagi itme.",
+    "instructions": [
+      "Lastigi yukariya bagla",
+      "Uclarini tut",
+      "Dirsekleri yaninda tut",
+      "Asagi it"
+    ],
+    "category": "ARMS",
+    "primaryMuscles": [
+      "TRICEPS"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "RESISTANCE_BAND",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "ELBOW",
+      "SHOULDER"
+    ],
+    "replacementExercises": [
+      "TRICEP_KICKBACK",
+      "TRICEP_DIP"
+    ],
+    "images": {
+      "startPositionUrl": "band_pushdown_start",
+      "midPositionUrl": "band_pushdown_mid",
+      "endPositionUrl": "band_pushdown_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": false,
+    "priority": 3
+  },
+  {
+    "id": "ex_arms_008",
+    "name": "Wrist Curl",
+    "description": "Bilek curl.",
+    "instructions": [
+      "Onkolu diz uzerinde destele",
+      "Dambili tut",
+      "Bilekleri yukari buk",
+      "Yavas indir"
+    ],
+    "category": "ARMS",
+    "primaryMuscles": [
+      "FOREARMS"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "DUMBBELL",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "WRIST",
+      "ELBOW"
+    ],
+    "replacementExercises": [
+      "RESISTANCE_BAND_WRIST_CURL"
+    ],
+    "images": {
+      "startPositionUrl": "wrist_start",
+      "midPositionUrl": "wrist_mid",
+      "endPositionUrl": "wrist_end"
+    },
+    "movementPattern": "PULL",
+    "isCompound": false,
+    "priority": 3
+  },
+  {
+    "id": "ex_arms_009",
+    "name": "Concentration Curl",
+    "description": "Tek kol destekli bicep curl.",
+    "instructions": [
+      "Oturu, dirsegi ice daya",
+      "Dambili omza kaldir",
+      "Pazı sikistir",
+      "Yavas indir"
+    ],
+    "category": "ARMS",
+    "primaryMuscles": [
+      "BICEPS"
+    ],
+    "secondaryMuscles": [
+      "FOREARMS"
+    ],
+    "equipment": "DUMBBELL",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "ELBOW",
+      "WRIST"
+    ],
+    "replacementExercises": [
+      "BICEP_CURL",
+      "HAMMER_CURL"
+    ],
+    "images": {
+      "startPositionUrl": "conc_curl_start",
+      "midPositionUrl": "conc_curl_mid",
+      "endPositionUrl": "conc_curl_end"
+    },
+    "movementPattern": "PULL",
+    "isCompound": false,
+    "priority": 3
+  },
+  {
+    "id": "ex_arms_010",
+    "name": "Close Grip Push Up",
+    "description": "Yakin tutus serbest bastirma.",
+    "instructions": [
+      "Eller omuz genisliginden dar",
+      "Gogusu yere yaklastir",
+      "Triceps ile yukari it"
+    ],
+    "category": "ARMS",
+    "primaryMuscles": [
+      "TRICEPS",
+      "CHEST"
+    ],
+    "secondaryMuscles": [
+      "SHOULDERS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "ELBOW",
+      "WRIST",
+      "SHOULDER"
+    ],
+    "replacementExercises": [
+      "DIAMOND_PUSH_UP",
+      "TRICEP_DIP"
+    ],
+    "images": {
+      "startPositionUrl": "close_pushup_start",
+      "midPositionUrl": "close_pushup_mid",
+      "endPositionUrl": "close_pushup_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_core_001",
+    "name": "Plank",
+    "description": "Kol dayama sabit durus.",
+    "instructions": [
+      "Onkollar ve ayak parmaklari uzerinde",
+      "Vucut duz cizgi",
+      "Karini sikistir",
+      "Pozisyonu koru"
+    ],
+    "category": "CORE",
+    "primaryMuscles": [
+      "CORE"
+    ],
+    "secondaryMuscles": [
+      "SHOULDERS",
+      "GLUTES"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "LOWER_BACK",
+      "WRIST"
+    ],
+    "replacementExercises": [
+      "KNEE_PLANK",
+      "INCLINE_PLANK"
+    ],
+    "images": {
+      "startPositionUrl": "plank_start",
+      "midPositionUrl": "plank_mid",
+      "endPositionUrl": "plank_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_core_002",
+    "name": "Side Plank",
+    "description": "Yan kol dayama sabit durus.",
+    "instructions": [
+      "Yan yat, onkol altta",
+      "Vucutu kaldir",
+      "Duz cizgi olustur",
+      "Pozisyonu koru"
+    ],
+    "category": "CORE",
+    "primaryMuscles": [
+      "CORE"
+    ],
+    "secondaryMuscles": [
+      "SHOULDERS",
+      "GLUTES"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "SHOULDER",
+      "WRIST",
+      "LOWER_BACK"
+    ],
+    "replacementExercises": [
+      "KNEE_SIDE_PLANK",
+      "SIDE_CRUNCH"
+    ],
+    "images": {
+      "startPositionUrl": "side_plank_start",
+      "midPositionUrl": "side_plank_mid",
+      "endPositionUrl": "side_plank_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_core_003",
+    "name": "Dead Bug",
+    "description": "Sirtustu kol bacak koordinasyonu.",
+    "instructions": [
+      "Sirtustu yat, kollar yukarida",
+      "Dizler 90 derece bukuk",
+      "Bir kol ve baci zıt yöne uzat",
+      "Merkezi pozisyona don, taraf degistir"
+    ],
+    "category": "CORE",
+    "primaryMuscles": [
+      "CORE"
+    ],
+    "secondaryMuscles": [
+      "HIP_FLEXORS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "LOWER_BACK"
+    ],
+    "replacementExercises": [
+      "BIRD_DOG",
+      "HEEL_TAP"
+    ],
+    "images": {
+      "startPositionUrl": "deadbug_start",
+      "midPositionUrl": "deadbug_mid",
+      "endPositionUrl": "deadbug_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_core_004",
+    "name": "Heel Tap",
+    "description": "Sirtustu topuk dokunma.",
+    "instructions": [
+      "Sirtustu yat, dizler bukuk",
+      "Ayaklar yere yakin",
+      "Sag el ile sag topuga dokun",
+      "Taraf degistir"
+    ],
+    "category": "CORE",
+    "primaryMuscles": [
+      "CORE"
+    ],
+    "secondaryMuscles": [
+      "HIP_FLEXORS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "LOWER_BACK",
+      "NECK"
+    ],
+    "replacementExercises": [
+      "CRUNCH",
+      "BICYCLE_CRUNCH"
+    ],
+    "images": {
+      "startPositionUrl": "heel_start",
+      "midPositionUrl": "heel_mid",
+      "endPositionUrl": "heel_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_core_005",
+    "name": "Bicycle Crunch",
+    "description": "Bisiklet mekik.",
+    "instructions": [
+      "Sirtustu yat, eller bas arkasinda",
+      "Bir diz gogse, karsi dirsek yaklasir",
+      "Taraf degistir",
+      "Pedallama hareketi yap"
+    ],
+    "category": "CORE",
+    "primaryMuscles": [
+      "CORE"
+    ],
+    "secondaryMuscles": [
+      "HIP_FLEXORS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "NECK",
+      "LOWER_BACK"
+    ],
+    "replacementExercises": [
+      "CRUNCH",
+      "HEEL_TAP"
+    ],
+    "images": {
+      "startPositionUrl": "bicycle_start",
+      "midPositionUrl": "bicycle_mid",
+      "endPositionUrl": "bicycle_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_core_006",
+    "name": "Mountain Climber",
+    "description": "Dag tirmanisi.",
+    "instructions": [
+      "Plank pozisyonu al",
+      "Dizleri sirayla gogse cek",
+      "Tempolu hareket et"
+    ],
+    "category": "CORE",
+    "primaryMuscles": [
+      "CORE",
+      "SHOULDERS"
+    ],
+    "secondaryMuscles": [
+      "HIP_FLEXORS",
+      "QUADRICEPS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "WRIST",
+      "SHOULDER",
+      "LOWER_BACK"
+    ],
+    "replacementExercises": [
+      "PLANK",
+      "HIGH_KNEES"
+    ],
+    "images": {
+      "startPositionUrl": "mclimb_start",
+      "midPositionUrl": "mclimb_mid",
+      "endPositionUrl": "mclimb_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_core_007",
+    "name": "Russian Twist",
+    "description": "Rus bukulmesi.",
+    "instructions": [
+      "Yere otur, dizler bukuk",
+      "Ayaklari yerden kaldir",
+      "Govdeyi saga ve sola dondur",
+      "Kontrolu koru"
+    ],
+    "category": "CORE",
+    "primaryMuscles": [
+      "CORE"
+    ],
+    "secondaryMuscles": [
+      "HIP_FLEXORS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "LOWER_BACK"
+    ],
+    "replacementExercises": [
+      "HEEL_TAP",
+      "BICYCLE_CRUNCH"
+    ],
+    "images": {
+      "startPositionUrl": "twist_start",
+      "midPositionUrl": "twist_mid",
+      "endPositionUrl": "twist_end"
+    },
+    "movementPattern": "ROTATION",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_core_008",
+    "name": "Leg Raise",
+    "description": "Bacak kaldirma.",
+    "instructions": [
+      "Sirtustu yat",
+      "Bacaklari duz yukari kaldir",
+      "Yavas indir, yere degdirme",
+      "Tekrar kaldir"
+    ],
+    "category": "CORE",
+    "primaryMuscles": [
+      "CORE",
+      "HIP_FLEXORS"
+    ],
+    "secondaryMuscles": [
+      "QUADRICEPS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "LOWER_BACK"
+    ],
+    "replacementExercises": [
+      "DEAD_BUG",
+      "KNEE_RAISE"
+    ],
+    "images": {
+      "startPositionUrl": "legraise_start",
+      "midPositionUrl": "legraise_mid",
+      "endPositionUrl": "legraise_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 3
+  },
+  {
+    "id": "ex_core_009",
+    "name": "Flutter Kick",
+    "description": "Cipirma tekme.",
+    "instructions": [
+      "Sirtustu yat",
+      "Bacaklari yerden biraz kaldir",
+      "Alternatif tekme at",
+      "Karini sikistir"
+    ],
+    "category": "CORE",
+    "primaryMuscles": [
+      "CORE",
+      "HIP_FLEXORS"
+    ],
+    "secondaryMuscles": [
+      "QUADRICEPS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "LOWER_BACK"
+    ],
+    "replacementExercises": [
+      "LEG_RAISE",
+      "DEAD_BUG"
+    ],
+    "images": {
+      "startPositionUrl": "flutter_start",
+      "midPositionUrl": "flutter_mid",
+      "endPositionUrl": "flutter_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_core_010",
+    "name": "Hollow Hold",
+    "description": "Bos pozisyon bekletme.",
+    "instructions": [
+      "Sirtustu yat",
+      "Kollari bas uzerine uzat",
+      "Bacaklari ve gogusu hafif kaldir",
+      "Bel yere basi, pozisyonu koru"
+    ],
+    "category": "CORE",
+    "primaryMuscles": [
+      "CORE"
+    ],
+    "secondaryMuscles": [
+      "HIP_FLEXORS",
+      "SHOULDERS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "LOWER_BACK"
+    ],
+    "replacementExercises": [
+      "DEAD_BUG",
+      "PLANK"
+    ],
+    "images": {
+      "startPositionUrl": "hollow_start",
+      "midPositionUrl": "hollow_mid",
+      "endPositionUrl": "hollow_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_pelvic_001",
+    "name": "Kegel",
+    "description": "Pelvik taban kasilmalari.",
+    "instructions": [
+      "Rahat otur veya yat",
+      "Pelvik taban kaslarini sikistir",
+      "5 saniye tut",
+      "Birak ve rahatla"
+    ],
+    "category": "PELVIC_FLOOR",
+    "primaryMuscles": [
+      "PELVIC_FLOOR"
+    ],
+    "secondaryMuscles": [
+      "CORE"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [],
+    "replacementExercises": [
+      "QUICK_FLICKS",
+      "PELVIC_TILT"
+    ],
+    "images": {
+      "startPositionUrl": "kegel_start",
+      "midPositionUrl": "kegel_mid",
+      "endPositionUrl": "kegel_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_pelvic_002",
+    "name": "Quick Flicks",
+    "description": "Hizli pelvik kasilmalar.",
+    "instructions": [
+      "Rahat pozisyon al",
+      "Pelvik tabani hizlica sikistir",
+      "Hizlica birak",
+      "Tempolu tekrarla"
+    ],
+    "category": "PELVIC_FLOOR",
+    "primaryMuscles": [
+      "PELVIC_FLOOR"
+    ],
+    "secondaryMuscles": [
+      "CORE"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [],
+    "replacementExercises": [
+      "KEGEL",
+      "PELVIC_TILT"
+    ],
+    "images": {
+      "startPositionUrl": "flicks_start",
+      "midPositionUrl": "flicks_mid",
+      "endPositionUrl": "flicks_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_pelvic_003",
+    "name": "Pelvic Tilt",
+    "description": "Pelvik egme.",
+    "instructions": [
+      "Sirtustu yat, dizler bukuk",
+      "Pelvisi yukari dogru eg",
+      "Bel yere basi",
+      "5 saniye tut ve birak"
+    ],
+    "category": "PELVIC_FLOOR",
+    "primaryMuscles": [
+      "PELVIC_FLOOR",
+      "CORE"
+    ],
+    "secondaryMuscles": [
+      "GLUTES",
+      "HIP_FLEXORS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "LOWER_BACK"
+    ],
+    "replacementExercises": [
+      "KEGEL",
+      "GLUTE_BRIDGE"
+    ],
+    "images": {
+      "startPositionUrl": "ptilt_start",
+      "midPositionUrl": "ptilt_mid",
+      "endPositionUrl": "ptilt_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_pelvic_004",
+    "name": "Happy Baby Pose",
+    "description": "Mutlu bebek pozisyonu.",
+    "instructions": [
+      "Sirtustu yat",
+      "Dizleri gogse cek",
+      "Ayak dislarini ellerinle tut",
+      "Dizleri yanlara ac, pozisyonu koru"
+    ],
+    "category": "PELVIC_FLOOR",
+    "primaryMuscles": [
+      "PELVIC_FLOOR",
+      "HIP_FLEXORS"
+    ],
+    "secondaryMuscles": [
+      "HAMSTRINGS",
+      "CORE"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "HIP",
+      "KNEE"
+    ],
+    "replacementExercises": [
+      "DEEP_SQUAT_HOLD",
+      "CHILD_POSE"
+    ],
+    "images": {
+      "startPositionUrl": "happy_start",
+      "midPositionUrl": "happy_mid",
+      "endPositionUrl": "happy_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_pelvic_005",
+    "name": "Deep Squat Hold",
+    "description": "Derin squat bekletme.",
+    "instructions": [
+      "Ayakta, ayaklar omuz genisliginde",
+      "Derin squat pozisyonuna in",
+      "Topuklar yere bassin",
+      "Pozisyonu koru, nefes al"
+    ],
+    "category": "PELVIC_FLOOR",
+    "primaryMuscles": [
+      "PELVIC_FLOOR",
+      "QUADRICEPS",
+      "GLUTES"
+    ],
+    "secondaryMuscles": [
+      "HAMSTRINGS",
+      "CORE",
+      "HIP_FLEXORS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "KNEE",
+      "HIP",
+      "ANKLE"
+    ],
+    "replacementExercises": [
+      "HAPPY_BABY",
+      "SUPPORTED_SQUAT"
+    ],
+    "images": {
+      "startPositionUrl": "deep_squat_start",
+      "midPositionUrl": "deep_squat_mid",
+      "endPositionUrl": "deep_squat_end"
+    },
+    "movementPattern": "SQUAT",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_pelvic_006",
+    "name": "Child Pose",
+    "description": "Cocuk pozisyonu.",
+    "instructions": [
+      "Dizustu otur",
+      "Govdeyi onye eg",
+      "Alni yere koy",
+      "Kollari one uzat veya yanlarda birak",
+      "Rahat nefes al"
+    ],
+    "category": "PELVIC_FLOOR",
+    "primaryMuscles": [
+      "PELVIC_FLOOR",
+      "CORE"
+    ],
+    "secondaryMuscles": [
+      "BACK",
+      "SHOULDERS",
+      "HIP_FLEXORS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "KNEE",
+      "HIP"
+    ],
+    "replacementExercises": [
+      "HAPPY_BABY",
+      "CAT_COW"
+    ],
+    "images": {
+      "startPositionUrl": "child_start",
+      "midPositionUrl": "child_mid",
+      "endPositionUrl": "child_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_pelvic_007",
+    "name": "Cat Cow",
+    "description": "Kedi-inek pozisyonu.",
+    "instructions": [
+      "Dort ayak uzerinde",
+      "Nefes alirken beli cukurlastir (inek)",
+      "Nefes verirken sirti yukari buk (kedi)",
+      "Yavas tempoda tekrarla"
+    ],
+    "category": "PELVIC_FLOOR",
+    "primaryMuscles": [
+      "PELVIC_FLOOR",
+      "CORE"
+    ],
+    "secondaryMuscles": [
+      "BACK",
+      "HIP_FLEXORS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "LOWER_BACK",
+      "NECK"
+    ],
+    "replacementExercises": [
+      "CHILD_POSE",
+      "PELVIC_TILT"
+    ],
+    "images": {
+      "startPositionUrl": "catcow_start",
+      "midPositionUrl": "catcow_mid",
+      "endPositionUrl": "catcow_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_pelvic_008",
+    "name": "Butterfly Stretch",
+    "description": "Kelebek esnemesi.",
+    "instructions": [
+      "Yere otur",
+      "Ayak tabanlarini birlestir",
+      "Dizleri yanlara dogru asagi it",
+      "Hafif one egil, pozisyonu koru"
+    ],
+    "category": "PELVIC_FLOOR",
+    "primaryMuscles": [
+      "PELVIC_FLOOR",
+      "HIP_FLEXORS"
+    ],
+    "secondaryMuscles": [
+      "HAMSTRINGS",
+      "GLUTES"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "HIP",
+      "KNEE"
+    ],
+    "replacementExercises": [
+      "HAPPY_BABY",
+      "FROG_POSE"
+    ],
+    "images": {
+      "startPositionUrl": "butterfly_start",
+      "midPositionUrl": "butterfly_mid",
+      "endPositionUrl": "butterfly_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": false,
+    "priority": 3
+  },
+  {
+    "id": "ex_pelvic_009",
+    "name": "Diaphragmatic Breathing",
+    "description": "Diyafram nefesi.",
+    "instructions": [
+      "Sirtustu yat veya rahat otur",
+      "Bir el karinda, biri goguste",
+      "Burnundan derin nefes al, karin sisir",
+      "Agizdan yavas ver, karini cek"
+    ],
+    "category": "PELVIC_FLOOR",
+    "primaryMuscles": [
+      "PELVIC_FLOOR",
+      "CORE"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [],
+    "replacementExercises": [
+      "KEGEL",
+      "PELVIC_TILT"
+    ],
+    "images": {
+      "startPositionUrl": "breath_start",
+      "midPositionUrl": "breath_mid",
+      "endPositionUrl": "breath_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_pelvic_010",
+    "name": "Bridge with Kegel",
+    "description": "Kegel ile kalca kaldirma birlesimi.",
+    "instructions": [
+      "Sirtustu yat, dizler bukuk",
+      "Pelvik tabani sikistir",
+      "Kalcayi yukari kaldir",
+      "Tepe noktasinda tut, birak, gevse"
+    ],
+    "category": "PELVIC_FLOOR",
+    "primaryMuscles": [
+      "PELVIC_FLOOR",
+      "GLUTES"
+    ],
+    "secondaryMuscles": [
+      "HAMSTRINGS",
+      "CORE"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "LOWER_BACK"
+    ],
+    "replacementExercises": [
+      "GLUTE_BRIDGE",
+      "KEGEL"
+    ],
+    "images": {
+      "startPositionUrl": "bridge_kegel_start",
+      "midPositionUrl": "bridge_kegel_mid",
+      "endPositionUrl": "bridge_kegel_end"
+    },
+    "movementPattern": "HINGE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_mobility_001",
+    "name": "Cat Cow Stretch",
+    "description": "Omurga mobilitesi.",
+    "instructions": [
+      "Dort ayak uzerinde",
+      "Nefes al, beli cukurlastir",
+      "Nefes ver, sirti yukari buk",
+      "Yavas tekrarla"
+    ],
+    "category": "MOBILITY",
+    "primaryMuscles": [
+      "BACK",
+      "CORE"
+    ],
+    "secondaryMuscles": [
+      "NECK",
+      "HIP_FLEXORS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "NECK",
+      "LOWER_BACK"
+    ],
+    "replacementExercises": [
+      "CHILD_POSE",
+      "PELVIC_TILT"
+    ],
+    "images": {
+      "startPositionUrl": "mob_catcow_start",
+      "midPositionUrl": "mob_catcow_mid",
+      "endPositionUrl": "mob_catcow_end"
+    },
+    "movementPattern": "MOBILITY",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_mobility_002",
+    "name": "World Greatest Stretch",
+    "description": "Dunya en iyi esnemesi.",
+    "instructions": [
+      "Lunge pozisyonu",
+      "Ic kol ile don, tavana bak",
+      "El yere, on bacak duzlestir",
+      "Hamstring esnet, baslangica don"
+    ],
+    "category": "MOBILITY",
+    "primaryMuscles": [
+      "HIP_FLEXORS",
+      "HAMSTRINGS"
+    ],
+    "secondaryMuscles": [
+      "BACK",
+      "SHOULDERS",
+      "CORE"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "KNEE",
+      "LOWER_BACK",
+      "SHOULDER"
+    ],
+    "replacementExercises": [
+      "LUNGE_WITH_TWIST",
+      "HIP_OPENER"
+    ],
+    "images": {
+      "startPositionUrl": "wgs_start",
+      "midPositionUrl": "wgs_mid",
+      "endPositionUrl": "wgs_end"
+    },
+    "movementPattern": "MOBILITY",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_mobility_003",
+    "name": "Hip Circles",
+    "description": "Kalca daireleri.",
+    "instructions": [
+      "Ayakta dur, bir el belde",
+      "Bir bacakla buyuk daireler ciz",
+      "Her iki yone tekrarla",
+      "Taraf degistir"
+    ],
+    "category": "MOBILITY",
+    "primaryMuscles": [
+      "HIP_FLEXORS",
+      "GLUTES"
+    ],
+    "secondaryMuscles": [
+      "CORE"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "HIP",
+      "KNEE"
+    ],
+    "replacementExercises": [
+      "LEG_SWINGS",
+      "HIP_OPENERS"
+    ],
+    "images": {
+      "startPositionUrl": "hip_circle_start",
+      "midPositionUrl": "hip_circle_mid",
+      "endPositionUrl": "hip_circle_end"
+    },
+    "movementPattern": "MOBILITY",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_mobility_004",
+    "name": "Arm Circles",
+    "description": "Kol daireleri.",
+    "instructions": [
+      "Ayakta dur, kollar yanlara",
+      "Kucuk dairelerle basla",
+      "Buyuk dairelere gec",
+      "Her iki yone tekrarla"
+    ],
+    "category": "MOBILITY",
+    "primaryMuscles": [
+      "SHOULDERS"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "SHOULDER"
+    ],
+    "replacementExercises": [
+      "SHOULDER_CIRCLES",
+      "ARM_SWINGS"
+    ],
+    "images": {
+      "startPositionUrl": "arm_circle_start",
+      "midPositionUrl": "arm_circle_mid",
+      "endPositionUrl": "arm_circle_end"
+    },
+    "movementPattern": "MOBILITY",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_mobility_005",
+    "name": "Ankle Circles",
+    "description": "Ayak bilegi daireleri.",
+    "instructions": [
+      "Oturu veya ayakta",
+      "Bir ayagi havaya kaldir",
+      "Ayak bilegi ile daireler ciz",
+      "Her iki yone tekrarla"
+    ],
+    "category": "MOBILITY",
+    "primaryMuscles": [
+      "CALVES"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "ANKLE"
+    ],
+    "replacementExercises": [
+      "ANKLE_FLEX",
+      "FOOT_ROLLS"
+    ],
+    "images": {
+      "startPositionUrl": "ankle_start",
+      "midPositionUrl": "ankle_mid",
+      "endPositionUrl": "ankle_end"
+    },
+    "movementPattern": "MOBILITY",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_mobility_006",
+    "name": "Thoracic Rotation",
+    "description": "Gogus omurga donmesi.",
+    "instructions": [
+      "Dort ayak uzerinde",
+      "Bir el bas arkasinda",
+      "Dirsekle karsi ele don",
+      "Gogus kafesini dondur"
+    ],
+    "category": "MOBILITY",
+    "primaryMuscles": [
+      "BACK",
+      "SHOULDERS"
+    ],
+    "secondaryMuscles": [
+      "CORE"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "SHOULDER",
+      "LOWER_BACK"
+    ],
+    "replacementExercises": [
+      "CAT_COW",
+      "OPEN_BOOK"
+    ],
+    "images": {
+      "startPositionUrl": "thoracic_start",
+      "midPositionUrl": "thoracic_mid",
+      "endPositionUrl": "thoracic_end"
+    },
+    "movementPattern": "ROTATION",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_mobility_007",
+    "name": "Hip Flexor Stretch",
+    "description": "Kalca fleksor esnemesi.",
+    "instructions": [
+      "Lunge pozisyonu",
+      "Arka dizi yere yakin tut",
+      "Kalca ile one it",
+      "Gerilimi hisset, pozisyonu koru"
+    ],
+    "category": "MOBILITY",
+    "primaryMuscles": [
+      "HIP_FLEXORS",
+      "QUADRICEPS"
+    ],
+    "secondaryMuscles": [
+      "GLUTES",
+      "HAMSTRINGS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "KNEE",
+      "HIP"
+    ],
+    "replacementExercises": [
+      "HALF_KNEELING_STRETCH",
+      "LOW_LUNGE"
+    ],
+    "images": {
+      "startPositionUrl": "hipflex_start",
+      "midPositionUrl": "hipflex_mid",
+      "endPositionUrl": "hipflex_end"
+    },
+    "movementPattern": "MOBILITY",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_mobility_008",
+    "name": "Hamstring Stretch",
+    "description": "Hamstring esnemesi.",
+    "instructions": [
+      "Yere otur, bacaklar onunde",
+      "One dogru egil",
+      "Ayak parmaklarina uzan",
+      "Sirti mumkun oldugunca duz tut"
+    ],
+    "category": "MOBILITY",
+    "primaryMuscles": [
+      "HAMSTRINGS"
+    ],
+    "secondaryMuscles": [
+      "BACK",
+      "CALVES"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "LOWER_BACK",
+      "KNEE"
+    ],
+    "replacementExercises": [
+      "SEATED_FORWARD_FOLD",
+      "STANDING_HAMSTRING_STRETCH"
+    ],
+    "images": {
+      "startPositionUrl": "hamstring_start",
+      "midPositionUrl": "hamstring_mid",
+      "endPositionUrl": "hamstring_end"
+    },
+    "movementPattern": "MOBILITY",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_mobility_009",
+    "name": "Shoulder Pass Through",
+    "description": "Omuz gecis.",
+    "instructions": [
+      "Cubugu genis tut",
+      "Kollar duz, bas uzerine kaldir",
+      "Arka bele dogru indir",
+      "Geri bas uzerine getir"
+    ],
+    "category": "MOBILITY",
+    "primaryMuscles": [
+      "SHOULDERS"
+    ],
+    "secondaryMuscles": [
+      "BACK",
+      "CHEST"
+    ],
+    "equipment": "RESISTANCE_BAND",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "SHOULDER"
+    ],
+    "replacementExercises": [
+      "ARM_CIRCLES",
+      "SHOULDER_STRETCH"
+    ],
+    "images": {
+      "startPositionUrl": "passthrough_start",
+      "midPositionUrl": "passthrough_mid",
+      "endPositionUrl": "passthrough_end"
+    },
+    "movementPattern": "MOBILITY",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_mobility_010",
+    "name": "Wrist Circles",
+    "description": "Bilek daireleri.",
+    "instructions": [
+      "Kollari one uzat",
+      "Yumruk yap veya parmaklar acik",
+      "Bilekleri daire seklinde cevir",
+      "Her iki yone tekrarla"
+    ],
+    "category": "MOBILITY",
+    "primaryMuscles": [
+      "FOREARMS"
+    ],
+    "secondaryMuscles": [],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "WRIST"
+    ],
+    "replacementExercises": [
+      "WRIST_FLEX",
+      "WRIST_EXTEND"
+    ],
+    "images": {
+      "startPositionUrl": "wrist_start",
+      "midPositionUrl": "wrist_mid",
+      "endPositionUrl": "wrist_end"
+    },
+    "movementPattern": "MOBILITY",
+    "isCompound": false,
+    "priority": 3
+  },
+  {
+    "id": "ex_cardio_001",
+    "name": "Jumping Jacks",
+    "description": "Ziplama.",
+    "instructions": [
+      "Ayakta dur, kollar yanlarda",
+      "Zipla, bacaklari ac, kollar yukari",
+      "Tekrar zipla, baslangic pozisyonu",
+      "Tempolu tekrarla"
+    ],
+    "category": "CARDIO",
+    "primaryMuscles": [
+      "QUADRICEPS",
+      "SHOULDERS"
+    ],
+    "secondaryMuscles": [
+      "CALVES",
+      "CORE",
+      "GLUTES"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "KNEE",
+      "ANKLE",
+      "LOWER_BACK"
+    ],
+    "replacementExercises": [
+      "STEP_JACKS",
+      "MARCH_IN_PLACE"
+    ],
+    "images": {
+      "startPositionUrl": "jack_start",
+      "midPositionUrl": "jack_mid",
+      "endPositionUrl": "jack_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_cardio_002",
+    "name": "High Knees",
+    "description": "Yuksek diz.",
+    "instructions": [
+      "Yerinde kosu",
+      "Dizleri gogus hizasina kaldir",
+      "Kollari dogal sallan",
+      "Tempoyu koru"
+    ],
+    "category": "CARDIO",
+    "primaryMuscles": [
+      "QUADRICEPS",
+      "HIP_FLEXORS"
+    ],
+    "secondaryMuscles": [
+      "CALVES",
+      "CORE",
+      "GLUTES"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "KNEE",
+      "ANKLE",
+      "LOWER_BACK"
+    ],
+    "replacementExercises": [
+      "MARCH_IN_PLACE",
+      "BUTT_KICKS"
+    ],
+    "images": {
+      "startPositionUrl": "highknee_start",
+      "midPositionUrl": "highknee_mid",
+      "endPositionUrl": "highknee_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_cardio_003",
+    "name": "Butt Kicks",
+    "description": "Topuk kalca.",
+    "instructions": [
+      "Yerinde kosu",
+      "Topuklari kalcaya dokundur",
+      "Kollari dogal sallan",
+      "Tempolu hareket et"
+    ],
+    "category": "CARDIO",
+    "primaryMuscles": [
+      "HAMSTRINGS",
+      "CALVES"
+    ],
+    "secondaryMuscles": [
+      "QUADRICEPS",
+      "GLUTES"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "KNEE",
+      "ANKLE"
+    ],
+    "replacementExercises": [
+      "HIGH_KNEES",
+      "MARCH_IN_PLACE"
+    ],
+    "images": {
+      "startPositionUrl": "buttkick_start",
+      "midPositionUrl": "buttkick_mid",
+      "endPositionUrl": "buttkick_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_cardio_004",
+    "name": "Burpee",
+    "description": "Tam vucut kardiyo.",
+    "instructions": [
+      "Ayakta basla",
+      "Cokme pozisyonuna gec",
+      "Plank pozisyonuna atla",
+      "Zipla, yukari sicra"
+    ],
+    "category": "CARDIO",
+    "primaryMuscles": [
+      "QUADRICEPS",
+      "CHEST",
+      "SHOULDERS"
+    ],
+    "secondaryMuscles": [
+      "HAMSTRINGS",
+      "CORE",
+      "GLUTES",
+      "TRICEPS",
+      "CALVES"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "ADVANCED",
+    "contraindications": [
+      "KNEE",
+      "WRIST",
+      "SHOULDER",
+      "LOWER_BACK",
+      "ANKLE"
+    ],
+    "replacementExercises": [
+      "STEP_BURPEE",
+      "SQUAT_THRUST"
+    ],
+    "images": {
+      "startPositionUrl": "burpee_start",
+      "midPositionUrl": "burpee_mid",
+      "endPositionUrl": "burpee_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_cardio_005",
+    "name": "Shadow Boxing",
+    "description": "Golge boksu.",
+    "instructions": [
+      "Boks durusu al",
+      "Jab, kroşe, uppercut kombinasyonu",
+      "Ayaklari hafif hareket ettir",
+      "Tempolu devam et"
+    ],
+    "category": "CARDIO",
+    "primaryMuscles": [
+      "SHOULDERS",
+      "CORE"
+    ],
+    "secondaryMuscles": [
+      "BICEPS",
+      "TRICEPS",
+      "QUADRICEPS",
+      "GLUTES"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "ELBOW",
+      "SHOULDER"
+    ],
+    "replacementExercises": [
+      "ARM_CIRCLES",
+      "JUMPING_JACKS"
+    ],
+    "images": {
+      "startPositionUrl": "shadow_start",
+      "midPositionUrl": "shadow_mid",
+      "endPositionUrl": "shadow_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_cardio_006",
+    "name": "Skater Jump",
+    "description": "Paten sicramasi.",
+    "instructions": [
+      "Tek bacak uzerinde dur",
+      "Yana dogru sicra",
+      "Diger bacak uzerine in",
+      "Dengeyi koru, devam et"
+    ],
+    "category": "CARDIO",
+    "primaryMuscles": [
+      "GLUTES",
+      "QUADRICEPS"
+    ],
+    "secondaryMuscles": [
+      "HAMSTRINGS",
+      "CALVES",
+      "CORE",
+      "HIP_FLEXORS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "KNEE",
+      "ANKLE",
+      "HIP"
+    ],
+    "replacementExercises": [
+      "LATERAL_HOP",
+      "SIDE_LUNGE"
+    ],
+    "images": {
+      "startPositionUrl": "skater_start",
+      "midPositionUrl": "skater_mid",
+      "endPositionUrl": "skater_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_cardio_007",
+    "name": "March In Place",
+    "description": "Yerinde yuruyus.",
+    "instructions": [
+      "Ayakta dur",
+      "Dizleri sirayla kaldir",
+      "Kollari dogal sallan",
+      "Tempo ile devam et"
+    ],
+    "category": "CARDIO",
+    "primaryMuscles": [
+      "QUADRICEPS",
+      "HIP_FLEXORS"
+    ],
+    "secondaryMuscles": [
+      "CALVES",
+      "CORE"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "KNEE"
+    ],
+    "replacementExercises": [
+      "HIGH_KNEES",
+      "WALKING"
+    ],
+    "images": {
+      "startPositionUrl": "march_start",
+      "midPositionUrl": "march_mid",
+      "endPositionUrl": "march_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_cardio_008",
+    "name": "Tuck Jump",
+    "description": "Diz cekme sicramasi.",
+    "instructions": [
+      "Ayakta dur",
+      "Dizleri gogse cekerek sicra",
+      "Yumusacagina in",
+      "Hemen tekrar sicra"
+    ],
+    "category": "CARDIO",
+    "primaryMuscles": [
+      "QUADRICEPS",
+      "HIP_FLEXORS",
+      "CORE"
+    ],
+    "secondaryMuscles": [
+      "GLUTES",
+      "CALVES",
+      "HAMSTRINGS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "ADVANCED",
+    "contraindications": [
+      "KNEE",
+      "ANKLE",
+      "LOWER_BACK"
+    ],
+    "replacementExercises": [
+      "HIGH_KNEES",
+      "JUMP_SQUAT"
+    ],
+    "images": {
+      "startPositionUrl": "tuck_start",
+      "midPositionUrl": "tuck_mid",
+      "endPositionUrl": "tuck_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_fullbody_001",
+    "name": "Bear Crawl",
+    "description": "Ayı emekleme.",
+    "instructions": [
+      "Dort ayak uzerinde",
+      "Dizleri yerden biraz kaldir",
+      "One dogru emekle",
+      "Geriye dogru emekle"
+    ],
+    "category": "FULL_BODY",
+    "primaryMuscles": [
+      "SHOULDERS",
+      "CORE",
+      "QUADRICEPS"
+    ],
+    "secondaryMuscles": [
+      "CHEST",
+      "GLUTES",
+      "HAMSTRINGS",
+      "TRICEPS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "WRIST",
+      "SHOULDER",
+      "KNEE",
+      "LOWER_BACK"
+    ],
+    "replacementExercises": [
+      "QUADRUPED_HOVER",
+      "PLANK"
+    ],
+    "images": {
+      "startPositionUrl": "bear_start",
+      "midPositionUrl": "bear_mid",
+      "endPositionUrl": "bear_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_fullbody_002",
+    "name": "Turkish Get Up",
+    "description": "Turk kalkisi.",
+    "instructions": [
+      "Sirtustu yat, bir elinde dambil yukarida",
+      "Dirsek uzerinde kalk",
+      "Diz uzerinde kalk",
+      "Ayaga kalk, geri don"
+    ],
+    "category": "FULL_BODY",
+    "primaryMuscles": [
+      "SHOULDERS",
+      "CORE",
+      "QUADRICEPS"
+    ],
+    "secondaryMuscles": [
+      "GLUTES",
+      "HAMSTRINGS",
+      "BACK",
+      "TRICEPS",
+      "BICEPS"
+    ],
+    "equipment": "DUMBBELL",
+    "difficulty": "ADVANCED",
+    "contraindications": [
+      "SHOULDER",
+      "LOWER_BACK",
+      "KNEE",
+      "WRIST"
+    ],
+    "replacementExercises": [
+      "BEAR_CRAWL",
+      "PLANK"
+    ],
+    "images": {
+      "startPositionUrl": "tgu_start",
+      "midPositionUrl": "tgu_mid",
+      "endPositionUrl": "tgu_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_fullbody_003",
+    "name": "Devil Press",
+    "description": "Dambıl ile burpee pres.",
+    "instructions": [
+      "Dambillar yerde",
+      "Burpee pozisyonuna gec",
+      "Dambillari kavrayarak kalk",
+      "Omuz pres yap, geri indir"
+    ],
+    "category": "FULL_BODY",
+    "primaryMuscles": [
+      "SHOULDERS",
+      "CHEST",
+      "QUADRICEPS"
+    ],
+    "secondaryMuscles": [
+      "TRICEPS",
+      "HAMSTRINGS",
+      "CORE",
+      "GLUTES"
+    ],
+    "equipment": "DUMBBELL",
+    "difficulty": "ADVANCED",
+    "contraindications": [
+      "SHOULDER",
+      "KNEE",
+      "WRIST",
+      "LOWER_BACK",
+      "ELBOW"
+    ],
+    "replacementExercises": [
+      "DUMBBELL_SWING",
+      "THRUSTER"
+    ],
+    "images": {
+      "startPositionUrl": "devil_start",
+      "midPositionUrl": "devil_mid",
+      "endPositionUrl": "devil_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_fullbody_004",
+    "name": "Dumbbell Swing",
+    "description": "Dambıl sallama.",
+    "instructions": [
+      "Dambili iki elle tut",
+      "Bacaklar arasinda sallan",
+      "Kalca ile ileri it",
+      "Dambil gogus hizasina kalksin"
+    ],
+    "category": "FULL_BODY",
+    "primaryMuscles": [
+      "GLUTES",
+      "HAMSTRINGS",
+      "CORE"
+    ],
+    "secondaryMuscles": [
+      "SHOULDERS",
+      "BACK",
+      "QUADRICEPS"
+    ],
+    "equipment": "DUMBBELL",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "LOWER_BACK",
+      "SHOULDER",
+      "KNEE"
+    ],
+    "replacementExercises": [
+      "KETTLEBELL_SWING",
+      "HIP_THRUST"
+    ],
+    "images": {
+      "startPositionUrl": "swing_start",
+      "midPositionUrl": "swing_mid",
+      "endPositionUrl": "swing_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_fullbody_005",
+    "name": "Thruster",
+    "description": "Squat to press.",
+    "instructions": [
+      "Dambillar omuz hizasinda",
+      "Squat yap",
+      "Kalkarken yukari it",
+      "Kollari yukari uzat"
+    ],
+    "category": "FULL_BODY",
+    "primaryMuscles": [
+      "QUADRICEPS",
+      "SHOULDERS",
+      "GLUTES"
+    ],
+    "secondaryMuscles": [
+      "TRICEPS",
+      "HAMSTRINGS",
+      "CORE"
+    ],
+    "equipment": "DUMBBELL",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "SHOULDER",
+      "KNEE",
+      "LOWER_BACK",
+      "ELBOW"
+    ],
+    "replacementExercises": [
+      "PUSH_PRESS",
+      "FRONT_SQUAT_TO_PRESS"
+    ],
+    "images": {
+      "startPositionUrl": "thruster_start",
+      "midPositionUrl": "thruster_mid",
+      "endPositionUrl": "thruster_end"
+    },
+    "movementPattern": "HINGE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_fullbody_006",
+    "name": "Renegade Row",
+    "description": "Plank sirt cekme.",
+    "instructions": [
+      "Plank pozisyonu, dambillar ellerde",
+      "Bir dambili karina cek",
+      "Diger kol ile destele",
+      "Taraf degistir"
+    ],
+    "category": "FULL_BODY",
+    "primaryMuscles": [
+      "BACK",
+      "CORE",
+      "CHEST"
+    ],
+    "secondaryMuscles": [
+      "BICEPS",
+      "SHOULDERS",
+      "GLUTES",
+      "QUADRICEPS"
+    ],
+    "equipment": "DUMBBELL",
+    "difficulty": "ADVANCED",
+    "contraindications": [
+      "SHOULDER",
+      "WRIST",
+      "LOWER_BACK",
+      "ELBOW"
+    ],
+    "replacementExercises": [
+      "DUMBBELL_ROW",
+      "PLANK"
+    ],
+    "images": {
+      "startPositionUrl": "renegade_start",
+      "midPositionUrl": "renegade_mid",
+      "endPositionUrl": "renegade_end"
+    },
+    "movementPattern": "PULL",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_fullbody_007",
+    "name": "Man Maker",
+    "description": "Tam vucut karmasik.",
+    "instructions": [
+      "Dambillar yerde, plank pozisyonu",
+      "Birer birer sirt cekme",
+      "Squat pozisyonuna gec",
+      "Ayaga kalk, press yap"
+    ],
+    "category": "FULL_BODY",
+    "primaryMuscles": [
+      "BACK",
+      "QUADRICEPS",
+      "SHOULDERS",
+      "CHEST"
+    ],
+    "secondaryMuscles": [
+      "BICEPS",
+      "TRICEPS",
+      "GLUTES",
+      "HAMSTRINGS",
+      "CORE"
+    ],
+    "equipment": "DUMBBELL",
+    "difficulty": "ADVANCED",
+    "contraindications": [
+      "SHOULDER",
+      "WRIST",
+      "LOWER_BACK",
+      "KNEE",
+      "ELBOW"
+    ],
+    "replacementExercises": [
+      "RENEGADE_ROW",
+      "THRUSTER"
+    ],
+    "images": {
+      "startPositionUrl": "manmaker_start",
+      "midPositionUrl": "manmaker_mid",
+      "endPositionUrl": "manmaker_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_fullbody_008",
+    "name": "Clean and Press",
+    "description": "Kaldirma ve pres.",
+    "instructions": [
+      "Dambillar yerde",
+      "Yere egil, kaldir",
+      "Omuzlara cek",
+      "Ayaga kalk, yukari pres yap"
+    ],
+    "category": "FULL_BODY",
+    "primaryMuscles": [
+      "SHOULDERS",
+      "BACK",
+      "QUADRICEPS"
+    ],
+    "secondaryMuscles": [
+      "TRICEPS",
+      "GLUTES",
+      "HAMSTRINGS",
+      "CORE",
+      "BICEPS"
+    ],
+    "equipment": "DUMBBELL",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "SHOULDER",
+      "LOWER_BACK",
+      "KNEE",
+      "ELBOW",
+      "WRIST"
+    ],
+    "replacementExercises": [
+      "THRUSTER",
+      "DUMBBELL_SWING"
+    ],
+    "images": {
+      "startPositionUrl": "clean_start",
+      "midPositionUrl": "clean_mid",
+      "endPositionUrl": "clean_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_fullbody_009",
+    "name": "Farmers Walk",
+    "description": "Ciftci yuruyusu.",
+    "instructions": [
+      "Agir dambillar ellerde",
+      "Dik dur, omuzlar geride",
+      "Yavas ve kontrollu yuru",
+      "Karini sikistir"
+    ],
+    "category": "FULL_BODY",
+    "primaryMuscles": [
+      "FOREARMS",
+      "SHOULDERS",
+      "CORE"
+    ],
+    "secondaryMuscles": [
+      "QUADRICEPS",
+      "GLUTES",
+      "CALVES",
+      "BACK",
+      "TRAPS"
+    ],
+    "equipment": "DUMBBELL",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "WRIST",
+      "SHOULDER",
+      "LOWER_BACK"
+    ],
+    "replacementExercises": [
+      "STATIC_HOLD",
+      "DUMBBELL_CARRY"
+    ],
+    "images": {
+      "startPositionUrl": "farmers_start",
+      "midPositionUrl": "farmers_mid",
+      "endPositionUrl": "farmers_end"
+    },
+    "movementPattern": "CARRY",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_fullbody_010",
+    "name": "Bear Plank Shoulder Tap",
+    "description": "Ayı plank omuz dokunma.",
+    "instructions": [
+      "Plank pozisyonu",
+      "Bir el ile karsi omuza dokun",
+      "Dengeyi koru",
+      "Kol degistir"
+    ],
+    "category": "FULL_BODY",
+    "primaryMuscles": [
+      "CORE",
+      "SHOULDERS",
+      "CHEST"
+    ],
+    "secondaryMuscles": [
+      "TRICEPS",
+      "GLUTES",
+      "QUADRICEPS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "WRIST",
+      "SHOULDER",
+      "LOWER_BACK"
+    ],
+    "replacementExercises": [
+      "PLANK",
+      "BEAR_CRAWL"
+    ],
+    "images": {
+      "startPositionUrl": "tap_start",
+      "midPositionUrl": "tap_mid",
+      "endPositionUrl": "tap_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_shoulder_009",
+    "name": "Face Pull",
+    "description": "Lastik ile yuz cekme.",
+    "instructions": [
+      "Lastigi yuz hizasinda bir yere bagla",
+      "Iki el ile tut",
+      "Dirsekleri yanlara cek",
+      "Omuzlari sikistir"
+    ],
+    "category": "SHOULDERS",
+    "primaryMuscles": [
+      "SHOULDERS",
+      "BACK"
+    ],
+    "secondaryMuscles": [
+      "BICEPS"
+    ],
+    "equipment": "RESISTANCE_BAND",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "SHOULDER",
+      "ELBOW"
+    ],
+    "replacementExercises": [
+      "REVERSE_FLY",
+      "LATERAL_RAISE"
+    ],
+    "images": {
+      "startPositionUrl": "face_pull_start",
+      "midPositionUrl": "face_pull_mid",
+      "endPositionUrl": "face_pull_end"
+    },
+    "movementPattern": "PULL",
+    "isCompound": true,
+    "priority": 1
+  },
+  {
+    "id": "ex_shoulder_010",
+    "name": "Plate Raise",
+    "description": "Dambıl ile on ve yan kaldirma.",
+    "instructions": [
+      "Dambillari onunde tut",
+      "Kollari yanlara ve one kaldir",
+      "Omuz hizasinda dur",
+      "Yavas indir"
+    ],
+    "category": "SHOULDERS",
+    "primaryMuscles": [
+      "SHOULDERS"
+    ],
+    "secondaryMuscles": [
+      "TRICEPS"
+    ],
+    "equipment": "DUMBBELL",
+    "difficulty": "INTERMEDIATE",
+    "contraindications": [
+      "SHOULDER",
+      "ELBOW"
+    ],
+    "replacementExercises": [
+      "LATERAL_RAISE",
+      "FRONT_RAISE"
+    ],
+    "images": {
+      "startPositionUrl": "plate_raise_start",
+      "midPositionUrl": "plate_raise_mid",
+      "endPositionUrl": "plate_raise_end"
+    },
+    "movementPattern": "PUSH",
+    "isCompound": false,
+    "priority": 3
+  },
+  {
+    "id": "ex_cardio_009",
+    "name": "Box Step Ups",
+    "description": "Kutuya adim cikma kardiyo.",
+    "instructions": [
+      "Bir kutu veya basamak onune gec",
+      "Bir ayakla yukari cik",
+      "Diger ayagi takip et",
+      "Geri adimla in",
+      "Tempolu tekrarla"
+    ],
+    "category": "CARDIO",
+    "primaryMuscles": [
+      "QUADRICEPS",
+      "GLUTES"
+    ],
+    "secondaryMuscles": [
+      "HAMSTRINGS",
+      "CALVES",
+      "CORE"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "KNEE",
+      "ANKLE"
+    ],
+    "replacementExercises": [
+      "STEP_UP",
+      "MARCH_IN_PLACE"
+    ],
+    "images": {
+      "startPositionUrl": "box_step_start",
+      "midPositionUrl": "box_step_mid",
+      "endPositionUrl": "box_step_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  },
+  {
+    "id": "ex_cardio_010",
+    "name": "Lateral Shuffle",
+    "description": "Yana dogru hizli adimlama.",
+    "instructions": [
+      "Hafif squat pozisyonu al",
+      "Yana dogru hizli adimla",
+      "Diger tarafa gec",
+      "Tempolu tekrarla"
+    ],
+    "category": "CARDIO",
+    "primaryMuscles": [
+      "QUADRICEPS",
+      "GLUTES"
+    ],
+    "secondaryMuscles": [
+      "HAMSTRINGS",
+      "CALVES",
+      "CORE",
+      "HIP_FLEXORS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "difficulty": "BEGINNER",
+    "contraindications": [
+      "KNEE",
+      "ANKLE",
+      "HIP"
+    ],
+    "replacementExercises": [
+      "SIDE_LUNGE",
+      "SKATER_JUMP"
+    ],
+    "images": {
+      "startPositionUrl": "shuffle_start",
+      "midPositionUrl": "shuffle_mid",
+      "endPositionUrl": "shuffle_end"
+    },
+    "movementPattern": "CORE",
+    "isCompound": false,
+    "priority": 2
+  }
+]
