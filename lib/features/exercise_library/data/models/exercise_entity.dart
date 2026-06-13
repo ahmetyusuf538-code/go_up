@@ -23,4 +23,5 @@ class ExerciseEntity {
   late String imageStart;
   late String imageMiddle;
   late String imageEnd;
+  late double caloriePerMinute;
 }

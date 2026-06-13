@@ -50,6 +50,7 @@ class ExerciseRepositoryImpl implements ExerciseRepository {
       difficulty: DifficultyLevel.values.byName(e.difficulty.toLowerCase()),
       contraindications: e.contraindications.map((c) => BodyPart.values.byName(c.toLowerCase())).toList(),
       replacementExercises: e.replacementExercises,
+      caloriePerMinute: e.caloriePerMinute,
       images: ExerciseImages(
         startPositionUrl: e.imageStart,
         midPositionUrl: e.imageMiddle,

@@ -30,7 +30,8 @@ class ExerciseSeedLoader {
         ..replacementExercises = (json['replacementExercises'] as List<dynamic>).cast<String>()
         ..imageStart = json['images']['startPositionUrl'] as String
         ..imageMiddle = json['images']['midPositionUrl'] as String
-        ..imageEnd = json['images']['endPositionUrl'] as String;
+        ..imageEnd = json['images']['endPositionUrl'] as String
+        ..caloriePerMinute = (json['caloriePerMinute'] as num?)?.toDouble() ?? 4.0;
     }).toList();
 
     await isar.writeTxn(() async {

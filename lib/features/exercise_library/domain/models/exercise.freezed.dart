@@ -31,6 +31,7 @@ mixin _$Exercise {
   List<BodyPart> get contraindications => throw _privateConstructorUsedError;
   List<String> get replacementExercises => throw _privateConstructorUsedError;
   ExerciseImages get images => throw _privateConstructorUsedError;
+  double get caloriePerMinute => throw _privateConstructorUsedError;
 
   @JsonKey(ignore: true)
   $ExerciseCopyWith<Exercise> get copyWith =>
@@ -57,7 +58,8 @@ abstract class $ExerciseCopyWith<$Res> {
       DifficultyLevel difficulty,
       List<BodyPart> contraindications,
       List<String> replacementExercises,
-      ExerciseImages images});
+      ExerciseImages images,
+      double caloriePerMinute});
 
   $ExerciseImagesCopyWith<$Res> get images;
 }
@@ -90,6 +92,7 @@ class _$ExerciseCopyWithImpl<$Res, $Val extends Exercise>
     Object? contraindications = null,
     Object? replacementExercises = null,
     Object? images = null,
+    Object? caloriePerMinute = null,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -152,6 +155,10 @@ class _$ExerciseCopyWithImpl<$Res, $Val extends Exercise>
           ? _value.images
           : images // ignore: cast_nullable_to_non_nullable
               as ExerciseImages,
+      caloriePerMinute: null == caloriePerMinute
+          ? _value.caloriePerMinute
+          : caloriePerMinute // ignore: cast_nullable_to_non_nullable
+              as double,
     ) as $Val);
   }
 
@@ -187,7 +194,8 @@ abstract class _$$ExerciseImplCopyWith<$Res>
       DifficultyLevel difficulty,
       List<BodyPart> contraindications,
       List<String> replacementExercises,
-      ExerciseImages images});
+      ExerciseImages images,
+      double caloriePerMinute});
 
   @override
   $ExerciseImagesCopyWith<$Res> get images;
@@ -219,6 +227,7 @@ class __$$ExerciseImplCopyWithImpl<$Res>
     Object? contraindications = null,
     Object? replacementExercises = null,
     Object? images = null,
+    Object? caloriePerMinute = null,
   }) {
     return _then(_$ExerciseImpl(
       id: null == id
@@ -281,6 +290,10 @@ class __$$ExerciseImplCopyWithImpl<$Res>
           ? _value.images
           : images // ignore: cast_nullable_to_non_nullable
               as ExerciseImages,
+      caloriePerMinute: null == caloriePerMinute
+          ? _value.caloriePerMinute
+          : caloriePerMinute // ignore: cast_nullable_to_non_nullable
+              as double,
     ));
   }
 }
@@ -303,7 +316,8 @@ class _$ExerciseImpl implements _Exercise {
       required this.difficulty,
       required final List<BodyPart> contraindications,
       required final List<String> replacementExercises,
-      required this.images})
+      required this.images,
+      this.caloriePerMinute = 4.0})
       : _instructions = instructions,
         _primaryMuscles = primaryMuscles,
         _secondaryMuscles = secondaryMuscles,
@@ -373,10 +387,13 @@ class _$ExerciseImpl implements _Exercise {
 
   @override
   final ExerciseImages images;
+  @override
+  @JsonKey()
+  final double caloriePerMinute;
 
   @override
   String toString() {
-    return 'Exercise(id: $id, name: $name, description: $description, instructions: $instructions, category: $category, movementPattern: $movementPattern, isCompound: $isCompound, priority: $priority, primaryMuscles: $primaryMuscles, secondaryMuscles: $secondaryMuscles, equipment: $equipment, difficulty: $difficulty, contraindications: $contraindications, replacementExercises: $replacementExercises, images: $images)';
+    return 'Exercise(id: $id, name: $name, description: $description, instructions: $instructions, category: $category, movementPattern: $movementPattern, isCompound: $isCompound, priority: $priority, primaryMuscles: $primaryMuscles, secondaryMuscles: $secondaryMuscles, equipment: $equipment, difficulty: $difficulty, contraindications: $contraindications, replacementExercises: $replacementExercises, images: $images, caloriePerMinute: $caloriePerMinute)';
   }
 
   @override
@@ -410,7 +427,9 @@ class _$ExerciseImpl implements _Exercise {
                 .equals(other._contraindications, _contraindications) &&
             const DeepCollectionEquality()
                 .equals(other._replacementExercises, _replacementExercises) &&
-            (identical(other.images, images) || other.images == images));
+            (identical(other.images, images) || other.images == images) &&
+            (identical(other.caloriePerMinute, caloriePerMinute) ||
+                other.caloriePerMinute == caloriePerMinute));
   }
 
   @override
@@ -430,7 +449,8 @@ class _$ExerciseImpl implements _Exercise {
       difficulty,
       const DeepCollectionEquality().hash(_contraindications),
       const DeepCollectionEquality().hash(_replacementExercises),
-      images);
+      images,
+      caloriePerMinute);
 
   @JsonKey(ignore: true)
   @override
@@ -455,7 +475,8 @@ abstract class _Exercise implements Exercise {
       required final DifficultyLevel difficulty,
       required final List<BodyPart> contraindications,
       required final List<String> replacementExercises,
-      required final ExerciseImages images}) = _$ExerciseImpl;
+      required final ExerciseImages images,
+      final double caloriePerMinute}) = _$ExerciseImpl;
 
   @override
   String get id;
@@ -487,6 +508,8 @@ abstract class _Exercise implements Exercise {
   List<String> get replacementExercises;
   @override
   ExerciseImages get images;
+  @override
+  double get caloriePerMinute;
   @override
   @JsonKey(ignore: true)
   _$$ExerciseImplCopyWith<_$ExerciseImpl> get copyWith =>

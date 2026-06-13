@@ -14,5 +14,6 @@ class ProgramExercise with _$ProgramExercise {
     required String reps,
     required int restSeconds,
     String? notes,
+    @Default('main') String phase,
   }) = _ProgramExercise;
 }

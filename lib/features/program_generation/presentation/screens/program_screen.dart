@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../domain/models/program.dart';
+import '../../domain/models/program_day.dart';
 import '../viewmodels/program_notifier.dart';
 
 class ProgramScreen extends ConsumerWidget {
@@ -151,6 +152,12 @@ class ProgramScreen extends ConsumerWidget {
 
   Widget _buildProgram(BuildContext context, Program program,
       AsyncValue<void> genState, WidgetRef ref) {
+    final weekGroups = <int, List<ProgramDay>>{};
+    for (final day in program.days) {
+      final week = ((day.dayNumber - 1) ~/ 7) + 1;
+      weekGroups.putIfAbsent(week, () => []).add(day);
+    }
+
     return Column(
       children: [
         Padding(
@@ -193,42 +200,73 @@ class ProgramScreen extends ConsumerWidget {
         Expanded(
           child: ListView.builder(
             padding: const EdgeInsets.only(bottom: 16),
-            itemCount: program.days.length,
-            itemBuilder: (context, index) {
-              final day = program.days[index];
-              return Card(
-                margin:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                color: day.isRestDay ? Colors.grey.shade100 : null,
-                child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: day.isRestDay
-                        ? Colors.grey.shade300
-                        : Theme.of(context).colorScheme.primary,
-                    child: Icon(
-                      day.isRestDay ? Icons.bedtime : Icons.fitness_center,
-                      color: Colors.white,
-                      size: 20,
+            itemCount: weekGroups.length,
+            itemBuilder: (context, weekIdx) {
+              final week = weekGroups.keys.toList()..sort();
+              final days = weekGroups[week[weekIdx]]!;
+              final totalExercises = days
+                  .where((d) => !d.isRestDay)
+                  .fold<int>(0, (s, d) => s + d.exercises.length);
+              final trainingDays = days.where((d) => !d.isRestDay).length;
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.primary,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text('Hafta ${week[weekIdx]}',
+                            style: const TextStyle(
+                              color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text('$trainingDays antrenman gunu  |  $totalExercises egzersiz',
+                          style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                        ),
+                      ],
                     ),
                   ),
-                  title: Text(
-                    'Gun ${day.dayNumber}${day.isRestDay ? '' : ' - ${day.focus}'}',
-                    style: TextStyle(
-                      fontWeight: day.isRestDay
-                          ? FontWeight.normal
-                          : FontWeight.w600,
+                  ...days.map((day) => Card(
+                    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                    color: day.isRestDay ? Colors.grey.shade100 : null,
+                    child: ListTile(
+                      leading: CircleAvatar(
+                        radius: 16,
+                        backgroundColor: day.isRestDay
+                            ? Colors.grey.shade300
+                            : Theme.of(context).colorScheme.primary,
+                        child: Icon(
+                          day.isRestDay ? Icons.bedtime : Icons.fitness_center,
+                          color: Colors.white, size: 16,
+                        ),
+                      ),
+                      title: Text(
+                        day.focus,
+                        style: TextStyle(
+                          fontWeight: day.isRestDay ? FontWeight.normal : FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
+                      subtitle: day.isRestDay
+                          ? const Text('Dinlenme', style: TextStyle(fontSize: 12))
+                          : Text('${day.exercises.length} egzersiz',
+                              style: const TextStyle(fontSize: 12)),
+                      trailing: day.isRestDay ? null : const Icon(Icons.chevron_right, size: 20),
+                      dense: true,
+                      onTap: day.isRestDay
+                          ? null
+                          : () => context.push('/program/day/${day.id}'),
                     ),
-                  ),
-                  subtitle: day.isRestDay
-                      ? const Text('Dinlenme')
-                      : Text('${day.exercises.length} egzersiz',
-                          style: const TextStyle(fontSize: 13)),
-                  trailing:
-                      day.isRestDay ? null : const Icon(Icons.chevron_right),
-                  onTap: day.isRestDay
-                      ? null
-                      : () => context.push('/program/day/${day.id}'),
-                ),
+                  )),
+                ],
               );
             },
           ),

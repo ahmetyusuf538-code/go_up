@@ -17,88 +17,93 @@ const ExerciseEntitySchema = CollectionSchema(
   name: r'ExerciseEntity',
   id: -1061429956440164644,
   properties: {
-    r'category': PropertySchema(
+    r'caloriePerMinute': PropertySchema(
       id: 0,
+      name: r'caloriePerMinute',
+      type: IsarType.double,
+    ),
+    r'category': PropertySchema(
+      id: 1,
       name: r'category',
       type: IsarType.string,
     ),
     r'contraindications': PropertySchema(
-      id: 1,
+      id: 2,
       name: r'contraindications',
       type: IsarType.stringList,
     ),
     r'description': PropertySchema(
-      id: 2,
+      id: 3,
       name: r'description',
       type: IsarType.string,
     ),
     r'difficulty': PropertySchema(
-      id: 3,
+      id: 4,
       name: r'difficulty',
       type: IsarType.string,
     ),
     r'equipment': PropertySchema(
-      id: 4,
+      id: 5,
       name: r'equipment',
       type: IsarType.string,
     ),
     r'exerciseId': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'exerciseId',
       type: IsarType.string,
     ),
     r'imageEnd': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'imageEnd',
       type: IsarType.string,
     ),
     r'imageMiddle': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'imageMiddle',
       type: IsarType.string,
     ),
     r'imageStart': PropertySchema(
-      id: 8,
+      id: 9,
       name: r'imageStart',
       type: IsarType.string,
     ),
     r'instructions': PropertySchema(
-      id: 9,
+      id: 10,
       name: r'instructions',
       type: IsarType.stringList,
     ),
     r'isCompound': PropertySchema(
-      id: 10,
+      id: 11,
       name: r'isCompound',
       type: IsarType.bool,
     ),
     r'movementPattern': PropertySchema(
-      id: 11,
+      id: 12,
       name: r'movementPattern',
       type: IsarType.string,
     ),
     r'name': PropertySchema(
-      id: 12,
+      id: 13,
       name: r'name',
       type: IsarType.string,
     ),
     r'primaryMuscles': PropertySchema(
-      id: 13,
+      id: 14,
       name: r'primaryMuscles',
       type: IsarType.stringList,
     ),
     r'priority': PropertySchema(
-      id: 14,
+      id: 15,
       name: r'priority',
       type: IsarType.long,
     ),
     r'replacementExercises': PropertySchema(
-      id: 15,
+      id: 16,
       name: r'replacementExercises',
       type: IsarType.stringList,
     ),
     r'secondaryMuscles': PropertySchema(
-      id: 16,
+      id: 17,
       name: r'secondaryMuscles',
       type: IsarType.stringList,
     )
@@ -191,23 +196,24 @@ void _exerciseEntitySerialize(
   List<int> offsets,
   Map<Type, List<int>> allOffsets,
 ) {
-  writer.writeString(offsets[0], object.category);
-  writer.writeStringList(offsets[1], object.contraindications);
-  writer.writeString(offsets[2], object.description);
-  writer.writeString(offsets[3], object.difficulty);
-  writer.writeString(offsets[4], object.equipment);
-  writer.writeString(offsets[5], object.exerciseId);
-  writer.writeString(offsets[6], object.imageEnd);
-  writer.writeString(offsets[7], object.imageMiddle);
-  writer.writeString(offsets[8], object.imageStart);
-  writer.writeStringList(offsets[9], object.instructions);
-  writer.writeBool(offsets[10], object.isCompound);
-  writer.writeString(offsets[11], object.movementPattern);
-  writer.writeString(offsets[12], object.name);
-  writer.writeStringList(offsets[13], object.primaryMuscles);
-  writer.writeLong(offsets[14], object.priority);
-  writer.writeStringList(offsets[15], object.replacementExercises);
-  writer.writeStringList(offsets[16], object.secondaryMuscles);
+  writer.writeDouble(offsets[0], object.caloriePerMinute);
+  writer.writeString(offsets[1], object.category);
+  writer.writeStringList(offsets[2], object.contraindications);
+  writer.writeString(offsets[3], object.description);
+  writer.writeString(offsets[4], object.difficulty);
+  writer.writeString(offsets[5], object.equipment);
+  writer.writeString(offsets[6], object.exerciseId);
+  writer.writeString(offsets[7], object.imageEnd);
+  writer.writeString(offsets[8], object.imageMiddle);
+  writer.writeString(offsets[9], object.imageStart);
+  writer.writeStringList(offsets[10], object.instructions);
+  writer.writeBool(offsets[11], object.isCompound);
+  writer.writeString(offsets[12], object.movementPattern);
+  writer.writeString(offsets[13], object.name);
+  writer.writeStringList(offsets[14], object.primaryMuscles);
+  writer.writeLong(offsets[15], object.priority);
+  writer.writeStringList(offsets[16], object.replacementExercises);
+  writer.writeStringList(offsets[17], object.secondaryMuscles);
 }
 
 ExerciseEntity _exerciseEntityDeserialize(
@@ -217,24 +223,25 @@ ExerciseEntity _exerciseEntityDeserialize(
   Map<Type, List<int>> allOffsets,
 ) {
   final object = ExerciseEntity();
-  object.category = reader.readString(offsets[0]);
-  object.contraindications = reader.readStringList(offsets[1]) ?? [];
-  object.description = reader.readString(offsets[2]);
-  object.difficulty = reader.readString(offsets[3]);
-  object.equipment = reader.readString(offsets[4]);
-  object.exerciseId = reader.readString(offsets[5]);
+  object.caloriePerMinute = reader.readDouble(offsets[0]);
+  object.category = reader.readString(offsets[1]);
+  object.contraindications = reader.readStringList(offsets[2]) ?? [];
+  object.description = reader.readString(offsets[3]);
+  object.difficulty = reader.readString(offsets[4]);
+  object.equipment = reader.readString(offsets[5]);
+  object.exerciseId = reader.readString(offsets[6]);
   object.id = id;
-  object.imageEnd = reader.readString(offsets[6]);
-  object.imageMiddle = reader.readString(offsets[7]);
-  object.imageStart = reader.readString(offsets[8]);
-  object.instructions = reader.readStringList(offsets[9]) ?? [];
-  object.isCompound = reader.readBool(offsets[10]);
-  object.movementPattern = reader.readString(offsets[11]);
-  object.name = reader.readString(offsets[12]);
-  object.primaryMuscles = reader.readStringList(offsets[13]) ?? [];
-  object.priority = reader.readLong(offsets[14]);
-  object.replacementExercises = reader.readStringList(offsets[15]) ?? [];
-  object.secondaryMuscles = reader.readStringList(offsets[16]) ?? [];
+  object.imageEnd = reader.readString(offsets[7]);
+  object.imageMiddle = reader.readString(offsets[8]);
+  object.imageStart = reader.readString(offsets[9]);
+  object.instructions = reader.readStringList(offsets[10]) ?? [];
+  object.isCompound = reader.readBool(offsets[11]);
+  object.movementPattern = reader.readString(offsets[12]);
+  object.name = reader.readString(offsets[13]);
+  object.primaryMuscles = reader.readStringList(offsets[14]) ?? [];
+  object.priority = reader.readLong(offsets[15]);
+  object.replacementExercises = reader.readStringList(offsets[16]) ?? [];
+  object.secondaryMuscles = reader.readStringList(offsets[17]) ?? [];
   return object;
 }
 
@@ -246,11 +253,11 @@ P _exerciseEntityDeserializeProp<P>(
 ) {
   switch (propertyId) {
     case 0:
-      return (reader.readString(offset)) as P;
+      return (reader.readDouble(offset)) as P;
     case 1:
-      return (reader.readStringList(offset) ?? []) as P;
-    case 2:
       return (reader.readString(offset)) as P;
+    case 2:
+      return (reader.readStringList(offset) ?? []) as P;
     case 3:
       return (reader.readString(offset)) as P;
     case 4:
@@ -264,20 +271,22 @@ P _exerciseEntityDeserializeProp<P>(
     case 8:
       return (reader.readString(offset)) as P;
     case 9:
-      return (reader.readStringList(offset) ?? []) as P;
-    case 10:
-      return (reader.readBool(offset)) as P;
-    case 11:
       return (reader.readString(offset)) as P;
+    case 10:
+      return (reader.readStringList(offset) ?? []) as P;
+    case 11:
+      return (reader.readBool(offset)) as P;
     case 12:
       return (reader.readString(offset)) as P;
     case 13:
-      return (reader.readStringList(offset) ?? []) as P;
+      return (reader.readString(offset)) as P;
     case 14:
-      return (reader.readLong(offset)) as P;
-    case 15:
       return (reader.readStringList(offset) ?? []) as P;
+    case 15:
+      return (reader.readLong(offset)) as P;
     case 16:
+      return (reader.readStringList(offset) ?? []) as P;
+    case 17:
       return (reader.readStringList(offset) ?? []) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -481,6 +490,72 @@ extension ExerciseEntityQueryWhere
 
 extension ExerciseEntityQueryFilter
     on QueryBuilder<ExerciseEntity, ExerciseEntity, QFilterCondition> {
+  QueryBuilder<ExerciseEntity, ExerciseEntity, QAfterFilterCondition>
+      caloriePerMinuteEqualTo(
+    double value, {
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'caloriePerMinute',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ExerciseEntity, ExerciseEntity, QAfterFilterCondition>
+      caloriePerMinuteGreaterThan(
+    double value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'caloriePerMinute',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ExerciseEntity, ExerciseEntity, QAfterFilterCondition>
+      caloriePerMinuteLessThan(
+    double value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'caloriePerMinute',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<ExerciseEntity, ExerciseEntity, QAfterFilterCondition>
+      caloriePerMinuteBetween(
+    double lower,
+    double upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'caloriePerMinute',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
   QueryBuilder<ExerciseEntity, ExerciseEntity, QAfterFilterCondition>
       categoryEqualTo(
     String value, {
@@ -3103,6 +3178,20 @@ extension ExerciseEntityQueryLinks
 
 extension ExerciseEntityQuerySortBy
     on QueryBuilder<ExerciseEntity, ExerciseEntity, QSortBy> {
+  QueryBuilder<ExerciseEntity, ExerciseEntity, QAfterSortBy>
+      sortByCaloriePerMinute() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'caloriePerMinute', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ExerciseEntity, ExerciseEntity, QAfterSortBy>
+      sortByCaloriePerMinuteDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'caloriePerMinute', Sort.desc);
+    });
+  }
+
   QueryBuilder<ExerciseEntity, ExerciseEntity, QAfterSortBy> sortByCategory() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'category', Sort.asc);
@@ -3268,6 +3357,20 @@ extension ExerciseEntityQuerySortBy
 
 extension ExerciseEntityQuerySortThenBy
     on QueryBuilder<ExerciseEntity, ExerciseEntity, QSortThenBy> {
+  QueryBuilder<ExerciseEntity, ExerciseEntity, QAfterSortBy>
+      thenByCaloriePerMinute() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'caloriePerMinute', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ExerciseEntity, ExerciseEntity, QAfterSortBy>
+      thenByCaloriePerMinuteDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'caloriePerMinute', Sort.desc);
+    });
+  }
+
   QueryBuilder<ExerciseEntity, ExerciseEntity, QAfterSortBy> thenByCategory() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'category', Sort.asc);
@@ -3445,6 +3548,13 @@ extension ExerciseEntityQuerySortThenBy
 
 extension ExerciseEntityQueryWhereDistinct
     on QueryBuilder<ExerciseEntity, ExerciseEntity, QDistinct> {
+  QueryBuilder<ExerciseEntity, ExerciseEntity, QDistinct>
+      distinctByCaloriePerMinute() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'caloriePerMinute');
+    });
+  }
+
   QueryBuilder<ExerciseEntity, ExerciseEntity, QDistinct> distinctByCategory(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -3570,6 +3680,13 @@ extension ExerciseEntityQueryProperty
   QueryBuilder<ExerciseEntity, int, QQueryOperations> idProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'id');
+    });
+  }
+
+  QueryBuilder<ExerciseEntity, double, QQueryOperations>
+      caloriePerMinuteProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'caloriePerMinute');
     });
   }
 

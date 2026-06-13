@@ -79,65 +79,112 @@ class WorkoutDayScreen extends ConsumerWidget {
                   itemCount: day.exercises.length,
                   itemBuilder: (context, index) {
                     final pe = day.exercises[index];
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 36,
-                              height: 36,
-                              decoration: BoxDecoration(
-                                color: AppColors.primary,
-                                borderRadius: BorderRadius.circular(18),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  '${pe.order + 1}',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
+                    final showHeader = index == 0 ||
+                        pe.phase != day.exercises[index - 1].phase;
+                    final phaseColor = switch (pe.phase) {
+                      'warmup' => Colors.orange,
+                      'cooldown' => Colors.teal,
+                      _ => AppColors.primary,
+                    };
+                    final phaseLabel = switch (pe.phase) {
+                      'warmup' => 'ISINMA',
+                      'cooldown' => 'SOGUMA',
+                      _ => 'ANA ANTRENMAN',
+                    };
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (showHeader)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 16, bottom: 6),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: phaseColor.withAlpha(30),
+                                    borderRadius: BorderRadius.circular(6),
                                   ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(pe.exercise.name,
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 15)),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    '${pe.sets} set x ${pe.reps} tekrar  |  Dinlenme: ${pe.restSeconds}s',
+                                  child: Text(phaseLabel,
                                     style: TextStyle(
-                                      color: Colors.grey.shade600,
-                                      fontSize: 13,
+                                      fontSize: 11, fontWeight: FontWeight.w700,
+                                      color: phaseColor,
                                     ),
                                   ),
-                                ],
-                              ),
-                            ),
-                            if (pe.exercise.isCompound)
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: AppColors.secondary.withAlpha(30),
-                                  borderRadius: BorderRadius.circular(8),
                                 ),
-                                child: const Text('Bilesik',
-                                    style: TextStyle(
-                                        fontSize: 11,
-                                        color: AppColors.secondary)),
-                              ),
-                          ],
+                                const SizedBox(width: 8),
+                                if (pe.phase != 'main')
+                                  Text(
+                                    pe.phase == 'warmup' ? 'Vucudu antrenmana hazirla' : 'Kaslari gevset ve rahatla',
+                                    style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        Card(
+                          margin: const EdgeInsets.only(bottom: 10),
+                          child: Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 36,
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    color: phaseColor,
+                                    borderRadius: BorderRadius.circular(18),
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      '${pe.order + 1}',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(pe.exercise.name,
+                                          style: const TextStyle(
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 15)),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        pe.phase == 'warmup' || pe.phase == 'cooldown'
+                                            ? '${pe.reps}  |  ${pe.exercise.caloriePerMinute.toStringAsFixed(0)} kcal/dk'
+                                            : '${pe.sets} set x ${pe.reps} tekrar  |  Dinlenme: ${pe.restSeconds}s  |  ${pe.exercise.caloriePerMinute.toStringAsFixed(0)} kcal/dk',
+                                        style: TextStyle(
+                                          color: Colors.grey.shade600,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                if (pe.exercise.isCompound && pe.phase == 'main')
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.secondary.withAlpha(30),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: const Text('Bilesik',
+                                        style: TextStyle(
+                                            fontSize: 11,
+                                            color: AppColors.secondary)),
+                                  ),
+                              ],
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
                     );
                   },
                 ),

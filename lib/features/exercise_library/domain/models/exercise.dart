@@ -21,6 +21,7 @@ class Exercise with _$Exercise {
     required List<BodyPart> contraindications,
     required List<String> replacementExercises,
     required ExerciseImages images,
+    @Default(4.0) double caloriePerMinute,
   }) = _Exercise;
 }
 

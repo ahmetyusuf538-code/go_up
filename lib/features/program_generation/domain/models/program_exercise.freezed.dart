@@ -24,6 +24,7 @@ mixin _$ProgramExercise {
   String get reps => throw _privateConstructorUsedError;
   int get restSeconds => throw _privateConstructorUsedError;
   String? get notes => throw _privateConstructorUsedError;
+  String get phase => throw _privateConstructorUsedError;
 
   @JsonKey(ignore: true)
   $ProgramExerciseCopyWith<ProgramExercise> get copyWith =>
@@ -44,7 +45,8 @@ abstract class $ProgramExerciseCopyWith<$Res> {
       int sets,
       String reps,
       int restSeconds,
-      String? notes});
+      String? notes,
+      String phase});
 
   $ExerciseCopyWith<$Res> get exercise;
 }
@@ -70,6 +72,7 @@ class _$ProgramExerciseCopyWithImpl<$Res, $Val extends ProgramExercise>
     Object? reps = null,
     Object? restSeconds = null,
     Object? notes = freezed,
+    Object? phase = null,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -104,6 +107,10 @@ class _$ProgramExerciseCopyWithImpl<$Res, $Val extends ProgramExercise>
           ? _value.notes
           : notes // ignore: cast_nullable_to_non_nullable
               as String?,
+      phase: null == phase
+          ? _value.phase
+          : phase // ignore: cast_nullable_to_non_nullable
+              as String,
     ) as $Val);
   }
 
@@ -132,7 +139,8 @@ abstract class _$$ProgramExerciseImplCopyWith<$Res>
       int sets,
       String reps,
       int restSeconds,
-      String? notes});
+      String? notes,
+      String phase});
 
   @override
   $ExerciseCopyWith<$Res> get exercise;
@@ -157,6 +165,7 @@ class __$$ProgramExerciseImplCopyWithImpl<$Res>
     Object? reps = null,
     Object? restSeconds = null,
     Object? notes = freezed,
+    Object? phase = null,
   }) {
     return _then(_$ProgramExerciseImpl(
       id: null == id
@@ -191,6 +200,10 @@ class __$$ProgramExerciseImplCopyWithImpl<$Res>
           ? _value.notes
           : notes // ignore: cast_nullable_to_non_nullable
               as String?,
+      phase: null == phase
+          ? _value.phase
+          : phase // ignore: cast_nullable_to_non_nullable
+              as String,
     ));
   }
 }
@@ -206,7 +219,8 @@ class _$ProgramExerciseImpl implements _ProgramExercise {
       required this.sets,
       required this.reps,
       required this.restSeconds,
-      this.notes});
+      this.notes,
+      this.phase = 'main'});
 
   @override
   final int id;
@@ -224,10 +238,13 @@ class _$ProgramExerciseImpl implements _ProgramExercise {
   final int restSeconds;
   @override
   final String? notes;
+  @override
+  @JsonKey()
+  final String phase;
 
   @override
   String toString() {
-    return 'ProgramExercise(id: $id, dayId: $dayId, exercise: $exercise, order: $order, sets: $sets, reps: $reps, restSeconds: $restSeconds, notes: $notes)';
+    return 'ProgramExercise(id: $id, dayId: $dayId, exercise: $exercise, order: $order, sets: $sets, reps: $reps, restSeconds: $restSeconds, notes: $notes, phase: $phase)';
   }
 
   @override
@@ -244,12 +261,13 @@ class _$ProgramExerciseImpl implements _ProgramExercise {
             (identical(other.reps, reps) || other.reps == reps) &&
             (identical(other.restSeconds, restSeconds) ||
                 other.restSeconds == restSeconds) &&
-            (identical(other.notes, notes) || other.notes == notes));
+            (identical(other.notes, notes) || other.notes == notes) &&
+            (identical(other.phase, phase) || other.phase == phase));
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType, id, dayId, exercise, order, sets, reps, restSeconds, notes);
+  int get hashCode => Object.hash(runtimeType, id, dayId, exercise, order, sets,
+      reps, restSeconds, notes, phase);
 
   @JsonKey(ignore: true)
   @override
@@ -268,7 +286,8 @@ abstract class _ProgramExercise implements ProgramExercise {
       required final int sets,
       required final String reps,
       required final int restSeconds,
-      final String? notes}) = _$ProgramExerciseImpl;
+      final String? notes,
+      final String phase}) = _$ProgramExerciseImpl;
 
   @override
   int get id;
@@ -286,6 +305,8 @@ abstract class _ProgramExercise implements ProgramExercise {
   int get restSeconds;
   @override
   String? get notes;
+  @override
+  String get phase;
   @override
   @JsonKey(ignore: true)
   _$$ProgramExerciseImplCopyWith<_$ProgramExerciseImpl> get copyWith =>

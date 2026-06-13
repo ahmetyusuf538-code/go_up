@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/auth/auth_service.dart';
 import '../../../auth/presentation/viewmodels/auth_notifier.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -65,13 +64,10 @@ class SettingsScreen extends ConsumerWidget {
             },
           ),
           const Divider(),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(
-              AuthService().isFirebaseAvailable
-                  ? 'Go Up v1.0.0 (Cloud)'
-                  : 'Go Up v1.0.0 (Local)',
-              style: const TextStyle(color: Colors.grey),
+          const Padding(
+            padding: EdgeInsets.all(16),
+            child: Text('Go Up v1.0.0',
+              style: TextStyle(color: Colors.grey),
             ),
           ),
         ],

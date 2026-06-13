@@ -1,83 +1,36 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'core/auth/auth_service.dart';
+import 'core/navigation/app_router.dart';
 import 'features/splash/presentation/screens/splash_screen.dart';
 import 'features/auth/presentation/viewmodels/auth_notifier.dart';
 
-void main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: const FirebaseOptions(
-      apiKey: 'AIzaSyDummyKeyReplaceWithYourOwn',
-      appId: '1:123456789:web:abcdef',
-      messagingSenderId: '123456789',
-      projectId: 'go-up-app',
-    ),
-  ).catchError((_) {
-    // Firebase setup tamamlanana kadar local modda calisir
-  });
   runApp(const ProviderScope(child: GoUpApp()));
 }
 
-class GoUpApp extends StatelessWidget {
+class GoUpApp extends ConsumerWidget {
   const GoUpApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Go Up',
-      debugShowCheckedModeBanner: false,
-      home: const _AppBootstrap(),
-    );
-  }
-}
-
-class _AppBootstrap extends ConsumerStatefulWidget {
-  const _AppBootstrap();
-
-  @override
-  ConsumerState<_AppBootstrap> createState() => _AppBootstrapState();
-}
-
-class _AppBootstrapState extends ConsumerState<_AppBootstrap> {
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(() async {
-      await AuthService().init();
-      if (mounted) {
-        ref.read(authProvider.notifier);
-      }
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authProvider);
 
-    return switch (authState.status) {
-      AuthStatus.unknown => const SplashScreen(),
-      AuthStatus.loggedOut => _buildLoggedOut(),
-      AuthStatus.loggedIn => _buildLoggedIn(),
-    };
-  }
+    if (authState.status == AuthStatus.unknown) {
+      return MaterialApp(
+        title: 'Go Up',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.blue),
+        home: const SplashScreen(),
+      );
+    }
 
-  Widget _buildLoggedOut() {
+    final router = ref.watch(routerProvider);
     return MaterialApp.router(
       title: 'Go Up',
       debugShowCheckedModeBanner: false,
-      routerConfig: AppRouter.authRouter(),
-      theme: ThemeData(useMaterial3: true),
-    );
-  }
-
-  Widget _buildLoggedIn() {
-    return MaterialApp.router(
-      title: 'Go Up',
-      debugShowCheckedModeBanner: false,
-      routerConfig: AppRouter.mainRouter(),
-      theme: ThemeData(useMaterial3: true),
+      theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.blue),
+      routerConfig: router,
     );
   }
 }

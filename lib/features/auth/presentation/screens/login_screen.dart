@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import '../viewmodels/auth_notifier.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -22,12 +21,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
-  Future<void> _login() async {
+  Future<void> _submit() async {
     final email = _emailController.text.trim();
     final password = _passwordController.text;
     if (email.isEmpty || password.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Email ve sifre gerekli')),
+      );
+      return;
+    }
+    if (password.length < 4) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Sifre en az 4 karakter olmali')),
       );
       return;
     }
@@ -38,12 +43,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(authProvider, (_, state) {
-      if (state.status == AuthStatus.loggedIn) {
-        context.go('/main');
-      }
-    });
-
     final authState = ref.watch(authProvider);
 
     return Scaffold(
@@ -57,8 +56,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 const Icon(Icons.fitness_center, size: 64, color: Colors.blue),
                 const SizedBox(height: 16),
                 const Text('Go Up',
-                    style: TextStyle(
-                        fontSize: 28, fontWeight: FontWeight.bold)),
+                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
                 const Text('Profesyonel Fitness Uygulamasi',
                     style: TextStyle(color: Colors.grey)),
@@ -66,6 +64,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 TextField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(
                     labelText: 'Email',
                     prefixIcon: Icon(Icons.email_outlined),
@@ -76,12 +75,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 TextField(
                   controller: _passwordController,
                   obscureText: true,
+                  textInputAction: TextInputAction.done,
                   decoration: const InputDecoration(
-                    labelText: 'Sifre',
+                    labelText: 'Sifre (ilk giris = kayit)',
                     prefixIcon: Icon(Icons.lock_outlined),
                     border: OutlineInputBorder(),
                   ),
-                  onSubmitted: (_) => _login(),
+                  onSubmitted: (_) => _submit(),
                 ),
                 if (authState.error != null) ...[
                   const SizedBox(height: 12),
@@ -92,24 +92,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: _loading ? null : _login,
+                    onPressed: _loading ? null : _submit,
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                     ),
                     child: _loading
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child:
-                                CircularProgressIndicator(strokeWidth: 2))
-                        : const Text('Giris Yap', style: TextStyle(fontSize: 16)),
+                        ? const SizedBox(width: 20, height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Text('Giris Yap / Kayit Ol',
+                            style: TextStyle(fontSize: 16)),
                   ),
                 ),
                 const SizedBox(height: 16),
-                TextButton(
-                  onPressed: () => context.push('/register'),
-                  child: const Text('Hesabiniz yok mu? Kayit olun'),
-                ),
+                const Text('Ilk giris yaptiginizda otomatik kayit olursunuz.',
+                    style: TextStyle(color: Colors.grey, fontSize: 12)),
               ],
             ),
           ),

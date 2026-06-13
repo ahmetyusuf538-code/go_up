@@ -1,4 +1,3 @@
-import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthService {
@@ -6,76 +5,49 @@ class AuthService {
   factory AuthService() => _instance;
   AuthService._();
 
-  fb.FirebaseAuth? _firebaseAuth;
-  String? _localEmail;
+  static const _emailKey = 'auth_email';
+  static const _passKey = 'auth_pass';
 
-  bool get isFirebaseAvailable {
-    try {
-      return fb.FirebaseAuth.instance.app != null;
-    } catch (_) {
-      return false;
-    }
-  }
+  String? _email;
+  bool _initialized = false;
+
+  bool get isLoggedIn => _email != null;
+  String? get currentEmail => _email;
 
   Future<void> init() async {
-    if (isFirebaseAvailable) {
-      _firebaseAuth = fb.FirebaseAuth.instance;
-    }
+    if (_initialized) return;
     final prefs = await SharedPreferences.getInstance();
-    _localEmail = prefs.getString('auth_email');
+    _email = prefs.getString(_emailKey);
+    _initialized = true;
   }
 
-  bool get isLoggedIn {
-    if (_firebaseAuth != null) {
-      return _firebaseAuth!.currentUser != null;
-    }
-    return _localEmail != null;
-  }
-
-  String? get currentEmail {
-    if (_firebaseAuth != null) {
-      return _firebaseAuth!.currentUser?.email;
-    }
-    return _localEmail;
-  }
-
-  Future<String?> register(String email, String password) async {
-    if (_firebaseAuth != null) {
-      final cred = await _firebaseAuth!.createUserWithEmailAndPassword(
-        email: email.trim(),
-        password: password,
-      );
-      return cred.user?.email;
-    }
+  Future<bool> register(String email, String password) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('auth_email', email.trim());
-    _localEmail = email.trim();
-    return _localEmail;
+    final existing = prefs.getString(_emailKey);
+    if (existing != null && existing != email) {
+      return false;
+    }
+    await prefs.setString(_emailKey, email.trim());
+    await prefs.setString(_passKey, password);
+    _email = email.trim();
+    return true;
   }
 
-  Future<String?> login(String email, String password) async {
-    if (_firebaseAuth != null) {
-      final cred = await _firebaseAuth!.signInWithEmailAndPassword(
-        email: email.trim(),
-        password: password,
-      );
-      return cred.user?.email;
-    }
+  Future<bool> login(String email, String password) async {
     final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString('auth_email');
-    if (saved == email.trim()) {
-      _localEmail = email.trim();
-      return _localEmail;
+    final savedEmail = prefs.getString(_emailKey);
+    final savedPass = prefs.getString(_passKey);
+    if (savedEmail == email.trim() && savedPass == password) {
+      _email = email.trim();
+      return true;
     }
-    return null;
+    if (savedEmail == null) {
+      return await register(email, password);
+    }
+    return false;
   }
 
   Future<void> logout() async {
-    if (_firebaseAuth != null) {
-      await _firebaseAuth!.signOut();
-    }
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('auth_email');
-    _localEmail = null;
+    _email = null;
   }
 }
