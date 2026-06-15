@@ -25,6 +25,7 @@ mixin _$WorkoutSession {
   int get durationSeconds => throw _privateConstructorUsedError;
   int get totalSetsCompleted => throw _privateConstructorUsedError;
   List<SetLog> get setLogs => throw _privateConstructorUsedError;
+  int get currentExerciseIndex => throw _privateConstructorUsedError;
 
   @JsonKey(ignore: true)
   $WorkoutSessionCopyWith<WorkoutSession> get copyWith =>
@@ -46,7 +47,8 @@ abstract class $WorkoutSessionCopyWith<$Res> {
       bool isCompleted,
       int durationSeconds,
       int totalSetsCompleted,
-      List<SetLog> setLogs});
+      List<SetLog> setLogs,
+      int currentExerciseIndex});
 }
 
 /// @nodoc
@@ -71,6 +73,7 @@ class _$WorkoutSessionCopyWithImpl<$Res, $Val extends WorkoutSession>
     Object? durationSeconds = null,
     Object? totalSetsCompleted = null,
     Object? setLogs = null,
+    Object? currentExerciseIndex = null,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -109,6 +112,10 @@ class _$WorkoutSessionCopyWithImpl<$Res, $Val extends WorkoutSession>
           ? _value.setLogs
           : setLogs // ignore: cast_nullable_to_non_nullable
               as List<SetLog>,
+      currentExerciseIndex: null == currentExerciseIndex
+          ? _value.currentExerciseIndex
+          : currentExerciseIndex // ignore: cast_nullable_to_non_nullable
+              as int,
     ) as $Val);
   }
 }
@@ -130,7 +137,8 @@ abstract class _$$WorkoutSessionImplCopyWith<$Res>
       bool isCompleted,
       int durationSeconds,
       int totalSetsCompleted,
-      List<SetLog> setLogs});
+      List<SetLog> setLogs,
+      int currentExerciseIndex});
 }
 
 /// @nodoc
@@ -153,6 +161,7 @@ class __$$WorkoutSessionImplCopyWithImpl<$Res>
     Object? durationSeconds = null,
     Object? totalSetsCompleted = null,
     Object? setLogs = null,
+    Object? currentExerciseIndex = null,
   }) {
     return _then(_$WorkoutSessionImpl(
       id: null == id
@@ -191,6 +200,10 @@ class __$$WorkoutSessionImplCopyWithImpl<$Res>
           ? _value._setLogs
           : setLogs // ignore: cast_nullable_to_non_nullable
               as List<SetLog>,
+      currentExerciseIndex: null == currentExerciseIndex
+          ? _value.currentExerciseIndex
+          : currentExerciseIndex // ignore: cast_nullable_to_non_nullable
+              as int,
     ));
   }
 }
@@ -207,7 +220,8 @@ class _$WorkoutSessionImpl implements _WorkoutSession {
       required this.isCompleted,
       required this.durationSeconds,
       required this.totalSetsCompleted,
-      required final List<SetLog> setLogs})
+      required final List<SetLog> setLogs,
+      this.currentExerciseIndex = 0})
       : _setLogs = setLogs;
 
   @override
@@ -235,8 +249,12 @@ class _$WorkoutSessionImpl implements _WorkoutSession {
   }
 
   @override
+  @JsonKey()
+  final int currentExerciseIndex;
+
+  @override
   String toString() {
-    return 'WorkoutSession(id: $id, programId: $programId, dayId: $dayId, startedAt: $startedAt, completedAt: $completedAt, isCompleted: $isCompleted, durationSeconds: $durationSeconds, totalSetsCompleted: $totalSetsCompleted, setLogs: $setLogs)';
+    return 'WorkoutSession(id: $id, programId: $programId, dayId: $dayId, startedAt: $startedAt, completedAt: $completedAt, isCompleted: $isCompleted, durationSeconds: $durationSeconds, totalSetsCompleted: $totalSetsCompleted, setLogs: $setLogs, currentExerciseIndex: $currentExerciseIndex)';
   }
 
   @override
@@ -258,7 +276,9 @@ class _$WorkoutSessionImpl implements _WorkoutSession {
                 other.durationSeconds == durationSeconds) &&
             (identical(other.totalSetsCompleted, totalSetsCompleted) ||
                 other.totalSetsCompleted == totalSetsCompleted) &&
-            const DeepCollectionEquality().equals(other._setLogs, _setLogs));
+            const DeepCollectionEquality().equals(other._setLogs, _setLogs) &&
+            (identical(other.currentExerciseIndex, currentExerciseIndex) ||
+                other.currentExerciseIndex == currentExerciseIndex));
   }
 
   @override
@@ -272,7 +292,8 @@ class _$WorkoutSessionImpl implements _WorkoutSession {
       isCompleted,
       durationSeconds,
       totalSetsCompleted,
-      const DeepCollectionEquality().hash(_setLogs));
+      const DeepCollectionEquality().hash(_setLogs),
+      currentExerciseIndex);
 
   @JsonKey(ignore: true)
   @override
@@ -292,7 +313,8 @@ abstract class _WorkoutSession implements WorkoutSession {
       required final bool isCompleted,
       required final int durationSeconds,
       required final int totalSetsCompleted,
-      required final List<SetLog> setLogs}) = _$WorkoutSessionImpl;
+      required final List<SetLog> setLogs,
+      final int currentExerciseIndex}) = _$WorkoutSessionImpl;
 
   @override
   int get id;
@@ -312,6 +334,8 @@ abstract class _WorkoutSession implements WorkoutSession {
   int get totalSetsCompleted;
   @override
   List<SetLog> get setLogs;
+  @override
+  int get currentExerciseIndex;
   @override
   @JsonKey(ignore: true)
   _$$WorkoutSessionImplCopyWith<_$WorkoutSessionImpl> get copyWith =>

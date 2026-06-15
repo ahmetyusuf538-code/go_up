@@ -15,5 +15,6 @@ class WorkoutSession with _$WorkoutSession {
     required int durationSeconds,
     required int totalSetsCompleted,
     required List<SetLog> setLogs,
+    @Default(0) int currentExerciseIndex,
   }) = _WorkoutSession;
 }

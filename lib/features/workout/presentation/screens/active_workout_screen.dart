@@ -58,6 +58,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
 
       setState(() {
         _day = adaptedDay;
+        _currentExerciseIndex = session.currentExerciseIndex;
         _isLoading = false;
       });
     } catch (e) {
@@ -112,6 +113,9 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
       _currentExerciseIndex++;
       _isCompleting = false;
     });
+
+    ref.read(workoutNotifierProvider.notifier)
+        .saveWorkoutProgress(widget.sessionId, _currentExerciseIndex);
   }
 
   Future<void> _finishWorkout() async {

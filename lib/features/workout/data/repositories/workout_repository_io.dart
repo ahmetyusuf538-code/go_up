@@ -1,4 +1,5 @@
 import '../../../../core/data/json_store.dart';
+import '../../../adaptation/data/repositories/adaptation_repository_io.dart';
 import '../../domain/models/set_log.dart';
 import '../../domain/models/workout_session.dart';
 import '../../domain/repositories/workout_repository.dart';
@@ -16,6 +17,7 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
       id: id, programId: programId, dayId: dayId,
       startedAt: DateTime.now(), isCompleted: false,
       durationSeconds: 0, totalSetsCompleted: 0, setLogs: [],
+      currentExerciseIndex: 0,
     );
     await JsonStore.put(_sessions, id, _sessionToJson(session));
     return session;
@@ -66,6 +68,23 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     updated['durationSeconds'] = duration;
     updated['totalSetsCompleted'] = completedSets;
     await JsonStore.put(_sessions, sessionId, updated);
+
+    final adaptRepo = AdaptationRepositoryImpl();
+    for (final log in sessionLogs) {
+      final diff = log['difficulty'] as String?;
+      if (diff != null) {
+        await adaptRepo.recordFeedback(log['exerciseId'] as String, diff);
+      }
+    }
+  }
+
+  @override
+  Future<void> saveWorkoutProgress(int sessionId, int exerciseIndex) async {
+    final json = await JsonStore.get(_sessions, sessionId);
+    if (json == null) return;
+    final updated = Map<String, dynamic>.from(json);
+    updated['currentExerciseIndex'] = exerciseIndex;
+    await JsonStore.put(_sessions, sessionId, updated);
   }
 
   @override
@@ -85,6 +104,7 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     'completedAt': s.completedAt?.toIso8601String(),
     'isCompleted': s.isCompleted, 'durationSeconds': s.durationSeconds,
     'totalSetsCompleted': s.totalSetsCompleted,
+    'currentExerciseIndex': s.currentExerciseIndex,
   };
 
   Map<String, dynamic> _setLogToJson(SetLog s) => {
@@ -101,6 +121,7 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     isCompleted: j['isCompleted'] as bool,
     durationSeconds: j['durationSeconds'] as int,
     totalSetsCompleted: j['totalSetsCompleted'] as int,
+    currentExerciseIndex: j['currentExerciseIndex'] as int? ?? 0,
     setLogs: logs.map((l) => _setLogFromJson(l)).toList(),
   );
 
