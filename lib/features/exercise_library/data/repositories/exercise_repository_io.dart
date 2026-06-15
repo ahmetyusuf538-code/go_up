@@ -17,7 +17,7 @@ List<T> _enumList<T extends Enum>(List<dynamic> values, String Function(String) 
   return values
       .map((v) => convert(v as String))
       .where((name) => all.any((e) => e.name == name))
-      .map((name) => all.firstWhere((e) => e.name == name) as T)
+      .map((name) => all.firstWhere((e) => e.name == name))
       .toList();
 }
 
@@ -51,12 +51,28 @@ class ExerciseRepositoryImpl implements ExerciseRepository {
     await _seedIfNeeded();
     final items = await JsonStore.getAll(_collection);
     if (items.isNotEmpty) {
-      _cached = items.map(_fromJson).toList();
+      final exercises = <Exercise>[];
+      for (final item in items) {
+        try {
+          exercises.add(_fromJson(item));
+        } catch (e) {
+          debugPrint('Skipping exercise ${item['id']}: $e');
+        }
+      }
+      _cached = exercises;
       return _cached!;
     }
     final jsonString = await rootBundle.loadString('assets/exercises.json');
     final jsonList = jsonDecode(jsonString) as List<dynamic>;
-    _cached = jsonList.map((e) => _fromJson(e as Map<String, dynamic>)).toList();
+    final exercises = <Exercise>[];
+    for (final item in jsonList) {
+      try {
+        exercises.add(_fromJson(item as Map<String, dynamic>));
+      } catch (e) {
+        debugPrint('Skipping fallback exercise: $e');
+      }
+    }
+    _cached = exercises;
     return _cached!;
   }
 
