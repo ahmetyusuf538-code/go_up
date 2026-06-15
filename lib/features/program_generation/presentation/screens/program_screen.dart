@@ -152,6 +152,7 @@ class ProgramScreen extends ConsumerWidget {
 
   Widget _buildProgram(BuildContext context, Program program,
       AsyncValue<void> genState, WidgetRef ref) {
+    final compAsync = ref.watch(programCompletionProvider(program.id));
     final weekGroups = <int, List<ProgramDay>>{};
     for (final day in program.days) {
       final week = ((day.dayNumber - 1) ~/ 7) + 1;
@@ -166,36 +167,175 @@ class ProgramScreen extends ConsumerWidget {
             color: Theme.of(context).colorScheme.primaryContainer,
             child: Padding(
               padding: const EdgeInsets.all(16),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(program.name,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${program.daysPerWeek} gun / ${program.weeksDuration} hafta',
-                          style: Theme.of(context).textTheme.bodySmall,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(program.name,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleMedium
+                                    ?.copyWith(fontWeight: FontWeight.bold)),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${program.daysPerWeek} gun / ${program.weeksDuration} hafta',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                      TextButton.icon(
+                        onPressed: genState.isLoading
+                            ? null
+                            : () => _confirmRenew(context, ref),
+                        icon: const Icon(Icons.refresh, size: 18),
+                        label: const Text('Yenile'),
+                      ),
+                    ],
                   ),
-                  TextButton.icon(
-                    onPressed: genState.isLoading
-                        ? null
-                        : () => _generateProgram(ref),
-                    icon: const Icon(Icons.refresh, size: 18),
-                    label: const Text('Yenile'),
+                  compAsync.when(
+                    data: (comp) {
+                      if (comp.planned == 0) return const SizedBox.shrink();
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: Column(
+                          children: [
+                            Row(
+                              children: [
+                                Text(
+                                  '${comp.completed}/${comp.planned} antrenman',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodySmall
+                                      ?.copyWith(fontWeight: FontWeight.w600),
+                                ),
+                                const Spacer(),
+                                Text(
+                                  '${(comp.ratio * 100).toInt()}%',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodySmall
+                                      ?.copyWith(fontWeight: FontWeight.w700),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(3),
+                              child: LinearProgressIndicator(
+                                value: comp.ratio,
+                                minHeight: 6,
+                                backgroundColor: Theme.of(context)
+                                    .colorScheme
+                                    .surfaceContainerHighest,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                    loading: () => const SizedBox.shrink(),
+                    error: (_, __) => const SizedBox.shrink(),
                   ),
                 ],
               ),
             ),
           ),
+        ),
+        compAsync.when(
+          data: (comp) {
+            if (comp.isComplete) {
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1D9E75).withAlpha(20),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                        color: const Color(0xFF1D9E75).withAlpha(60)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.emoji_events_rounded,
+                          color: Color(0xFF1D9E75), size: 28),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Program Tamamlandi!',
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 14,
+                                    color: Color(0xFF1D9E75))),
+                            Text(
+                              '${comp.completed}/${comp.planned} antrenman yaptin.',
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                          ],
+                        ),
+                      ),
+                      FilledButton(
+                        onPressed: genState.isLoading
+                            ? null
+                            : () => _generateProgram(ref),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFF1D9E75),
+                        ),
+                        child: const Text('Yeni Program'),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+            if (comp.isExpired) {
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE67E22).withAlpha(20),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                        color: const Color(0xFFE67E22).withAlpha(60)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.schedule_rounded,
+                          color: Color(0xFFE67E22), size: 28),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Program suren doldu',
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 14,
+                                    color: Color(0xFFE67E22))),
+                            Text(
+                              '${comp.completed}/${comp.planned} antrenman tamamlandi.',
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+            return const SizedBox.shrink();
+          },
+          loading: () => const SizedBox.shrink(),
+          error: (_, __) => const SizedBox.shrink(),
         ),
         Expanded(
           child: ListView.builder(
@@ -287,6 +427,28 @@ class ProgramScreen extends ConsumerWidget {
       return 'Program kurallari eksik. Uygulamayi guncelleyin.';
     }
     return error;
+  }
+
+  Future<void> _confirmRenew(BuildContext context, WidgetRef ref) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Programi Yenile?'),
+        content: const Text(
+            'Mevcut program tamamlandi olarak isaretlenecek ve yeni bir program olusturulacak.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: const Text('Iptal')),
+          TextButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: const Text('Yenile')),
+        ],
+      ),
+    );
+    if (confirm == true) {
+      _generateProgram(ref);
+    }
   }
 
   void _generateProgram(WidgetRef ref) {

@@ -124,7 +124,7 @@ class ProgramBuilder {
       daysPerWeek: workoutDayCount,
       days: days,
       createdAt: DateTime.now(),
-      isActive: true,
+      status: ProgramStatus.active,
     );
   }
 

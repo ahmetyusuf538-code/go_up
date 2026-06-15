@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../exercise_library/data/repositories/exercise_repository_impl.dart';
 import '../../../exercise_library/domain/repositories/exercise_repository.dart';
 import '../../../onboarding/data/repositories/user_profile_repository_impl.dart';
+import '../../../workout/data/repositories/workout_repository_impl.dart';
 import '../../data/repositories/program_repository_impl.dart';
 import '../../data/services/program_generation_service_impl.dart';
 import '../../domain/models/program.dart';
@@ -83,3 +84,36 @@ class ProgramNotifier extends StateNotifier<AsyncValue<void>> {
     return _generationService.generateAsJson(profile, allExercises);
   }
 }
+
+final programCompletionProvider =
+    FutureProvider.family<({
+  int completed,
+  int planned,
+  double ratio,
+  bool isComplete,
+  bool isExpired,
+}), int>((ref, programId) async {
+  final progRepo = ProgramRepositoryImpl();
+  final workRepo = WorkoutRepositoryImpl();
+
+  final program = await progRepo.getProgramById(programId);
+  if (program == null) {
+    return (completed: 0, planned: 0, ratio: 0.0, isComplete: false, isExpired: false);
+  }
+
+  final planned = program.days.where((d) => !d.isRestDay).length;
+  final sessions = await workRepo.getSessionsByProgramId(programId);
+  final completed = sessions.where((s) => s.isCompleted).length;
+  final ratio = planned > 0 ? completed / planned : 0.0;
+  final isComplete = completed >= planned;
+  final daysSince = DateTime.now().difference(program.createdAt).inDays;
+  final isExpired = daysSince >= 28 && !isComplete;
+
+  return (
+    completed: completed,
+    planned: planned,
+    ratio: ratio,
+    isComplete: isComplete,
+    isExpired: isExpired,
+  );
+});

@@ -13,7 +13,7 @@ class ProgramJsonConverter {
         'weeksDuration': program.weeksDuration,
         'daysPerWeek': program.daysPerWeek,
         'createdAt': program.createdAt.toIso8601String(),
-        'isActive': program.isActive,
+        'status': program.status.name,
         'days': program.days.map(_dayToJson).toList(),
       };
 
@@ -47,7 +47,7 @@ class ProgramJsonConverter {
       weeksDuration: json['weeksDuration'] as int,
       daysPerWeek: json['daysPerWeek'] as int,
       createdAt: DateTime.parse(json['createdAt'] as String),
-      isActive: json['isActive'] as bool,
+      status: ProgramStatus.values.byName(json['status'] as String),
       days: (json['days'] as List<dynamic>)
           .map((d) => _dayFromJson(d as Map<String, dynamic>, exerciseLookup))
           .toList(),

@@ -3,6 +3,8 @@ import 'program_day.dart';
 
 part 'program.freezed.dart';
 
+enum ProgramStatus { active, completed }
+
 @freezed
 class Program with _$Program {
   const factory Program({
@@ -12,6 +14,7 @@ class Program with _$Program {
     required int daysPerWeek,
     required List<ProgramDay> days,
     required DateTime createdAt,
-    required bool isActive,
+    @Default(ProgramStatus.active) ProgramStatus status,
+    DateTime? completedAt,
   }) = _Program;
 }

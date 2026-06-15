@@ -98,6 +98,26 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     return _sessionFromJson(json, sessionLogs);
   }
 
+  @override
+  Future<List<WorkoutSession>> getSessionsByProgramId(int programId) async {
+    final all = await JsonStore.getAll(_sessions);
+    final matching =
+        all.where((j) => j['programId'] == programId).toList();
+
+    final allLogs = await JsonStore.getAll(_setLogs);
+    final logMap = <int, List<Map<String, dynamic>>>{};
+    for (final log in allLogs) {
+      final sid = log['sessionId'] as int;
+      logMap.putIfAbsent(sid, () => []).add(log);
+    }
+
+    return matching.map((j) {
+      final id = j['id'] as int;
+      final logs = logMap[id] ?? [];
+      return _sessionFromJson(j, logs);
+    }).toList();
+  }
+
   Map<String, dynamic> _sessionToJson(WorkoutSession s) => {
     'id': s.id, 'programId': s.programId, 'dayId': s.dayId,
     'startedAt': s.startedAt.toIso8601String(),
