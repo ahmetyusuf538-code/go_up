@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:isar/isar.dart';
 import '../../domain/models/body_measurement.dart';
 import '../viewmodels/progress_notifier.dart';
 
@@ -54,7 +53,7 @@ class _AddMeasurementScreenState extends ConsumerState<AddMeasurementScreen> {
 
   Future<void> _save() async {
     final measurement = BodyMeasurement(
-      id: Isar.autoIncrement,
+      id: 0,
       date: _selectedDate,
       weight: _parseDouble(_weightController.text),
       waist: _parseDouble(_waistController.text),

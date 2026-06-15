@@ -1,69 +1,67 @@
-import 'package:isar/isar.dart';
-import '../../../../core/data/isar_database.dart';
+import 'dart:convert';
+import 'package:flutter/services.dart';
+import '../../../../core/data/json_store.dart';
 import '../../../../core/domain/enums.dart';
 import '../../domain/models/exercise.dart';
 import '../../domain/repositories/exercise_repository.dart';
-import '../models/exercise_entity.dart';
-import '../sources/exercise_seed_loader.dart';
 
 class ExerciseRepositoryImpl implements ExerciseRepository {
+  static const _collection = 'exercises';
+
+  Future<void> _seedIfNeeded() async {
+    final count = await JsonStore.count(_collection);
+    if (count > 0) return;
+
+    final jsonString = await rootBundle.loadString('assets/exercises.json');
+    final jsonList = jsonDecode(jsonString) as List<dynamic>;
+    final items = jsonList.cast<Map<String, dynamic>>();
+    await JsonStore.putAll(_collection, items, (e) => e['id'] as String);
+  }
+
   @override
   Future<List<Exercise>> getAllExercises() async {
-    try {
-      await ExerciseSeedLoader.loadIfNeeded();
-      final isar = await IsarDatabase.instance;
-      final entities = await isar.exerciseEntitys.where().findAll();
-      return entities.map(_mapToDomain).toList();
-    } catch (_) {
-      return [];
-    }
+    await _seedIfNeeded();
+    final items = await JsonStore.getAll(_collection);
+    return items.map(_fromJson).toList();
   }
 
   @override
   Future<Exercise?> getExerciseById(String id) async {
-    try {
-      await ExerciseSeedLoader.loadIfNeeded();
-      final isar = await IsarDatabase.instance;
-      final entity = await isar.exerciseEntitys.where().exerciseIdEqualTo(id).findFirst();
-      return entity != null ? _mapToDomain(entity) : null;
-    } catch (_) {
-      return null;
-    }
+    await _seedIfNeeded();
+    final json = await JsonStore.get(_collection, id);
+    return json != null ? _fromJson(json) : null;
   }
 
   @override
   Future<List<Exercise>> getExercisesByCategory(ExerciseCategory category) async {
-    await ExerciseSeedLoader.loadIfNeeded();
-    final isar = await IsarDatabase.instance;
-    final entities = await isar.exerciseEntitys.filter().categoryEqualTo(category.name).findAll();
-    return entities.map(_mapToDomain).toList();
+    await _seedIfNeeded();
+    final items = await JsonStore.getAll(_collection);
+    return items.where((e) => e['category'] == category.name.toUpperCase()).map(_fromJson).toList();
   }
 
   @override
-  Future<void> seedExercisesIfNeeded() => ExerciseSeedLoader.loadIfNeeded();
+  Future<void> seedExercisesIfNeeded() => _seedIfNeeded();
 
-  Exercise _mapToDomain(ExerciseEntity e) {
-    return Exercise(
-      id: e.exerciseId,
-      name: e.name,
-      description: e.description,
-      instructions: e.instructions,
-      category: ExerciseCategory.values.byName(e.category.toLowerCase()),
-      movementPattern: MovementPattern.values.byName(e.movementPattern.toLowerCase()),
-      isCompound: e.isCompound,
-      priority: e.priority,
-      primaryMuscles: e.primaryMuscles.map((m) => MuscleGroup.values.byName(m.toLowerCase())).toList(),
-      secondaryMuscles: e.secondaryMuscles.map((m) => MuscleGroup.values.byName(m.toLowerCase())).toList(),
-      equipment: EquipmentType.values.byName(e.equipment.toLowerCase()),
-      difficulty: DifficultyLevel.values.byName(e.difficulty.toLowerCase()),
-      contraindications: e.contraindications.map((c) => BodyPart.values.byName(c.toLowerCase())).toList(),
-      replacementExercises: e.replacementExercises,
-      caloriePerMinute: e.caloriePerMinute,
-      images: ExerciseImages(
-        startPositionUrl: e.imageStart,
-        midPositionUrl: e.imageMiddle,
-        endPositionUrl: e.imageEnd,
-      ),
-    );
-  }
+  Exercise _fromJson(Map<String, dynamic> j) => Exercise(
+    id: j['id'] as String,
+    name: j['name'] as String,
+    description: j['description'] as String,
+    instructions: (j['instructions'] as List<dynamic>).cast<String>(),
+    category: ExerciseCategory.values.byName((j['category'] as String).toLowerCase()),
+    movementPattern: MovementPattern.values.byName((j['movementPattern'] as String).toLowerCase()),
+    isCompound: j['isCompound'] as bool,
+    priority: j['priority'] as int,
+    primaryMuscles: (j['primaryMuscles'] as List<dynamic>).map((m) => MuscleGroup.values.byName((m as String).toLowerCase())).toList(),
+    secondaryMuscles: (j['secondaryMuscles'] as List<dynamic>).map((m) => MuscleGroup.values.byName((m as String).toLowerCase())).toList(),
+    equipment: EquipmentType.values.byName((j['equipment'] as String).toLowerCase()),
+    difficulty: DifficultyLevel.values.byName((j['difficulty'] as String).toLowerCase()),
+    contraindications: (j['contraindications'] as List<dynamic>).map((c) => BodyPart.values.byName((c as String).toLowerCase())).toList(),
+    replacementExercises: (j['replacementExercises'] as List<dynamic>).cast<String>(),
+    caloriePerMinute: (j['caloriePerMinute'] as num?)?.toDouble() ?? 4.0,
+    images: ExerciseImages(
+      startPositionUrl: j['images']['startPositionUrl'] as String,
+      midPositionUrl: j['images']['midPositionUrl'] as String,
+      endPositionUrl: j['images']['endPositionUrl'] as String,
+    ),
+  );
 }

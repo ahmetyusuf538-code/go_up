@@ -1,129 +1,91 @@
-import 'package:isar/isar.dart';
-import '../../../../core/data/isar_database.dart';
+import '../../../../core/data/json_store.dart';
 import '../../domain/models/set_log.dart';
 import '../../domain/models/workout_session.dart';
 import '../../domain/repositories/workout_repository.dart';
-import '../models/set_log_entity.dart';
-import '../models/workout_session_entity.dart';
 
 class WorkoutRepositoryImpl implements WorkoutRepository {
-  final Future<Isar> _isar;
+  static const _sessions = 'workout_sessions';
+  static const _setLogs = 'workout_set_logs';
 
-  WorkoutRepositoryImpl({Future<Isar>? isar})
-      : _isar = isar ?? IsarDatabase.instance;
+  WorkoutRepositoryImpl({dynamic isar});
 
   @override
   Future<WorkoutSession> startWorkout(int programId, int dayId) async {
-    final isar = await _isar;
-    final entity = WorkoutSessionEntity()
-      ..programId = programId
-      ..dayId = dayId
-      ..startedAt = DateTime.now()
-      ..isCompleted = false
-      ..durationSeconds = 0
-      ..totalSetsCompleted = 0;
-
-    final id = await isar.writeTxn(() async {
-      return isar.workoutSessionEntitys.put(entity);
-    });
-
-    return WorkoutSession(
-      id: id,
-      programId: programId,
-      dayId: dayId,
-      startedAt: entity.startedAt,
-      isCompleted: false,
-      durationSeconds: 0,
-      totalSetsCompleted: 0,
-      setLogs: [],
+    final id = DateTime.now().millisecondsSinceEpoch;
+    final session = WorkoutSession(
+      id: id, programId: programId, dayId: dayId,
+      startedAt: DateTime.now(), isCompleted: false,
+      durationSeconds: 0, totalSetsCompleted: 0, setLogs: [],
     );
+    await JsonStore.put(_sessions, id, _sessionToJson(session));
+    return session;
   }
 
   @override
   Future<void> completeSet(SetLog setLog) async {
-    final isar = await _isar;
-    final entity = SetLogEntity()
-      ..id = setLog.id
-      ..sessionId = setLog.sessionId
-      ..exerciseId = setLog.exerciseId
-      ..setNumber = setLog.setNumber
-      ..reps = setLog.reps
-      ..weight = setLog.weight
-      ..completed = setLog.completed
-      ..completedAt = setLog.completedAt;
-
-    await isar.writeTxn(() async {
-      await isar.setLogEntitys.put(entity);
-    });
+    final id = DateTime.now().millisecondsSinceEpoch;
+    await JsonStore.put(_setLogs, id, _setLogToJson(setLog.copyWith(id: id)));
   }
 
   @override
   Future<void> completeWorkout(int sessionId) async {
-    final isar = await _isar;
-    final now = DateTime.now();
+    final json = await JsonStore.get(_sessions, sessionId);
+    if (json == null) return;
 
-    await isar.writeTxn(() async {
-      final session = await isar.workoutSessionEntitys.get(sessionId);
-      if (session == null) return;
+    final logs = await JsonStore.getAll(_setLogs);
+    final sessionLogs = logs.where((l) => l['sessionId'] == sessionId).toList();
+    final completedSets = sessionLogs.where((l) => l['completed'] == true).length;
+    final startedAt = DateTime.parse(json['startedAt'] as String);
+    final duration = DateTime.now().difference(startedAt).inSeconds;
 
-      final setLogs = await isar.setLogEntitys
-          .filter()
-          .sessionIdEqualTo(sessionId)
-          .findAll();
-
-      final completedSets = setLogs.where((s) => s.completed).length;
-      final duration = now.difference(session.startedAt).inSeconds;
-
-      session.completedAt = now;
-      session.isCompleted = true;
-      session.durationSeconds = duration;
-      session.totalSetsCompleted = completedSets;
-
-      await isar.workoutSessionEntitys.put(session);
-    });
+    final updated = Map<String, dynamic>.from(json);
+    updated['isCompleted'] = true;
+    updated['completedAt'] = DateTime.now().toIso8601String();
+    updated['durationSeconds'] = duration;
+    updated['totalSetsCompleted'] = completedSets;
+    await JsonStore.put(_sessions, sessionId, updated);
   }
 
   @override
   Future<WorkoutSession?> getWorkoutSession(int sessionId) async {
-    final isar = await _isar;
-    final entity = await isar.workoutSessionEntitys.get(sessionId);
-    if (entity == null) return null;
+    final json = await JsonStore.get(_sessions, sessionId);
+    if (json == null) return null;
 
-    final setLogEntities = await isar.setLogEntitys
-        .filter()
-        .sessionIdEqualTo(sessionId)
-        .findAll();
+    final logs = await JsonStore.getAll(_setLogs);
+    final sessionLogs = logs.where((l) => l['sessionId'] == sessionId).toList();
 
-    return _mapToDomain(entity, setLogEntities);
+    return _sessionFromJson(json, sessionLogs);
   }
 
-  WorkoutSession _mapToDomain(
-    WorkoutSessionEntity entity,
-    List<SetLogEntity> setLogEntities,
-  ) {
-    return WorkoutSession(
-      id: entity.id,
-      programId: entity.programId,
-      dayId: entity.dayId,
-      startedAt: entity.startedAt,
-      completedAt: entity.completedAt,
-      isCompleted: entity.isCompleted,
-      durationSeconds: entity.durationSeconds,
-      totalSetsCompleted: entity.totalSetsCompleted,
-      setLogs: setLogEntities.map(_mapSetLogToDomain).toList(),
-    );
-  }
+  Map<String, dynamic> _sessionToJson(WorkoutSession s) => {
+    'id': s.id, 'programId': s.programId, 'dayId': s.dayId,
+    'startedAt': s.startedAt.toIso8601String(),
+    'completedAt': s.completedAt?.toIso8601String(),
+    'isCompleted': s.isCompleted, 'durationSeconds': s.durationSeconds,
+    'totalSetsCompleted': s.totalSetsCompleted,
+  };
 
-  SetLog _mapSetLogToDomain(SetLogEntity entity) {
-    return SetLog(
-      id: entity.id,
-      sessionId: entity.sessionId,
-      exerciseId: entity.exerciseId,
-      setNumber: entity.setNumber,
-      reps: entity.reps,
-      weight: entity.weight,
-      completed: entity.completed,
-      completedAt: entity.completedAt,
-    );
-  }
+  Map<String, dynamic> _setLogToJson(SetLog s) => {
+    'id': s.id, 'sessionId': s.sessionId, 'exerciseId': s.exerciseId,
+    'setNumber': s.setNumber, 'reps': s.reps, 'weight': s.weight,
+    'completed': s.completed, 'completedAt': s.completedAt.toIso8601String(),
+  };
+
+  WorkoutSession _sessionFromJson(Map<String, dynamic> j, List<Map<String, dynamic>> logs) => WorkoutSession(
+    id: j['id'] as int, programId: j['programId'] as int, dayId: j['dayId'] as int,
+    startedAt: DateTime.parse(j['startedAt'] as String),
+    completedAt: j['completedAt'] != null ? DateTime.parse(j['completedAt'] as String) : null,
+    isCompleted: j['isCompleted'] as bool,
+    durationSeconds: j['durationSeconds'] as int,
+    totalSetsCompleted: j['totalSetsCompleted'] as int,
+    setLogs: logs.map((l) => _setLogFromJson(l)).toList(),
+  );
+
+  SetLog _setLogFromJson(Map<String, dynamic> j) => SetLog(
+    id: j['id'] as int, sessionId: j['sessionId'] as int,
+    exerciseId: j['exerciseId'] as String,
+    setNumber: j['setNumber'] as int, reps: j['reps'] as int,
+    weight: j['weight'] as double?, completed: j['completed'] as bool,
+    completedAt: DateTime.parse(j['completedAt'] as String),
+  );
 }

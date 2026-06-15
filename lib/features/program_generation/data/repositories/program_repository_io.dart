@@ -1,191 +1,121 @@
-import 'package:isar/isar.dart';
-import '../../../../core/data/isar_database.dart';
+import '../../../../core/data/json_store.dart';
+import '../../../../core/domain/enums.dart';
+import '../../../exercise_library/data/repositories/exercise_repository_io.dart';
 import '../../../exercise_library/domain/models/exercise.dart';
 import '../../../exercise_library/domain/repositories/exercise_repository.dart';
-import '../models/program_day_entity.dart';
-import '../models/program_entity.dart';
-import '../models/program_exercise_entity.dart';
 import '../../domain/models/program.dart';
 import '../../domain/models/program_day.dart';
 import '../../domain/models/program_exercise.dart';
 import '../../domain/repositories/program_repository.dart';
 
 class ProgramRepositoryImpl implements ProgramRepository {
-  final ExerciseRepository _exerciseRepository;
+  static const _collection = 'programs';
 
-  ProgramRepositoryImpl({required ExerciseRepository exerciseRepository})
-      : _exerciseRepository = exerciseRepository;
+  ProgramRepositoryImpl({ExerciseRepository? exerciseRepository});
 
   @override
   Future<Program?> getActiveProgram() async {
-    try {
-      final isar = await IsarDatabase.instance;
-    final programEntity = await isar.programEntitys
-        .filter()
-        .isActiveEqualTo(true)
-        .findFirst();
-    if (programEntity == null) return null;
-
-    final dayEntities = await isar.programDayEntitys
-        .filter()
-        .programIdEqualTo(programEntity.id)
-        .sortByDayNumber()
-        .findAll();
-
-    final days = await Future.wait(dayEntities.map((dayEntity) async {
-      final exerciseEntities = await isar.programExerciseEntitys
-          .filter()
-          .dayIdEqualTo(dayEntity.id)
-          .sortByOrder()
-          .findAll();
-
-      final exercises = await Future.wait(
-        exerciseEntities.map((e) async {
-          final exercise = await _exerciseRepository.getExerciseById(e.exerciseId);
-          if (exercise == null) {
-            throw Exception('Exercise not found: ${e.exerciseId}');
-          }
-          return _mapExerciseToDomain(e, exercise);
-        }).toList(),
-      );
-
-      return _mapDayToDomain(dayEntity, exercises);
-    }).toList());
-
-    return _mapProgramToDomain(programEntity, days);
-    } catch (_) {
-      return null;
+    final items = await JsonStore.getAll(_collection);
+    for (final json in items) {
+      if (json['isActive'] == true) {
+        return await _fromJson(json);
+      }
     }
+    return null;
   }
 
   @override
   Future<void> saveProgram(Program program) async {
-    try {
-    final isar = await IsarDatabase.instance;
-    await isar.writeTxn(() async {
-      // Deactivate old program
-      final oldProgram = await isar.programEntitys
-          .filter()
-          .isActiveEqualTo(true)
-          .findFirst();
-      if (oldProgram != null) {
-        oldProgram.isActive = false;
-        await isar.programEntitys.put(oldProgram);
-      }
-
-      // Save program
-      final programEntity = _mapProgramToEntity(program);
-      final programId = await isar.programEntitys.put(programEntity);
-
-      // Save days and exercises
-      for (final day in program.days) {
-        final dayEntity = _mapDayToEntity(day, programId);
-        final dayId = await isar.programDayEntitys.put(dayEntity);
-
-        for (final exercise in day.exercises) {
-          final exerciseEntity = _mapExerciseToEntity(exercise, dayId);
-          await isar.programExerciseEntitys.put(exerciseEntity);
-        }
-      }
-    });
-    } catch (_) {}
+    final items = await JsonStore.getAll(_collection);
+    for (final item in items) {
+      final m = Map<String, dynamic>.from(item);
+      m['isActive'] = false;
+      await JsonStore.put(_collection, m['id'], m);
+    }
+    final json = _toJson(program);
+    json['id'] = DateTime.now().millisecondsSinceEpoch;
+    json['isActive'] = true;
+    await JsonStore.put(_collection, json['id'], json);
   }
 
   @override
   Future<void> deleteProgram(int id) async {
-    final isar = await IsarDatabase.instance;
-    await isar.writeTxn(() async {
-      final days = await isar.programDayEntitys
-          .filter()
-          .programIdEqualTo(id)
-          .findAll();
+    await JsonStore.delete(_collection, id.toString());
+  }
 
-      for (final day in days) {
-        await isar.programExerciseEntitys
-            .filter()
-            .dayIdEqualTo(day.id)
-            .deleteAll();
+  Map<String, dynamic> _toJson(Program p) => {
+    'id': p.id, 'name': p.name, 'weeksDuration': p.weeksDuration,
+    'daysPerWeek': p.daysPerWeek, 'createdAt': p.createdAt.toIso8601String(),
+    'isActive': p.isActive,
+    'days': p.days.map((d) => _dayToJson(d)).toList(),
+  };
+
+  Map<String, dynamic> _dayToJson(ProgramDay d) => {
+    'id': d.id, 'programId': d.programId, 'dayNumber': d.dayNumber,
+    'focus': d.focus, 'isRestDay': d.isRestDay,
+    'exercises': d.exercises.map((e) => _exToJson(e)).toList(),
+  };
+
+  Map<String, dynamic> _exToJson(ProgramExercise e) => {
+    'id': e.id, 'dayId': e.dayId, 'exerciseId': e.exercise.id,
+    'order': e.order, 'sets': e.sets, 'reps': e.reps,
+    'restSeconds': e.restSeconds, 'notes': e.notes, 'phase': e.phase,
+  };
+
+  Future<Program> _fromJson(Map<String, dynamic> j) async {
+    final exerciseRepo = ExerciseRepositoryImpl();
+    final days = <ProgramDay>[];
+    for (final d in (j['days'] as List<dynamic>? ?? [])) {
+      final dm = d as Map<String, dynamic>;
+      final exs = <ProgramExercise>[];
+      for (final e in (dm['exercises'] as List<dynamic>? ?? [])) {
+        final em = e as Map<String, dynamic>;
+        final exercise = await exerciseRepo.getExerciseById(em['exerciseId'] as String);
+        exs.add(ProgramExercise(
+          id: em['id'] as int, dayId: em['dayId'] as int,
+          exercise: exercise ?? ExerciseStub(id: em['exerciseId'] as String),
+          order: em['order'] as int, sets: em['sets'] as int,
+          reps: em['reps'] as String, restSeconds: em['restSeconds'] as int,
+          notes: em['notes'] as String?, phase: em['phase'] as String? ?? 'main',
+        ));
       }
-
-      await isar.programDayEntitys
-          .filter()
-          .programIdEqualTo(id)
-          .deleteAll();
-
-      await isar.programEntitys.delete(id);
-    });
-  }
-
-  Program _mapProgramToDomain(ProgramEntity e, List<ProgramDay> days) {
+      days.add(ProgramDay(
+        id: dm['id'] as int, programId: dm['programId'] as int,
+        dayNumber: dm['dayNumber'] as int, focus: dm['focus'] as String,
+        isRestDay: dm['isRestDay'] as bool, exercises: exs,
+      ));
+    }
     return Program(
-      id: e.id,
-      name: e.name,
-      weeksDuration: e.weeksDuration,
-      daysPerWeek: e.daysPerWeek,
-      days: days,
-      createdAt: e.createdAt,
-      isActive: e.isActive,
+      id: j['id'] as int, name: j['name'] as String,
+      weeksDuration: j['weeksDuration'] as int,
+      daysPerWeek: j['daysPerWeek'] as int,
+      createdAt: DateTime.parse(j['createdAt'] as String),
+      isActive: j['isActive'] as bool, days: days,
     );
   }
+}
 
-  ProgramEntity _mapProgramToEntity(Program p) {
-    return ProgramEntity()
-      ..id = p.id
-      ..name = p.name
-      ..weeksDuration = p.weeksDuration
-      ..daysPerWeek = p.daysPerWeek
-      ..createdAt = p.createdAt
-      ..isActive = p.isActive;
-  }
+// Exercise stub used when real exercise not found in DB
+class ExerciseStub implements Exercise {
+  @override final String id;
+  ExerciseStub({required this.id});
 
-  ProgramDay _mapDayToDomain(ProgramDayEntity e, List<ProgramExercise> exercises) {
-    return ProgramDay(
-      id: e.id,
-      programId: e.programId,
-      dayNumber: e.dayNumber,
-      focus: e.focus,
-      isRestDay: e.isRestDay,
-      exercises: exercises,
-    );
-  }
+  @override String get name => id;
+  @override String get description => '';
+  @override List<String> get instructions => [];
+  @override ExerciseCategory get category => ExerciseCategory.core;
+  @override MovementPattern get movementPattern => MovementPattern.core;
+  @override bool get isCompound => false;
+  @override int get priority => 3;
+  @override List<MuscleGroup> get primaryMuscles => [];
+  @override List<MuscleGroup> get secondaryMuscles => [];
+  @override EquipmentType get equipment => EquipmentType.bodyweight;
+  @override DifficultyLevel get difficulty => DifficultyLevel.beginner;
+  @override List<BodyPart> get contraindications => [];
+  @override List<String> get replacementExercises => [];
+  @override ExerciseImages get images => const ExerciseImages(startPositionUrl: '', midPositionUrl: '', endPositionUrl: '');
+  @override double get caloriePerMinute => 0;
 
-  ProgramDayEntity _mapDayToEntity(ProgramDay d, int programId) {
-    return ProgramDayEntity()
-      ..id = d.id
-      ..programId = programId
-      ..dayNumber = d.dayNumber
-      ..focus = d.focus
-      ..isRestDay = d.isRestDay;
-  }
-
-  ProgramExercise _mapExerciseToDomain(
-    ProgramExerciseEntity e,
-    Exercise exercise,
-  ) {
-    return ProgramExercise(
-      id: e.id,
-      dayId: e.dayId,
-      exercise: exercise,
-      order: e.order,
-      sets: e.sets,
-      reps: e.reps,
-      restSeconds: e.restSeconds,
-      notes: e.notes,
-    );
-  }
-
-  ProgramExerciseEntity _mapExerciseToEntity(
-    ProgramExercise e,
-    int dayId,
-  ) {
-    return ProgramExerciseEntity()
-      ..id = e.id
-      ..dayId = dayId
-      ..exerciseId = e.exercise.id
-      ..order = e.order
-      ..sets = e.sets
-      ..reps = e.reps
-      ..restSeconds = e.restSeconds
-      ..notes = e.notes;
-  }
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
