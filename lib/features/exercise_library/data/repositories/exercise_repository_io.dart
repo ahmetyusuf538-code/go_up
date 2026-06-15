@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/data/json_store.dart';
 import '../../../../core/domain/enums.dart';
@@ -11,18 +12,37 @@ String _camel(String snake) {
   return parts[0] + parts.skip(1).map((p) => p[0].toUpperCase() + p.substring(1)).join();
 }
 
+/// Safe enum lookup that skips unknown values instead of crashing
+List<T> _enumList<T extends Enum>(List<dynamic> values, String Function(String) convert, List<T> all) {
+  return values
+      .map((v) => convert(v as String))
+      .where((name) => all.any((e) => e.name == name))
+      .map((name) => all.firstWhere((e) => e.name == name) as T)
+      .toList();
+}
+
+T _enumValue<T extends Enum>(String value, String Function(String) convert, List<T> all) {
+  final name = convert(value);
+  return all.firstWhere((e) => e.name == name);
+}
+
 class ExerciseRepositoryImpl implements ExerciseRepository {
   static const _collection = 'exercises';
   List<Exercise>? _cached;
 
   Future<void> _seedIfNeeded() async {
-    final count = await JsonStore.count(_collection);
-    if (count > 0) return;
+    try {
+      final count = await JsonStore.count(_collection);
+      if (count > 0) return;
 
-    final jsonString = await rootBundle.loadString('assets/exercises.json');
-    final jsonList = jsonDecode(jsonString) as List<dynamic>;
-    final items = jsonList.cast<Map<String, dynamic>>();
-    await JsonStore.putAll(_collection, items, (e) => e['id'] as String);
+      final jsonString = await rootBundle.loadString('assets/exercises.json');
+      final jsonList = jsonDecode(jsonString) as List<dynamic>;
+      final items = jsonList.cast<Map<String, dynamic>>();
+      await JsonStore.putAll(_collection, items, (e) => e['id'] as String);
+    } catch (e, stack) {
+      debugPrint('SEED ERROR: $e');
+      debugPrint('$stack');
+    }
   }
 
   @override
@@ -34,7 +54,6 @@ class ExerciseRepositoryImpl implements ExerciseRepository {
       _cached = items.map(_fromJson).toList();
       return _cached!;
     }
-    // Fallback: load directly from assets
     final jsonString = await rootBundle.loadString('assets/exercises.json');
     final jsonList = jsonDecode(jsonString) as List<dynamic>;
     _cached = jsonList.map((e) => _fromJson(e as Map<String, dynamic>)).toList();
@@ -67,26 +86,28 @@ class ExerciseRepositoryImpl implements ExerciseRepository {
   @override
   Future<void> seedExercisesIfNeeded() => _seedIfNeeded();
 
-  Exercise _fromJson(Map<String, dynamic> j) => Exercise(
-    id: j['id'] as String,
-    name: j['name'] as String,
-    description: j['description'] as String,
-    instructions: (j['instructions'] as List<dynamic>).cast<String>(),
-    category: ExerciseCategory.values.byName(_camel(j['category'] as String)),
-    movementPattern: MovementPattern.values.byName(_camel(j['movementPattern'] as String)),
-    isCompound: (j['isCompound'] as bool?) ?? false,
-    priority: (j['priority'] as int?) ?? 3,
-    primaryMuscles: (j['primaryMuscles'] as List<dynamic>).map((m) => MuscleGroup.values.byName(_camel(m as String))).toList(),
-    secondaryMuscles: (j['secondaryMuscles'] as List<dynamic>).map((m) => MuscleGroup.values.byName(_camel(m as String))).toList(),
-    equipment: EquipmentType.values.byName(_camel(j['equipment'] as String)),
-    difficulty: DifficultyLevel.values.byName(_camel(j['difficulty'] as String)),
-    contraindications: (j['contraindications'] as List<dynamic>).map((c) => BodyPart.values.byName(_camel(c as String))).toList(),
-    replacementExercises: (j['replacementExercises'] as List<dynamic>).cast<String>(),
-    caloriePerMinute: (j['caloriePerMinute'] as num?)?.toDouble() ?? 4.0,
-    images: ExerciseImages(
-      startPositionUrl: j['images']['startPositionUrl'] as String,
-      midPositionUrl: j['images']['midPositionUrl'] as String,
-      endPositionUrl: j['images']['endPositionUrl'] as String,
-    ),
-  );
+  Exercise _fromJson(Map<String, dynamic> j) {
+    return Exercise(
+        id: j['id'] as String,
+        name: j['name'] as String,
+        description: j['description'] as String,
+        instructions: (j['instructions'] as List<dynamic>).cast<String>(),
+        category: _enumValue(j['category'] as String, _camel, ExerciseCategory.values),
+        movementPattern: _enumValue(j['movementPattern'] as String, _camel, MovementPattern.values),
+        isCompound: (j['isCompound'] as bool?) ?? false,
+        priority: (j['priority'] as int?) ?? 3,
+        primaryMuscles: _enumList(j['primaryMuscles'] as List<dynamic>, _camel, MuscleGroup.values),
+        secondaryMuscles: _enumList(j['secondaryMuscles'] as List<dynamic>, _camel, MuscleGroup.values),
+        equipment: _enumValue(j['equipment'] as String, _camel, EquipmentType.values),
+        difficulty: _enumValue(j['difficulty'] as String, _camel, DifficultyLevel.values),
+        contraindications: _enumList(j['contraindications'] as List<dynamic>, _camel, BodyPart.values),
+        replacementExercises: (j['replacementExercises'] as List<dynamic>).cast<String>(),
+        caloriePerMinute: (j['caloriePerMinute'] as num?)?.toDouble() ?? 4.0,
+        images: ExerciseImages(
+          startPositionUrl: j['images']['startPositionUrl'] as String,
+          midPositionUrl: j['images']['midPositionUrl'] as String,
+          endPositionUrl: j['images']['endPositionUrl'] as String,
+        ),
+      );
+  }
 }
