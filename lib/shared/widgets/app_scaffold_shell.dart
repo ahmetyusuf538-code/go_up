@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/program_generation/presentation/screens/program_screen.dart';
 import '../../features/exercise_library/presentation/screens/exercise_library_screen.dart';
-import '../../features/progress/presentation/screens/progress_screen.dart';
+import '../../features/statistics/presentation/screens/statistics_screen.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -28,7 +28,7 @@ class _MainShellState extends State<MainShell> {
   ];
 
   static const _tabs = <Widget>[
-    HomeScreen(), ProgramScreen(), ExerciseLibraryScreen(), ProgressScreen(),
+    HomeScreen(), ProgramScreen(), ExerciseLibraryScreen(), StatisticsScreen(),
   ];
 
   void _switchTo(int index) {

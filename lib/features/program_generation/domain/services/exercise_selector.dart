@@ -6,13 +6,13 @@ import 'rules/split_rules.dart';
 
 abstract class ExerciseScorer {
   double score(Exercise exercise, Set<MuscleGroup> targetMuscles,
-      MovementPattern? lastPattern);
+      MovementPattern? lastPattern, Set<String> recentlySelected);
 }
 
 class DefaultExerciseScorer implements ExerciseScorer {
   @override
   double score(Exercise exercise, Set<MuscleGroup> targetMuscles,
-      MovementPattern? lastPattern) {
+      MovementPattern? lastPattern, Set<String> recentlySelected) {
     var s = 0.0;
 
     if (exercise.primaryMuscles.any((m) => targetMuscles.contains(m))) {
@@ -25,6 +25,10 @@ class DefaultExerciseScorer implements ExerciseScorer {
       s += 3;
     }
 
+    if (recentlySelected.contains(exercise.id)) {
+      s -= 8;
+    }
+
     return s;
   }
 }
@@ -32,6 +36,7 @@ class DefaultExerciseScorer implements ExerciseScorer {
 class ExerciseSelector {
   final List<Exercise> _available;
   final ExerciseScorer _scorer;
+  final Set<String> _recentlySelected = {};
 
   ExerciseSelector(this._available, {ExerciseScorer? scorer})
       : _scorer = scorer ?? DefaultExerciseScorer();
@@ -62,6 +67,7 @@ class ExerciseSelector {
 
     final candidates = _available
         .where((e) =>
+            e.category != ExerciseCategory.mobility &&
             e.primaryMuscles.any((m) => targetMuscles.contains(m)))
         .toList();
 
@@ -69,15 +75,19 @@ class ExerciseSelector {
 
     final selected = <ProgramExercise>[];
     final remaining = List<Exercise>.from(candidates);
+    final usedMuscleGroups = <MuscleGroup>{};
     MovementPattern? lastPattern;
 
     while (selected.length < maxCount && remaining.isNotEmpty) {
-      remaining.sort((a, b) =>
-          _scorer.score(b, targetMuscles, lastPattern)
-              .compareTo(_scorer.score(a, targetMuscles, lastPattern)));
+      _scoreSort(remaining, targetMuscles, lastPattern);
 
-      final ex = remaining.removeAt(0);
+      final ex = _pickWithDiversity(
+          remaining, usedMuscleGroups, targetMuscles, maxCount);
+
+      remaining.remove(ex);
+      _recentlySelected.add(ex.id);
       lastPattern = ex.movementPattern;
+      usedMuscleGroups.addAll(ex.primaryMuscles);
 
       selected.add(ProgramExercise(
         id: 0,
@@ -91,6 +101,31 @@ class ExerciseSelector {
       ));
     }
     return selected;
+  }
+
+  void _scoreSort(List<Exercise> exercises,
+      Set<MuscleGroup> targetMuscles, MovementPattern? lastPattern) {
+    exercises.sort((a, b) => _scorer
+        .score(b, targetMuscles, lastPattern, _recentlySelected)
+        .compareTo(
+            _scorer.score(a, targetMuscles, lastPattern, _recentlySelected)));
+  }
+
+  Exercise _pickWithDiversity(List<Exercise> sorted, Set<MuscleGroup> used,
+      Set<MuscleGroup> target, int maxCount) {
+    final uncovered = target.where((m) => !used.contains(m)).toSet();
+
+    if (uncovered.isNotEmpty &&
+        sorted.any((e) =>
+            e.primaryMuscles.any((m) => uncovered.contains(m)))) {
+      for (final ex in sorted) {
+        if (ex.primaryMuscles.any((m) => uncovered.contains(m))) {
+          return ex;
+        }
+      }
+    }
+
+    return sorted.first;
   }
 
   static String _toCamel(String snake) {

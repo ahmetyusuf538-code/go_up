@@ -40,7 +40,7 @@ class ProgramConfig {
     20: 5, 30: 6, 45: 7, 60: 8, 90: 10,
   };
   static Map<int, int> maxSetsByDuration = {
-    20: 2, 30: 3, 45: 3, 60: 4, 90: 4,
+    20: 2, 30: 3, 45: 4, 60: 5, 90: 5,
   };
 
   static Map<String, Map<String, List<String>>> splitTemplates = {

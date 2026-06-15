@@ -47,7 +47,7 @@ class ProgramBuilder {
               activityMultiplier;
       final baseSets = exp.setsRange[0];
       final weekSets = (baseSets * weekMultiplier)
-          .round()
+          .ceil()
           .clamp(ProgramConfig.minSets, maxSetsEx);
       final weekReps = _adjustReps(goal.repsRange, week);
 
