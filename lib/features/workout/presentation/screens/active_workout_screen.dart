@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../adaptation/data/repositories/adaptation_repository_io.dart';
 import '../../../exercise_library/data/repositories/exercise_repository_impl.dart';
 import '../../../program_generation/data/repositories/program_repository_impl.dart';
 import '../../../program_generation/domain/models/program_day.dart';
@@ -51,9 +52,12 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
         (d) => d.id == session.dayId,
         orElse: () => throw Exception('Gun bulunamadi'),
       );
+      if (day == null) throw Exception('Gun bulunamadi');
+
+      final adaptedDay = await _applyAdaptations(day);
 
       setState(() {
-        _day = day;
+        _day = adaptedDay;
         _isLoading = false;
       });
     } catch (e) {
@@ -156,6 +160,26 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
 
   int _parseReps(ProgramExercise exercise) {
     return int.tryParse(exercise.reps) ?? 0;
+  }
+
+  Future<ProgramDay> _applyAdaptations(ProgramDay day) async {
+    final adaptRepo = AdaptationRepositoryImpl();
+    final adaptations = await adaptRepo.getAllAdaptations();
+
+    final adaptedExercises = day.exercises.map((pe) {
+      final adaptation = adaptations[pe.exercise.id];
+      if (adaptation == null) return pe;
+
+      final adj = adaptation.adjustment;
+      if (adj == 1) {
+        return pe.copyWith(sets: pe.sets + 1);
+      } else if (adj == -1) {
+        return pe.copyWith(sets: (pe.sets - 1).clamp(1, 99));
+      }
+      return pe;
+    }).toList();
+
+    return day.copyWith(exercises: adaptedExercises);
   }
 
   @override
