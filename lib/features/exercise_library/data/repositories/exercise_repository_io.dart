@@ -5,8 +5,15 @@ import '../../../../core/domain/enums.dart';
 import '../../domain/models/exercise.dart';
 import '../../domain/repositories/exercise_repository.dart';
 
+String _camel(String snake) {
+  final parts = snake.toLowerCase().split('_');
+  if (parts.isEmpty) return snake;
+  return parts[0] + parts.skip(1).map((p) => p[0].toUpperCase() + p.substring(1)).join();
+}
+
 class ExerciseRepositoryImpl implements ExerciseRepository {
   static const _collection = 'exercises';
+  List<Exercise>? _cached;
 
   Future<void> _seedIfNeeded() async {
     final count = await JsonStore.count(_collection);
@@ -20,23 +27,41 @@ class ExerciseRepositoryImpl implements ExerciseRepository {
 
   @override
   Future<List<Exercise>> getAllExercises() async {
+    if (_cached != null) return _cached!;
     await _seedIfNeeded();
     final items = await JsonStore.getAll(_collection);
-    return items.map(_fromJson).toList();
+    if (items.isNotEmpty) {
+      _cached = items.map(_fromJson).toList();
+      return _cached!;
+    }
+    // Fallback: load directly from assets
+    final jsonString = await rootBundle.loadString('assets/exercises.json');
+    final jsonList = jsonDecode(jsonString) as List<dynamic>;
+    _cached = jsonList.map((e) => _fromJson(e as Map<String, dynamic>)).toList();
+    return _cached!;
   }
 
   @override
   Future<Exercise?> getExerciseById(String id) async {
     await _seedIfNeeded();
     final json = await JsonStore.get(_collection, id);
-    return json != null ? _fromJson(json) : null;
+    if (json != null) return _fromJson(json);
+    // Fallback: search in asset
+    final all = await getAllExercises();
+    return all.cast<Exercise?>().firstWhere((e) => e!.id == id, orElse: () => null);
   }
 
   @override
   Future<List<Exercise>> getExercisesByCategory(ExerciseCategory category) async {
     await _seedIfNeeded();
     final items = await JsonStore.getAll(_collection);
-    return items.where((e) => e['category'] == category.name.toUpperCase()).map(_fromJson).toList();
+    final target = category.name
+        .replaceAllMapped(RegExp(r'[A-Z]'), (m) => '_${m.group(0)}')
+        .toUpperCase();
+    return items
+        .where((e) => e['category'] == target)
+        .map(_fromJson)
+        .toList();
   }
 
   @override
@@ -47,15 +72,15 @@ class ExerciseRepositoryImpl implements ExerciseRepository {
     name: j['name'] as String,
     description: j['description'] as String,
     instructions: (j['instructions'] as List<dynamic>).cast<String>(),
-    category: ExerciseCategory.values.byName((j['category'] as String).toLowerCase()),
-    movementPattern: MovementPattern.values.byName((j['movementPattern'] as String).toLowerCase()),
-    isCompound: j['isCompound'] as bool,
-    priority: j['priority'] as int,
-    primaryMuscles: (j['primaryMuscles'] as List<dynamic>).map((m) => MuscleGroup.values.byName((m as String).toLowerCase())).toList(),
-    secondaryMuscles: (j['secondaryMuscles'] as List<dynamic>).map((m) => MuscleGroup.values.byName((m as String).toLowerCase())).toList(),
-    equipment: EquipmentType.values.byName((j['equipment'] as String).toLowerCase()),
-    difficulty: DifficultyLevel.values.byName((j['difficulty'] as String).toLowerCase()),
-    contraindications: (j['contraindications'] as List<dynamic>).map((c) => BodyPart.values.byName((c as String).toLowerCase())).toList(),
+    category: ExerciseCategory.values.byName(_camel(j['category'] as String)),
+    movementPattern: MovementPattern.values.byName(_camel(j['movementPattern'] as String)),
+    isCompound: (j['isCompound'] as bool?) ?? false,
+    priority: (j['priority'] as int?) ?? 3,
+    primaryMuscles: (j['primaryMuscles'] as List<dynamic>).map((m) => MuscleGroup.values.byName(_camel(m as String))).toList(),
+    secondaryMuscles: (j['secondaryMuscles'] as List<dynamic>).map((m) => MuscleGroup.values.byName(_camel(m as String))).toList(),
+    equipment: EquipmentType.values.byName(_camel(j['equipment'] as String)),
+    difficulty: DifficultyLevel.values.byName(_camel(j['difficulty'] as String)),
+    contraindications: (j['contraindications'] as List<dynamic>).map((c) => BodyPart.values.byName(_camel(c as String))).toList(),
     replacementExercises: (j['replacementExercises'] as List<dynamic>).cast<String>(),
     caloriePerMinute: (j['caloriePerMinute'] as num?)?.toDouble() ?? 4.0,
     images: ExerciseImages(
