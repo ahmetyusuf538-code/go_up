@@ -19,9 +19,12 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
   void initState() {
     super.initState();
     final data = ref.read(onboardingNotifierProvider.notifier).data;
-    _ageCtrl = TextEditingController(text: data.age > 0 ? data.age.toString() : '');
-    _heightCtrl = TextEditingController(text: data.height?.toString() ?? '');
-    _weightCtrl = TextEditingController(text: data.weight?.toString() ?? '');
+    _ageCtrl = TextEditingController(
+        text: data.age > 0 ? data.age.toString() : '');
+    _heightCtrl =
+        TextEditingController(text: data.height?.toString() ?? '');
+    _weightCtrl =
+        TextEditingController(text: data.weight?.toString() ?? '');
   }
 
   @override
@@ -38,46 +41,181 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
     final notifier = ref.read(onboardingNotifierProvider.notifier);
     final data = notifier.data;
 
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: ListView(
-        children: [
-          TextField(
-            controller: _ageCtrl,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Yas', border: OutlineInputBorder()),
-            onChanged: (value) {
-              final age = int.tryParse(value);
-              if (age != null) notifier.updateAge(age);
-            },
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+      children: [
+        // Yaş
+        _SectionLabel(label: 'Yaşın'),
+        const SizedBox(height: 8),
+        TextField(
+          controller: _ageCtrl,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(
+            hintText: 'Örn: 28',
+            suffixText: 'yaş',
+            border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12)),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           ),
-          const SizedBox(height: 16),
-          const Text('Cinsiyet', style: TextStyle(fontWeight: FontWeight.w600)),
-          Wrap(spacing: 8, children: [
-            ChoiceChip(
-              label: const Text('Erkek'), selected: data.gender == Gender.male,
-              onSelected: (_) => notifier.updateGender(Gender.male),
+          onChanged: (v) {
+            final age = int.tryParse(v);
+            if (age != null) notifier.updateAge(age);
+          },
+        ),
+
+        const SizedBox(height: 20),
+
+        // Cinsiyet
+        _SectionLabel(label: 'Cinsiyet'),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            _GenderCard(
+              label: 'Erkek',
+              icon: Icons.male_rounded,
+              selected: data.gender == Gender.male,
+              onTap: () => notifier.updateGender(Gender.male),
             ),
-            ChoiceChip(
-              label: const Text('Kadin'), selected: data.gender == Gender.female,
-              onSelected: (_) => notifier.updateGender(Gender.female),
+            const SizedBox(width: 12),
+            _GenderCard(
+              label: 'Kadın',
+              icon: Icons.female_rounded,
+              selected: data.gender == Gender.female,
+              onTap: () => notifier.updateGender(Gender.female),
             ),
-          ]),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _heightCtrl,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(labelText: 'Boy (cm) - Opsiyonel', border: OutlineInputBorder()),
-            onChanged: (v) => notifier.updateHeight(double.tryParse(v)),
+          ],
+        ),
+
+        const SizedBox(height: 20),
+
+        // Boy & Kilo yan yana
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _SectionLabel(label: 'Boy (opsiyonel)'),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _heightCtrl,
+                    keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true),
+                    decoration: InputDecoration(
+                      hintText: '175',
+                      suffixText: 'cm',
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12)),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 14),
+                    ),
+                    onChanged: (v) => notifier.updateHeight(double.tryParse(v)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _SectionLabel(label: 'Kilo (opsiyonel)'),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _weightCtrl,
+                    keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true),
+                    decoration: InputDecoration(
+                      hintText: '70',
+                      suffixText: 'kg',
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12)),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 14),
+                    ),
+                    onChanged: (v) => notifier.updateWeight(double.tryParse(v)),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _SectionLabel extends StatelessWidget {
+  final String label;
+  const _SectionLabel({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      label,
+      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            fontWeight: FontWeight.w600,
           ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _weightCtrl,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(labelText: 'Kilo (kg) - Opsiyonel', border: OutlineInputBorder()),
-            onChanged: (v) => notifier.updateWeight(double.tryParse(v)),
+    );
+  }
+}
+
+class _GenderCard extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _GenderCard({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          decoration: BoxDecoration(
+            color: selected
+                ? const Color(0xFFEEEDFE)
+                : colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: selected
+                  ? const Color(0xFF7F77DD)
+                  : colorScheme.outlineVariant,
+              width: selected ? 1.5 : 0.5,
+            ),
           ),
-        ],
+          child: Column(
+            children: [
+              Icon(icon,
+                  size: 28,
+                  color: selected
+                      ? const Color(0xFF534AB7)
+                      : colorScheme.onSurfaceVariant),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  fontWeight: FontWeight.w500,
+                  color: selected
+                      ? const Color(0xFF3C3489)
+                      : colorScheme.onSurface,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
