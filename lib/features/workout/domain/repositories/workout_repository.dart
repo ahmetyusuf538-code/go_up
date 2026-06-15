@@ -4,6 +4,12 @@ import '../models/set_log.dart';
 abstract class WorkoutRepository {
   Future<WorkoutSession> startWorkout(int programId, int dayId);
   Future<void> completeSet(SetLog setLog);
+  Future<void> completeExercise({
+    required int sessionId,
+    required String exerciseId,
+    required int reps,
+    required String difficulty,
+  });
   Future<void> completeWorkout(int sessionId);
   Future<WorkoutSession?> getWorkoutSession(int sessionId);
 }

@@ -22,6 +22,7 @@ mixin _$SetLog {
   int get setNumber => throw _privateConstructorUsedError;
   int get reps => throw _privateConstructorUsedError;
   double? get weight => throw _privateConstructorUsedError;
+  String? get difficulty => throw _privateConstructorUsedError;
   bool get completed => throw _privateConstructorUsedError;
   DateTime get completedAt => throw _privateConstructorUsedError;
 
@@ -41,6 +42,7 @@ abstract class $SetLogCopyWith<$Res> {
       int setNumber,
       int reps,
       double? weight,
+      String? difficulty,
       bool completed,
       DateTime completedAt});
 }
@@ -64,6 +66,7 @@ class _$SetLogCopyWithImpl<$Res, $Val extends SetLog>
     Object? setNumber = null,
     Object? reps = null,
     Object? weight = freezed,
+    Object? difficulty = freezed,
     Object? completed = null,
     Object? completedAt = null,
   }) {
@@ -92,6 +95,10 @@ class _$SetLogCopyWithImpl<$Res, $Val extends SetLog>
           ? _value.weight
           : weight // ignore: cast_nullable_to_non_nullable
               as double?,
+      difficulty: freezed == difficulty
+          ? _value.difficulty
+          : difficulty // ignore: cast_nullable_to_non_nullable
+              as String?,
       completed: null == completed
           ? _value.completed
           : completed // ignore: cast_nullable_to_non_nullable
@@ -118,6 +125,7 @@ abstract class _$$SetLogImplCopyWith<$Res> implements $SetLogCopyWith<$Res> {
       int setNumber,
       int reps,
       double? weight,
+      String? difficulty,
       bool completed,
       DateTime completedAt});
 }
@@ -139,6 +147,7 @@ class __$$SetLogImplCopyWithImpl<$Res>
     Object? setNumber = null,
     Object? reps = null,
     Object? weight = freezed,
+    Object? difficulty = freezed,
     Object? completed = null,
     Object? completedAt = null,
   }) {
@@ -167,6 +176,10 @@ class __$$SetLogImplCopyWithImpl<$Res>
           ? _value.weight
           : weight // ignore: cast_nullable_to_non_nullable
               as double?,
+      difficulty: freezed == difficulty
+          ? _value.difficulty
+          : difficulty // ignore: cast_nullable_to_non_nullable
+              as String?,
       completed: null == completed
           ? _value.completed
           : completed // ignore: cast_nullable_to_non_nullable
@@ -189,6 +202,7 @@ class _$SetLogImpl implements _SetLog {
       required this.setNumber,
       required this.reps,
       this.weight,
+      this.difficulty,
       required this.completed,
       required this.completedAt});
 
@@ -205,13 +219,15 @@ class _$SetLogImpl implements _SetLog {
   @override
   final double? weight;
   @override
+  final String? difficulty;
+  @override
   final bool completed;
   @override
   final DateTime completedAt;
 
   @override
   String toString() {
-    return 'SetLog(id: $id, sessionId: $sessionId, exerciseId: $exerciseId, setNumber: $setNumber, reps: $reps, weight: $weight, completed: $completed, completedAt: $completedAt)';
+    return 'SetLog(id: $id, sessionId: $sessionId, exerciseId: $exerciseId, setNumber: $setNumber, reps: $reps, weight: $weight, difficulty: $difficulty, completed: $completed, completedAt: $completedAt)';
   }
 
   @override
@@ -228,6 +244,8 @@ class _$SetLogImpl implements _SetLog {
                 other.setNumber == setNumber) &&
             (identical(other.reps, reps) || other.reps == reps) &&
             (identical(other.weight, weight) || other.weight == weight) &&
+            (identical(other.difficulty, difficulty) ||
+                other.difficulty == difficulty) &&
             (identical(other.completed, completed) ||
                 other.completed == completed) &&
             (identical(other.completedAt, completedAt) ||
@@ -236,7 +254,7 @@ class _$SetLogImpl implements _SetLog {
 
   @override
   int get hashCode => Object.hash(runtimeType, id, sessionId, exerciseId,
-      setNumber, reps, weight, completed, completedAt);
+      setNumber, reps, weight, difficulty, completed, completedAt);
 
   @JsonKey(ignore: true)
   @override
@@ -253,6 +271,7 @@ abstract class _SetLog implements SetLog {
       required final int setNumber,
       required final int reps,
       final double? weight,
+      final String? difficulty,
       required final bool completed,
       required final DateTime completedAt}) = _$SetLogImpl;
 
@@ -268,6 +287,8 @@ abstract class _SetLog implements SetLog {
   int get reps;
   @override
   double? get weight;
+  @override
+  String? get difficulty;
   @override
   bool get completed;
   @override

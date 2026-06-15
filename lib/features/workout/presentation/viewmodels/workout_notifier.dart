@@ -63,6 +63,26 @@ class WorkoutNotifier extends StateNotifier<AsyncValue<void>> {
     }
   }
 
+  Future<void> completeExercise({
+    required int sessionId,
+    required String exerciseId,
+    required int reps,
+    required String difficulty,
+  }) async {
+    state = const AsyncValue.loading();
+    try {
+      await _workoutRepository.completeExercise(
+        sessionId: sessionId,
+        exerciseId: exerciseId,
+        reps: reps,
+        difficulty: difficulty,
+      );
+      state = const AsyncValue.data(null);
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+    }
+  }
+
   Future<void> completeWorkout(int sessionId) async {
     state = const AsyncValue.loading();
     try {

@@ -28,6 +28,28 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
   }
 
   @override
+  Future<void> completeExercise({
+    required int sessionId,
+    required String exerciseId,
+    required int reps,
+    required String difficulty,
+  }) async {
+    final id = DateTime.now().millisecondsSinceEpoch;
+    final setLog = SetLog(
+      id: id,
+      sessionId: sessionId,
+      exerciseId: exerciseId,
+      setNumber: 1,
+      reps: reps,
+      weight: null,
+      difficulty: difficulty,
+      completed: true,
+      completedAt: DateTime.now(),
+    );
+    await JsonStore.put(_setLogs, id, _setLogToJson(setLog));
+  }
+
+  @override
   Future<void> completeWorkout(int sessionId) async {
     final json = await JsonStore.get(_sessions, sessionId);
     if (json == null) return;
@@ -68,6 +90,7 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
   Map<String, dynamic> _setLogToJson(SetLog s) => {
     'id': s.id, 'sessionId': s.sessionId, 'exerciseId': s.exerciseId,
     'setNumber': s.setNumber, 'reps': s.reps, 'weight': s.weight,
+    'difficulty': s.difficulty,
     'completed': s.completed, 'completedAt': s.completedAt.toIso8601String(),
   };
 
@@ -85,7 +108,9 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     id: j['id'] as int, sessionId: j['sessionId'] as int,
     exerciseId: j['exerciseId'] as String,
     setNumber: j['setNumber'] as int, reps: j['reps'] as int,
-    weight: j['weight'] as double?, completed: j['completed'] as bool,
+    weight: j['weight'] as double?,
+    difficulty: j['difficulty'] as String?,
+    completed: j['completed'] as bool,
     completedAt: DateTime.parse(j['completedAt'] as String),
   );
 }

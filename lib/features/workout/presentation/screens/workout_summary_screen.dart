@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../domain/models/workout_session.dart';
 import '../viewmodels/workout_notifier.dart';
 
 class WorkoutSummaryScreen extends ConsumerWidget {
@@ -14,19 +13,11 @@ class WorkoutSummaryScreen extends ConsumerWidget {
     return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
   }
 
-  double _calculateVolume(WorkoutSession session) {
-    double volume = 0;
-    for (final set in session.setLogs) {
-      if (set.weight != null) {
-        volume += set.weight! * set.reps;
-      }
-    }
-    return volume;
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sessionAsync = ref.watch(workoutSessionProvider(sessionId));
+    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -38,44 +29,117 @@ class WorkoutSummaryScreen extends ConsumerWidget {
           if (session == null) {
             return const Center(child: Text('Session not found'));
           }
-          final volume = _calculateVolume(session);
-          return Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                const SizedBox(height: 24),
-                const Icon(Icons.check_circle, color: Colors.green, size: 64),
-                const SizedBox(height: 16),
-                Text(
-                  'Tebrikler!',
-                  style: Theme.of(context).textTheme.headlineSmall,
+
+          final easyCount =
+              session.setLogs.where((s) => s.difficulty == 'easy').length;
+          final normalCount =
+              session.setLogs.where((s) => s.difficulty == 'normal').length;
+          final hardCount =
+              session.setLogs.where((s) => s.difficulty == 'hard').length;
+
+          return Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.all(24),
+                  children: [
+                    const SizedBox(height: 8),
+                    Container(
+                      width: 80,
+                      height: 80,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1D9E75).withAlpha(30),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.check_circle_rounded,
+                          color: Color(0xFF1D9E75), size: 48),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Tebrikler!',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Antrenman tamamlandi.',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium
+                          ?.copyWith(color: colorScheme.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 28),
+
+                    _SummaryCard(
+                      title: 'Tamamlanan Egzersiz',
+                      value: '${session.setLogs.length}',
+                      icon: Icons.fitness_center_rounded,
+                    ),
+                    const SizedBox(height: 10),
+                    _SummaryCard(
+                      title: 'Sure',
+                      value: _formatDuration(session.durationSeconds),
+                      icon: Icons.timer_outlined,
+                    ),
+                    const SizedBox(height: 22),
+
+                    if (session.setLogs.isNotEmpty) ...[
+                      Text(
+                        'Zorluk Geri Bildirimi',
+                        style: theme.textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          _DifficultyBar(
+                            label: 'Kolay',
+                            emoji: '😊',
+                            count: easyCount,
+                            total: session.setLogs.length,
+                            color: const Color(0xFF1D9E75),
+                          ),
+                          const SizedBox(width: 8),
+                          _DifficultyBar(
+                            label: 'Normal',
+                            emoji: '👍',
+                            count: normalCount,
+                            total: session.setLogs.length,
+                            color: const Color(0xFF7F77DD),
+                          ),
+                          const SizedBox(width: 8),
+                          _DifficultyBar(
+                            label: 'Zor',
+                            emoji: '😤',
+                            count: hardCount,
+                            total: session.setLogs.length,
+                            color: const Color(0xFFE24B4A),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
                 ),
-                const SizedBox(height: 24),
-                _SummaryCard(
-                  title: 'Toplam Set',
-                  value: '${session.totalSetsCompleted}',
-                ),
-                const SizedBox(height: 12),
-                _SummaryCard(
-                  title: 'Sure',
-                  value: _formatDuration(session.durationSeconds),
-                ),
-                const SizedBox(height: 12),
-                _SummaryCard(
-                  title: 'Hacim',
-                  value: volume > 0 ? '${volume.toStringAsFixed(1)} kg' : '-',
-                ),
-                const Spacer(),
-                  SizedBox(
+              ),
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: SizedBox(
                     width: double.infinity,
-                    child: ElevatedButton(
+                    child: FilledButton(
                       onPressed: () => context.go('/main'),
-                      child: const Text('Ana Sayfaya Don'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFF7F77DD),
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                      ),
+                      child: const Text('Ana Sayfaya Don',
+                          style: TextStyle(
+                              fontSize: 15, fontWeight: FontWeight.w600)),
                     ),
                   ),
-              ],
-            ),
+                ),
+              ),
+            ],
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -88,22 +152,93 @@ class WorkoutSummaryScreen extends ConsumerWidget {
 class _SummaryCard extends StatelessWidget {
   final String title;
   final String value;
+  final IconData icon;
 
-  const _SummaryCard({required this.title, required this.value});
+  const _SummaryCard({
+    required this.title,
+    required this.value,
+    required this.icon,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: colorScheme.primaryContainer,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: colorScheme.primary, size: 20),
+            ),
+            const SizedBox(width: 14),
+            Text(title,
+                style: Theme.of(context)
+                    .textTheme
+                    .bodyLarge
+                    ?.copyWith(fontWeight: FontWeight.w500)),
+            const Spacer(),
             Text(
               value,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DifficultyBar extends StatelessWidget {
+  final String label;
+  final String emoji;
+  final int count;
+  final int total;
+  final Color color;
+
+  const _DifficultyBar({
+    required this.label,
+    required this.emoji,
+    required this.count,
+    required this.total,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          color: color.withAlpha(20),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          children: [
+            Text(emoji, style: const TextStyle(fontSize: 20)),
+            const SizedBox(height: 4),
+            Text(
+              '$count',
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+            ),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+                color: color,
               ),
             ),
           ],

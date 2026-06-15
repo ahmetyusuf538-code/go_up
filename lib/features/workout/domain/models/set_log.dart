@@ -11,6 +11,7 @@ class SetLog with _$SetLog {
     required int setNumber,
     required int reps,
     double? weight,
+    String? difficulty,
     required bool completed,
     required DateTime completedAt,
   }) = _SetLog;
