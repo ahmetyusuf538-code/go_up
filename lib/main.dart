@@ -14,6 +14,7 @@ import 'features/progress/presentation/screens/add_measurement_screen.dart';
 import 'features/workout/presentation/screens/active_workout_screen.dart';
 import 'features/workout/presentation/screens/workout_summary_screen.dart';
 import 'features/settings/presentation/screens/settings_screen.dart';
+import 'features/debug/presentation/screens/program_debug_screen.dart';
 import 'shared/widgets/app_scaffold_shell.dart';
 import 'features/auth/presentation/viewmodels/auth_notifier.dart';
 
@@ -59,6 +60,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/workout/summary/:id', builder: (_, s) =>
         WorkoutSummaryScreen(sessionId: int.parse(s.pathParameters['id']!))),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+      GoRoute(path: '/debug/program', builder: (_, _) => const ProgramDebugScreen()),
     ],
   );
 });

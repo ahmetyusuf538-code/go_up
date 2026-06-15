@@ -37,7 +37,7 @@ class ProgramConfig {
   static int advancedRest = 120;
 
   static Map<int, int> maxExercisesByDuration = {
-    20: 4, 30: 5, 45: 6, 60: 7, 90: 9,
+    20: 5, 30: 6, 45: 7, 60: 8, 90: 10,
   };
   static Map<int, int> maxSetsByDuration = {
     20: 2, 30: 3, 45: 3, 60: 4, 90: 4,
@@ -63,7 +63,7 @@ class ProgramConfig {
     'PUSH': ['CHEST', 'SHOULDERS', 'TRICEPS'],
     'PULL': ['BACK', 'BICEPS', 'FOREARMS'],
     'LEGS': ['QUADRICEPS', 'HAMSTRINGS', 'GLUTES', 'CALVES'],
-    'FULL_BODY': ['CHEST', 'BACK', 'QUADRICEPS', 'SHOULDERS', 'ARMS', 'CORE'],
+    'FULL_BODY': ['CHEST', 'BACK', 'QUADRICEPS', 'HAMSTRINGS', 'GLUTES', 'SHOULDERS', 'ARMS', 'CORE'],
     'MOBILITY': ['CORE', 'HIP_FLEXORS'],
     'PELVIC_CORE': ['PELVIC_FLOOR', 'CORE', 'GLUTES'],
   };
@@ -84,6 +84,6 @@ class ProgramConfig {
   ];
   static const List<String> gymEquipment = [
     'bodyweight', 'dumbbell', 'barbell', 'machine', 'kettlebell',
-    'resistanceBand', 'cable',
+    'resistanceBand',
   ];
 }

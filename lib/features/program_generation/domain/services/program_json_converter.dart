@@ -1,3 +1,4 @@
+import '../../../../core/domain/enums.dart';
 import '../../../exercise_library/domain/models/exercise.dart';
 import '../models/program.dart';
 import '../models/program_day.dart';
@@ -87,7 +88,11 @@ class ProgramJsonConverter {
           equipment: EquipmentType.bodyweight,
           difficulty: DifficultyLevel.beginner,
           contraindications: [],
-          images: ExerciseImages(thumbnail: '', full: ''),
+          images: ExerciseImages(
+          startPositionUrl: '',
+          midPositionUrl: '',
+          endPositionUrl: '',
+        ),
         );
 
     return ProgramExercise(

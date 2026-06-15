@@ -1,4 +1,4 @@
-import '../../../core/domain/enums.dart';
+import '../../../../core/domain/enums.dart';
 import '../../../exercise_library/domain/models/exercise.dart';
 import '../models/program_exercise.dart';
 import 'program_config.dart';

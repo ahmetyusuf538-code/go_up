@@ -83,10 +83,10 @@ class ProgramBuilder {
 
         final mainExercises = selector.selectForDay(
           focus,
-          maxExercises - 1,
+          (maxExercises - 2).clamp(1, 99),
           weekSets,
           weekReps,
-          exp.restSeconds,
+          goal.restSeconds,
         );
         for (final me in mainExercises) {
           exercises.add(me.copyWith(order: order++));

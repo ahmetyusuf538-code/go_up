@@ -1,4 +1,3 @@
-import '../../../core/domain/enums.dart';
 import '../../../exercise_library/domain/models/exercise.dart';
 import '../../../onboarding/domain/models/user_profile.dart';
 import 'rules/location_rules.dart';

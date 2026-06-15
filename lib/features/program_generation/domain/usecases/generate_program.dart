@@ -1,7 +1,4 @@
-import '../../../../core/domain/enums.dart';
-import '../../../exercise_library/domain/models/exercise.dart';
 import '../../../exercise_library/domain/repositories/exercise_repository.dart';
-import '../../../onboarding/domain/models/user_profile.dart';
 import '../../../onboarding/domain/repositories/user_profile_repository.dart';
 import '../../data/services/program_generation_service_impl.dart';
 import '../models/program.dart';
