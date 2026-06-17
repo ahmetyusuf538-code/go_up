@@ -33,29 +33,30 @@ void main() {
       home: Scaffold(body: ExerciseTimer(durationSeconds: 30, onCompleted: () {})),
     ));
 
-    // Let 5 seconds pass
+    // Let 5 seconds pass — timer shows ~00:25
     await tester.pump(const Duration(seconds: 5));
-    expect(find.textContaining('00:2'), findsOneWidget); // 00:25
 
-    // Pause
+    // Pause — text disappears, play icon appears
     await tester.tap(find.byType(ExerciseTimer));
     await tester.pump();
     expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
-    final pausedText = (tester.widget(find.textContaining('00:2')) as Text).data;
-    await tester.pump(const Duration(seconds: 5));
 
-    // After 5 more seconds of pump, timer text should NOT change (it's paused)
-    expect(find.text(pausedText), findsOneWidget);
+    // Pump 5 more seconds while paused — icon still visible (timer frozen)
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
 
     // Resume
     await tester.tap(find.byType(ExerciseTimer));
     await tester.pump();
-
-    // Now let 2 seconds pass and verify countdown continued
-    await tester.pump(const Duration(seconds: 2));
-    // Should have continued from ~25, now ~23 ago
-    expect(find.textContaining('00:2'), findsOneWidget);
     expect(find.byIcon(Icons.play_arrow_rounded), findsNothing);
+
+    // Pump 2 more seconds — countdown continues from ~25, now ~23
+    await tester.pump(const Duration(seconds: 2));
+    // Text should contain "00:2" (00:23 range, NOT 00:28 which would mean it restarted)
+    final found = find.textContaining('00:2');
+    expect(found, findsOneWidget);
+    // Verify it's NOT 00:28 (which would mean timer reset instead of continuing)
+    expect(find.text('00:28'), findsNothing);
   });
 
   testWidgets('completes and fires callback', (tester) async {
