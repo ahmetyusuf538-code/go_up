@@ -10,7 +10,7 @@ import '../../../program_generation/domain/models/program_exercise.dart';
 import '../../data/repositories/workout_repository_impl.dart';
 import '../viewmodels/workout_notifier.dart';
 import '../widgets/exercise_timer.dart';
-import '../widgets/exercise_animation_widget.dart';
+import '../widgets/exercise_visual_widget.dart';
 import '../../../movement_engine/domain/exercise_mapper.dart';
 import '../../../movement_engine/presentation/narrative_text.dart';
 
@@ -408,7 +408,8 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
               ),
 
               // Exercise animation (Lottie/GIF)
-              ExerciseAnimationWidget(
+              ExerciseVisualWidget(
+                exerciseName: exercise.exercise.name,
                 exerciseId: exercise.exercise.id,
                 height: 220,
               ),
