@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../../data/keyframe_database.dart';
 import '../../domain/models/pose2d.dart';
 
 enum SkeletonView { front, side }
@@ -10,8 +11,15 @@ enum SkeletonView { front, side }
 class SkeletonPainter extends CustomPainter {
   final Pose2D pose;
   final SkeletonView view;
+  final String? exerciseId;
+  final double? t;
 
-  SkeletonPainter({required this.pose, required this.view});
+  SkeletonPainter({
+    required this.pose,
+    required this.view,
+    this.exerciseId,
+    this.t,
+  });
 
   Offset _joint(Offset parent, double angle, double length) {
     final canvasAngle = angle + pi / 2;
@@ -115,6 +123,18 @@ class SkeletonPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (exerciseId != null && t != null) {
+      final views = KeyframeDatabase.poses[exerciseId];
+      if (views != null) {
+        final keyframes =
+            views[view == SkeletonView.front ? 'front' : 'side'];
+        if (keyframes != null && keyframes.length >= 2) {
+          _drawFromKeyframes(canvas, size, keyframes, t!);
+          return;
+        }
+      }
+    }
+
     final scale = min(size.width / 300, size.height / 500);
 
     final hipCenter = Offset(
@@ -227,7 +247,124 @@ class SkeletonPainter extends CustomPainter {
     _drawHead(canvas, shoulderCenter, pose.headX, pose.headY, scale);
   }
 
+  void _drawFromKeyframes(
+    Canvas canvas,
+    Size size,
+    List<KeyframePose> keyframes,
+    double animT,
+  ) {
+    KeyframePose? prev;
+    KeyframePose? next;
+    for (int i = 0; i < keyframes.length - 1; i++) {
+      if (animT >= keyframes[i].t && animT <= keyframes[i + 1].t) {
+        prev = keyframes[i];
+        next = keyframes[i + 1];
+        break;
+      }
+    }
+    if (prev == null || next == null) {
+      prev = keyframes.first;
+      next = keyframes.last;
+    }
+
+    final range = next.t - prev.t;
+    final factor = range > 0 ? (animT - prev.t) / range : 0.0;
+
+    final joints = <JointType, Offset>{};
+    for (final joint in JointType.values) {
+      final p1 = prev.joints[joint] ?? Offset.zero;
+      final p2 = next.joints[joint] ?? Offset.zero;
+      joints[joint] = Offset.lerp(p1, p2, factor)!;
+    }
+
+    final drawScale = size.height / 220;
+    final centerX = size.width / 2;
+    final centerY = size.height * 0.45;
+
+    Offset scaled(JointType j) {
+      final p = joints[j] ?? Offset.zero;
+      return Offset(centerX + p.dx * drawScale, centerY + p.dy * drawScale);
+    }
+
+    final bonePaint = Paint()
+      ..color = const Color(0xFFE2E8F0)
+      ..strokeWidth = 4.0
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+
+    final jointPaint = Paint()
+      ..color = const Color(0xFF3B82F6)
+      ..style = PaintingStyle.fill;
+
+    final headPaint = Paint()
+      ..color = const Color(0xFF3B82F6).withAlpha(30)
+      ..style = PaintingStyle.fill;
+
+    void bone(JointType from, JointType to) {
+      canvas.drawLine(scaled(from), scaled(to), bonePaint);
+    }
+
+    final spinePath = ui.Path()
+      ..moveTo(scaled(JointType.hip).dx, scaled(JointType.hip).dy)
+      ..quadraticBezierTo(
+        (scaled(JointType.hip).dx + scaled(JointType.shoulderL).dx) / 2,
+        (scaled(JointType.hip).dy + scaled(JointType.shoulderL).dy) / 2,
+        scaled(JointType.shoulderL).dx,
+        scaled(JointType.shoulderL).dy,
+      );
+    canvas.drawPath(spinePath, bonePaint);
+
+    bone(JointType.shoulderL, JointType.shoulderR);
+
+    final farPaint = Paint()
+      ..color = const Color(0xFFE2E8F0).withAlpha(100)
+      ..strokeWidth = 4.0
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+
+    if (view == SkeletonView.side) {
+      canvas.drawLine(
+        scaled(JointType.shoulderR), scaled(JointType.elbowR), farPaint);
+      canvas.drawLine(
+        scaled(JointType.elbowR), scaled(JointType.wristR), farPaint);
+      canvas.drawLine(
+        scaled(JointType.hip), scaled(JointType.kneeR), farPaint);
+      canvas.drawLine(
+        scaled(JointType.kneeR), scaled(JointType.ankleR), farPaint);
+
+      bone(JointType.shoulderL, JointType.elbowL);
+      bone(JointType.elbowL, JointType.wristL);
+      bone(JointType.hip, JointType.kneeL);
+      bone(JointType.kneeL, JointType.ankleL);
+    } else {
+      bone(JointType.shoulderL, JointType.elbowL);
+      bone(JointType.elbowL, JointType.wristL);
+      bone(JointType.shoulderR, JointType.elbowR);
+      bone(JointType.elbowR, JointType.wristR);
+      bone(JointType.hip, JointType.kneeL);
+      bone(JointType.kneeL, JointType.ankleL);
+      bone(JointType.hip, JointType.kneeR);
+      bone(JointType.kneeR, JointType.ankleR);
+    }
+
+    canvas.drawCircle(scaled(JointType.head), 10 * drawScale, headPaint);
+    canvas.drawCircle(scaled(JointType.head), 10 * drawScale,
+        bonePaint..style = PaintingStyle.stroke);
+
+    for (final joint in [
+      JointType.shoulderL,
+      JointType.elbowL,
+      JointType.kneeL,
+      JointType.ankleL,
+    ]) {
+      canvas.drawCircle(scaled(joint), 4 * drawScale, jointPaint);
+    }
+  }
+
   @override
   bool shouldRepaint(covariant SkeletonPainter oldDelegate) =>
-      oldDelegate.pose != pose || oldDelegate.view != view;
+      oldDelegate.pose != pose ||
+      oldDelegate.view != view ||
+      oldDelegate.exerciseId != exerciseId ||
+      oldDelegate.t != t;
 }

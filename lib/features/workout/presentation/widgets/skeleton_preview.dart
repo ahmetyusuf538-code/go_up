@@ -62,6 +62,8 @@ class _SkeletonPreviewState extends State<SkeletonPreview>
                     painter: SkeletonPainter(
                       pose: frontPose,
                       view: SkeletonView.front,
+                      exerciseId: widget.exerciseId,
+                      t: t,
                     ),
                   ),
                 ),
@@ -74,6 +76,8 @@ class _SkeletonPreviewState extends State<SkeletonPreview>
                     painter: SkeletonPainter(
                       pose: sidePose,
                       view: SkeletonView.side,
+                      exerciseId: widget.exerciseId,
+                      t: t,
                     ),
                   ),
                 ),
