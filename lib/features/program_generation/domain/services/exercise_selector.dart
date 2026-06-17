@@ -1,4 +1,5 @@
 import '../../../../core/domain/enums.dart';
+import '../../../adaptation/domain/models/exercise_adaptation.dart';
 import '../../../exercise_library/domain/models/exercise.dart';
 import '../models/program_exercise.dart';
 import 'program_config.dart';
@@ -6,13 +7,15 @@ import 'rules/split_rules.dart';
 
 abstract class ExerciseScorer {
   double score(Exercise exercise, Set<MuscleGroup> targetMuscles,
-      MovementPattern? lastPattern, Set<String> recentlySelected);
+      MovementPattern? lastPattern, Set<String> recentlySelected,
+      {Map<String, ExerciseAdaptation>? adaptations});
 }
 
 class DefaultExerciseScorer implements ExerciseScorer {
   @override
   double score(Exercise exercise, Set<MuscleGroup> targetMuscles,
-      MovementPattern? lastPattern, Set<String> recentlySelected) {
+      MovementPattern? lastPattern, Set<String> recentlySelected,
+      {Map<String, ExerciseAdaptation>? adaptations}) {
     var s = 0.0;
 
     if (exercise.primaryMuscles.any((m) => targetMuscles.contains(m))) {
@@ -29,6 +32,12 @@ class DefaultExerciseScorer implements ExerciseScorer {
       s -= 8;
     }
 
+    final adaptation = adaptations?[exercise.id];
+    if (adaptation != null) {
+      final repeatPenalty = adaptation.totalUseCount <= 2 ? 3 : 1;
+      s -= repeatPenalty.toDouble();
+    }
+
     return s;
   }
 }
@@ -37,9 +46,13 @@ class ExerciseSelector {
   final List<Exercise> _available;
   final ExerciseScorer _scorer;
   final Set<String> _recentlySelected = {};
+  final Map<String, ExerciseAdaptation> _adaptations;
 
-  ExerciseSelector(this._available, {ExerciseScorer? scorer})
-      : _scorer = scorer ?? DefaultExerciseScorer();
+  ExerciseSelector(this._available,
+      {ExerciseScorer? scorer,
+      Map<String, ExerciseAdaptation>? adaptations})
+      : _scorer = scorer ?? DefaultExerciseScorer(),
+        _adaptations = adaptations ?? {};
 
   List<Exercise> get warmupCandidates => _available
       .where((e) =>
@@ -106,9 +119,10 @@ class ExerciseSelector {
   void _scoreSort(List<Exercise> exercises,
       Set<MuscleGroup> targetMuscles, MovementPattern? lastPattern) {
     exercises.sort((a, b) => _scorer
-        .score(b, targetMuscles, lastPattern, _recentlySelected)
-        .compareTo(
-            _scorer.score(a, targetMuscles, lastPattern, _recentlySelected)));
+        .score(b, targetMuscles, lastPattern, _recentlySelected,
+            adaptations: _adaptations)
+        .compareTo(_scorer.score(a, targetMuscles, lastPattern,
+            _recentlySelected, adaptations: _adaptations)));
   }
 
   Exercise _pickWithDiversity(List<Exercise> sorted, Set<MuscleGroup> used,

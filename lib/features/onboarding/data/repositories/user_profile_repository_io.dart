@@ -1,4 +1,4 @@
-import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../core/auth/auth_service.dart';
 import '../../../../core/data/json_store.dart';
 import '../../../../core/domain/enums.dart';
 import '../../domain/models/user_profile.dart';
@@ -22,14 +22,14 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
 
   @override
   Future<bool> hasCompletedOnboarding() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool('onboarding_completed') ?? false;
+    return AuthService().isOnboardingDone();
   }
 
   @override
   Future<void> setOnboardingCompleted(bool completed) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('onboarding_completed', completed);
+    if (completed) {
+      await AuthService().setOnboardingDone();
+    }
   }
 
   Map<String, dynamic> _toJson(UserProfile p) => {

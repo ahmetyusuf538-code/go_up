@@ -1,4 +1,5 @@
 import '../../../../core/data/json_store.dart';
+import '../../../adaptation/data/repositories/adaptation_repository_io.dart';
 import '../../domain/models/set_log.dart';
 import '../../domain/models/workout_session.dart';
 import '../../domain/repositories/workout_repository.dart';
@@ -16,6 +17,7 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
       id: id, programId: programId, dayId: dayId,
       startedAt: DateTime.now(), isCompleted: false,
       durationSeconds: 0, totalSetsCompleted: 0, setLogs: [],
+      currentExerciseIndex: 0,
     );
     await JsonStore.put(_sessions, id, _sessionToJson(session));
     return session;
@@ -66,6 +68,23 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     updated['durationSeconds'] = duration;
     updated['totalSetsCompleted'] = completedSets;
     await JsonStore.put(_sessions, sessionId, updated);
+
+    final adaptRepo = AdaptationRepositoryImpl();
+    for (final log in sessionLogs) {
+      final diff = log['difficulty'] as String?;
+      if (diff != null) {
+        await adaptRepo.recordFeedback(log['exerciseId'] as String, diff);
+      }
+    }
+  }
+
+  @override
+  Future<void> saveWorkoutProgress(int sessionId, int exerciseIndex) async {
+    final json = await JsonStore.get(_sessions, sessionId);
+    if (json == null) return;
+    final updated = Map<String, dynamic>.from(json);
+    updated['currentExerciseIndex'] = exerciseIndex;
+    await JsonStore.put(_sessions, sessionId, updated);
   }
 
   @override
@@ -79,12 +98,33 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     return _sessionFromJson(json, sessionLogs);
   }
 
+  @override
+  Future<List<WorkoutSession>> getSessionsByProgramId(int programId) async {
+    final all = await JsonStore.getAll(_sessions);
+    final matching =
+        all.where((j) => j['programId'] == programId).toList();
+
+    final allLogs = await JsonStore.getAll(_setLogs);
+    final logMap = <int, List<Map<String, dynamic>>>{};
+    for (final log in allLogs) {
+      final sid = log['sessionId'] as int;
+      logMap.putIfAbsent(sid, () => []).add(log);
+    }
+
+    return matching.map((j) {
+      final id = j['id'] as int;
+      final logs = logMap[id] ?? [];
+      return _sessionFromJson(j, logs);
+    }).toList();
+  }
+
   Map<String, dynamic> _sessionToJson(WorkoutSession s) => {
     'id': s.id, 'programId': s.programId, 'dayId': s.dayId,
     'startedAt': s.startedAt.toIso8601String(),
     'completedAt': s.completedAt?.toIso8601String(),
     'isCompleted': s.isCompleted, 'durationSeconds': s.durationSeconds,
     'totalSetsCompleted': s.totalSetsCompleted,
+    'currentExerciseIndex': s.currentExerciseIndex,
   };
 
   Map<String, dynamic> _setLogToJson(SetLog s) => {
@@ -101,6 +141,7 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     isCompleted: j['isCompleted'] as bool,
     durationSeconds: j['durationSeconds'] as int,
     totalSetsCompleted: j['totalSetsCompleted'] as int,
+    currentExerciseIndex: j['currentExerciseIndex'] as int? ?? 0,
     setLogs: logs.map((l) => _setLogFromJson(l)).toList(),
   );
 

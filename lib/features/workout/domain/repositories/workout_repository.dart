@@ -11,5 +11,7 @@ abstract class WorkoutRepository {
     required String difficulty,
   });
   Future<void> completeWorkout(int sessionId);
+  Future<void> saveWorkoutProgress(int sessionId, int exerciseIndex);
   Future<WorkoutSession?> getWorkoutSession(int sessionId);
+  Future<List<WorkoutSession>> getSessionsByProgramId(int programId);
 }

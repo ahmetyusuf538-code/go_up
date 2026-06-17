@@ -47,7 +47,8 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
       final programRepository = ProgramRepositoryImpl(
         exerciseRepository: ExerciseRepositoryImpl(),
       );
-      final program = await programRepository.getActiveProgram();
+      var program = await programRepository.getProgramById(session.programId);
+      program ??= await programRepository.getActiveProgram();
       final day = program?.days.firstWhere(
         (d) => d.id == session.dayId,
         orElse: () => throw Exception('Gun bulunamadi'),
@@ -58,6 +59,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
 
       setState(() {
         _day = adaptedDay;
+        _currentExerciseIndex = session.currentExerciseIndex;
         _isLoading = false;
       });
     } catch (e) {
@@ -112,6 +114,9 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
       _currentExerciseIndex++;
       _isCompleting = false;
     });
+
+    ref.read(workoutNotifierProvider.notifier)
+        .saveWorkoutProgress(widget.sessionId, _currentExerciseIndex);
   }
 
   Future<void> _finishWorkout() async {

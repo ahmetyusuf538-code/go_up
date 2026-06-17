@@ -22,7 +22,8 @@ mixin _$Program {
   int get daysPerWeek => throw _privateConstructorUsedError;
   List<ProgramDay> get days => throw _privateConstructorUsedError;
   DateTime get createdAt => throw _privateConstructorUsedError;
-  bool get isActive => throw _privateConstructorUsedError;
+  ProgramStatus get status => throw _privateConstructorUsedError;
+  DateTime? get completedAt => throw _privateConstructorUsedError;
 
   @JsonKey(ignore: true)
   $ProgramCopyWith<Program> get copyWith => throw _privateConstructorUsedError;
@@ -40,7 +41,8 @@ abstract class $ProgramCopyWith<$Res> {
       int daysPerWeek,
       List<ProgramDay> days,
       DateTime createdAt,
-      bool isActive});
+      ProgramStatus status,
+      DateTime? completedAt});
 }
 
 /// @nodoc
@@ -62,7 +64,8 @@ class _$ProgramCopyWithImpl<$Res, $Val extends Program>
     Object? daysPerWeek = null,
     Object? days = null,
     Object? createdAt = null,
-    Object? isActive = null,
+    Object? status = null,
+    Object? completedAt = freezed,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -89,10 +92,14 @@ class _$ProgramCopyWithImpl<$Res, $Val extends Program>
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
               as DateTime,
-      isActive: null == isActive
-          ? _value.isActive
-          : isActive // ignore: cast_nullable_to_non_nullable
-              as bool,
+      status: null == status
+          ? _value.status
+          : status // ignore: cast_nullable_to_non_nullable
+              as ProgramStatus,
+      completedAt: freezed == completedAt
+          ? _value.completedAt
+          : completedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
     ) as $Val);
   }
 }
@@ -111,7 +118,8 @@ abstract class _$$ProgramImplCopyWith<$Res> implements $ProgramCopyWith<$Res> {
       int daysPerWeek,
       List<ProgramDay> days,
       DateTime createdAt,
-      bool isActive});
+      ProgramStatus status,
+      DateTime? completedAt});
 }
 
 /// @nodoc
@@ -131,7 +139,8 @@ class __$$ProgramImplCopyWithImpl<$Res>
     Object? daysPerWeek = null,
     Object? days = null,
     Object? createdAt = null,
-    Object? isActive = null,
+    Object? status = null,
+    Object? completedAt = freezed,
   }) {
     return _then(_$ProgramImpl(
       id: null == id
@@ -158,10 +167,14 @@ class __$$ProgramImplCopyWithImpl<$Res>
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
               as DateTime,
-      isActive: null == isActive
-          ? _value.isActive
-          : isActive // ignore: cast_nullable_to_non_nullable
-              as bool,
+      status: null == status
+          ? _value.status
+          : status // ignore: cast_nullable_to_non_nullable
+              as ProgramStatus,
+      completedAt: freezed == completedAt
+          ? _value.completedAt
+          : completedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
     ));
   }
 }
@@ -176,7 +189,8 @@ class _$ProgramImpl implements _Program {
       required this.daysPerWeek,
       required final List<ProgramDay> days,
       required this.createdAt,
-      required this.isActive})
+      this.status = ProgramStatus.active,
+      this.completedAt})
       : _days = days;
 
   @override
@@ -198,11 +212,14 @@ class _$ProgramImpl implements _Program {
   @override
   final DateTime createdAt;
   @override
-  final bool isActive;
+  @JsonKey()
+  final ProgramStatus status;
+  @override
+  final DateTime? completedAt;
 
   @override
   String toString() {
-    return 'Program(id: $id, name: $name, weeksDuration: $weeksDuration, daysPerWeek: $daysPerWeek, days: $days, createdAt: $createdAt, isActive: $isActive)';
+    return 'Program(id: $id, name: $name, weeksDuration: $weeksDuration, daysPerWeek: $daysPerWeek, days: $days, createdAt: $createdAt, status: $status, completedAt: $completedAt)';
   }
 
   @override
@@ -219,8 +236,9 @@ class _$ProgramImpl implements _Program {
             const DeepCollectionEquality().equals(other._days, _days) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
-            (identical(other.isActive, isActive) ||
-                other.isActive == isActive));
+            (identical(other.status, status) || other.status == status) &&
+            (identical(other.completedAt, completedAt) ||
+                other.completedAt == completedAt));
   }
 
   @override
@@ -232,7 +250,8 @@ class _$ProgramImpl implements _Program {
       daysPerWeek,
       const DeepCollectionEquality().hash(_days),
       createdAt,
-      isActive);
+      status,
+      completedAt);
 
   @JsonKey(ignore: true)
   @override
@@ -249,7 +268,8 @@ abstract class _Program implements Program {
       required final int daysPerWeek,
       required final List<ProgramDay> days,
       required final DateTime createdAt,
-      required final bool isActive}) = _$ProgramImpl;
+      final ProgramStatus status,
+      final DateTime? completedAt}) = _$ProgramImpl;
 
   @override
   int get id;
@@ -264,7 +284,9 @@ abstract class _Program implements Program {
   @override
   DateTime get createdAt;
   @override
-  bool get isActive;
+  ProgramStatus get status;
+  @override
+  DateTime? get completedAt;
   @override
   @JsonKey(ignore: true)
   _$$ProgramImplCopyWith<_$ProgramImpl> get copyWith =>

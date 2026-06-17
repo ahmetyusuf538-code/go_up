@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../adaptation/data/repositories/adaptation_repository_io.dart';
 import '../../data/repositories/workout_repository_impl.dart';
 import '../../domain/models/set_log.dart';
 import '../../domain/models/workout_session.dart';
@@ -88,20 +87,13 @@ class WorkoutNotifier extends StateNotifier<AsyncValue<void>> {
     state = const AsyncValue.loading();
     try {
       await _workoutRepository.completeWorkout(sessionId);
-
-      final session = await _workoutRepository.getWorkoutSession(sessionId);
-      if (session != null) {
-        final adaptRepo = AdaptationRepositoryImpl();
-        for (final log in session.setLogs) {
-          if (log.difficulty != null) {
-            await adaptRepo.recordFeedback(log.exerciseId, log.difficulty!);
-          }
-        }
-      }
-
       state = const AsyncValue.data(null);
     } catch (e, st) {
       state = AsyncValue.error(e, st);
     }
+  }
+
+  Future<void> saveWorkoutProgress(int sessionId, int exerciseIndex) async {
+    await _workoutRepository.saveWorkoutProgress(sessionId, exerciseIndex);
   }
 }

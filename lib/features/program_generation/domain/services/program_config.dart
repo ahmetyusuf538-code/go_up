@@ -86,4 +86,10 @@ class ProgramConfig {
     'bodyweight', 'dumbbell', 'barbell', 'machine', 'kettlebell',
     'resistanceBand',
   ];
+
+  static const int minAdaptationsForDeload = 4;
+  static const double deloadHardRatio = 0.4;
+  static const double deloadCompletionThreshold = 0.7;
+  static const double deloadPersistentRatio = 0.3;
+  static const double deloadSetMultiplier = 0.7;
 }
