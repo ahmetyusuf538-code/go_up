@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import '../domain/progress_stats.dart';
 import '../../workout/domain/models/workout_session.dart';
 import '../../workout/domain/models/set_log.dart';
@@ -71,6 +73,18 @@ class StatsCalculator {
 
     final completionRate = totalSessions > 0 ? 1.0 : 0.0;
 
+    final currentStreak = _calculateCurrentStreak(completed);
+    final longestStreak = _calculateLongestStreak(completed);
+    final heatmap = _buildMonthlyHeatmap(completed, relevantLogs);
+    final thisMonthSessions = _countMonthSessions(completed, now.year, now.month);
+    final lastMonthDate = DateTime(now.year, now.month - 1, 1);
+    final lastMonthSessions =
+        _countMonthSessions(completed, lastMonthDate.year, lastMonthDate.month);
+    final thisMonthMinutes =
+        _countMonthMinutes(completed, now.year, now.month);
+    final lastMonthMinutes =
+        _countMonthMinutes(completed, lastMonthDate.year, lastMonthDate.month);
+
     return ProgressStats(
       totalSessions: totalSessions,
       totalExercises: totalExercises,
@@ -80,6 +94,101 @@ class StatsCalculator {
       completionRate: completionRate,
       exerciseFrequency: freq,
       weeklyProgress: weekly,
+      currentStreak: currentStreak,
+      longestStreak: longestStreak,
+      monthlyHeatmap: heatmap,
+      thisMonthSessions: thisMonthSessions,
+      lastMonthSessions: lastMonthSessions,
+      thisMonthMinutes: thisMonthMinutes,
+      lastMonthMinutes: lastMonthMinutes,
     );
+  }
+
+  static int _calculateCurrentStreak(List<WorkoutSession> sessions) {
+    if (sessions.isEmpty) return 0;
+
+    final workoutDates = sessions
+        .map((s) => DateTime(s.startedAt.year, s.startedAt.month, s.startedAt.day))
+        .toSet()
+        .toList()
+      ..sort((a, b) => b.compareTo(a));
+
+    final today = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+    var streak = 0;
+    var checkDate = today;
+
+    for (final date in workoutDates) {
+      if (date == checkDate) {
+        streak++;
+        checkDate = checkDate.subtract(const Duration(days: 1));
+      } else if (date.isBefore(checkDate)) {
+        break;
+      }
+    }
+    return streak;
+  }
+
+  static int _calculateLongestStreak(List<WorkoutSession> sessions) {
+    if (sessions.isEmpty) return 0;
+
+    final dates = sessions
+        .map((s) => DateTime(s.startedAt.year, s.startedAt.month, s.startedAt.day))
+        .toSet()
+        .toList()
+      ..sort();
+
+    var longest = 0;
+    var current = 1;
+    for (int i = 1; i < dates.length; i++) {
+      if (dates[i].difference(dates[i - 1]).inDays == 1) {
+        current++;
+      } else {
+        longest = max(longest, current);
+        current = 1;
+      }
+    }
+    return max(longest, current);
+  }
+
+  static List<MonthlyHeatPoint> _buildMonthlyHeatmap(
+      List<WorkoutSession> completed, List<SetLog> relevantLogs) {
+    final today = DateTime.now();
+    final days = List.generate(30, (i) =>
+        DateTime(today.year, today.month, today.day).subtract(const Duration(days: 29 - i)));
+
+    final sessionMap = <String, WorkoutSession>{};
+    for (final s in completed) {
+      sessionMap[s.id] = s;
+    }
+
+    return days.map((day) {
+      final nextDay = day.add(const Duration(days: 1));
+      final logsOnDay = relevantLogs.where((l) {
+        final session = sessionMap[l.sessionId];
+        if (session == null) return false;
+        final sessionDate = DateTime(
+            session.startedAt.year, session.startedAt.month, session.startedAt.day);
+        return sessionDate == day;
+      }).length;
+      return MonthlyHeatPoint(date: day, exercisesCompleted: logsOnDay);
+    }).toList();
+  }
+
+  static int _countMonthSessions(
+      List<WorkoutSession> sessions, int year, int month) {
+    return sessions.where((s) {
+      final d = s.startedAt;
+      return d.year == year && d.month == month;
+    }).length;
+  }
+
+  static int _countMonthMinutes(
+      List<WorkoutSession> sessions, int year, int month) {
+    return sessions
+        .where((s) {
+          final d = s.startedAt;
+          return d.year == year && d.month == month;
+        })
+        .fold<int>(0, (sum, s) => sum + (s.durationSeconds ~/ 60));
   }
 }
