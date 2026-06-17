@@ -1,6 +1,8 @@
 import '../coaching_recommendation.dart';
+import '../models/evaluation_trace.dart';
 import '../models/recommendation_cooldown.dart';
 import '../models/recommendation_type.dart';
+import '../models/suppressed_recommendation.dart';
 import '../program_memory.dart';
 
 class RecommendationAggregator {
@@ -22,18 +24,43 @@ class RecommendationAggregator {
 
   List<CoachingRecommendation> aggregate(List<CoachingRecommendation> all) {
     if (all.isEmpty) return [];
+    return aggregateWithDiagnostics(all).recommendations;
+  }
 
-    var filtered = all.where((rec) {
-      return !memory.cooldowns.any((c) =>
-          !c.isExpired && c.matches(rec.type, rec.exerciseId));
-    }).toList();
+  AggregationInternals aggregateWithDiagnostics(List<CoachingRecommendation> all) {
+    final suppressed = <SuppressedRecommendation>[];
+
+    final typeCounts = <RecommendationType, int>{};
+    for (final rec in all) {
+      typeCounts[rec.type] = (typeCounts[rec.type] ?? 0) + 1;
+    }
+    final traces = typeCounts.entries.map((e) =>
+      EvaluationTrace(evaluatorId: e.key.name, produced: e.value)
+    ).toList();
+
+    final cooldownFiltered = <CoachingRecommendation>[];
+    for (final rec in all) {
+      if (memory.cooldowns.any((c) => !c.isExpired && c.matches(rec.type, rec.exerciseId))) {
+        suppressed.add(SuppressedRecommendation(
+          type: rec.type, targetId: rec.exerciseId, id: rec.id, reason: 'cooldown'));
+      } else {
+        cooldownFiltered.add(rec);
+      }
+    }
 
     final deduped = <String, CoachingRecommendation>{};
-    for (final rec in filtered) {
+    for (final rec in cooldownFiltered) {
       final key = '${rec.type.name}_${rec.exerciseId ?? ''}';
       final existing = deduped[key];
-      if (existing == null || rec.priority < existing.priority) {
+      if (existing == null) {
         deduped[key] = rec;
+      } else if (rec.priority < existing.priority) {
+        suppressed.add(SuppressedRecommendation(
+          type: existing.type, targetId: existing.exerciseId, id: existing.id, reason: 'duplicate'));
+        deduped[key] = rec;
+      } else {
+        suppressed.add(SuppressedRecommendation(
+          type: rec.type, targetId: rec.exerciseId, id: rec.id, reason: 'duplicate'));
       }
     }
 
@@ -47,13 +74,32 @@ class RecommendationAggregator {
         return (a.exerciseId ?? '').compareTo(b.exerciseId ?? '');
       });
 
-    if (sorted.length > maxRecommendations) {
-      return sorted.take(maxRecommendations).toList();
+    final finalRecs = <CoachingRecommendation>[];
+    for (var i = 0; i < sorted.length; i++) {
+      if (i < maxRecommendations) {
+        finalRecs.add(sorted[i]);
+      } else {
+        suppressed.add(SuppressedRecommendation(
+          type: sorted[i].type, targetId: sorted[i].exerciseId, id: sorted[i].id, reason: 'cap'));
+      }
     }
-    return sorted;
+
+    return AggregationInternals(recommendations: finalRecs, suppressed: suppressed, traces: traces);
   }
 
   List<RecommendationCooldown> cleanExpiredCooldowns() {
     return memory.cooldowns.where((c) => c.isExpired).toList();
   }
+}
+
+class AggregationInternals {
+  final List<CoachingRecommendation> recommendations;
+  final List<SuppressedRecommendation> suppressed;
+  final List<EvaluationTrace> traces;
+
+  const AggregationInternals({
+    required this.recommendations,
+    required this.suppressed,
+    required this.traces,
+  });
 }

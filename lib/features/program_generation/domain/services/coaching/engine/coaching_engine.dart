@@ -18,7 +18,11 @@ class CoachingEngine {
     for (final evaluator in evaluators) {
       allRecommendations.addAll(evaluator.evaluate(context));
     }
-    final aggregated = aggregator.aggregate(allRecommendations);
-    return EvaluationResult(recommendations: aggregated);
+    final internals = aggregator.aggregateWithDiagnostics(allRecommendations);
+    return EvaluationResult(
+      recommendations: internals.recommendations,
+      suppressed: internals.suppressed,
+      traces: internals.traces,
+    );
   }
 }
