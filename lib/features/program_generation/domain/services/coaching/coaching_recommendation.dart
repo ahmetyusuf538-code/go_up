@@ -1,6 +1,8 @@
+import 'models/recommendation_type.dart';
+
 class CoachingRecommendation {
   final String id;
-  final String type;
+  final RecommendationType type;
   final String title;
   final String message;
   final int priority;
@@ -17,9 +19,14 @@ class CoachingRecommendation {
     this.replacementId,
   });
 
+  @Deprecated('Use RecommendationType.progression instead')
   static const typeLevelUp = 'level_up';
+  @Deprecated('Use RecommendationType.recovery instead')
   static const typeDeload = 'deload';
+  @Deprecated('Use RecommendationType.replacement instead')
   static const typeReplace = 'replace';
+  @Deprecated('Use RecommendationType.consistency instead')
   static const typeConsistency = 'consistency';
+  @Deprecated('Use RecommendationType.variety instead')
   static const typeVariety = 'variety';
 }

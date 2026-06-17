@@ -2,6 +2,7 @@ import '../../../../adaptation/domain/models/exercise_adaptation.dart';
 import '../../../../../core/domain/enums.dart';
 import '../../../../exercise_library/domain/models/exercise.dart';
 import 'coaching_recommendation.dart';
+import 'models/recommendation_type.dart';
 import 'program_memory.dart';
 
 class ProgramIntelligence {
@@ -98,7 +99,7 @@ class ProgramIntelligence {
       if (replacement != null) {
         recommendations.add(CoachingRecommendation(
           id: 'replace_${a.exerciseId}',
-          type: CoachingRecommendation.typeReplace,
+          type: RecommendationType.replacement,
           title: '${hardEx.name} yerine alternatif denemek ister misin?',
           message:
               'Bu harekette surekli zorlandigin goruluyor. "${replacement.name}" senin icin daha uygun olabilir.',
@@ -181,7 +182,7 @@ class ProgramIntelligence {
       if (completedPrograms >= 3 && avgRate >= 0.8) {
         return const CoachingRecommendation(
           id: 'advance_beginner_to_intermediate',
-          type: CoachingRecommendation.typeLevelUp,
+          type: RecommendationType.progression,
           title: 'Intermediate seviyeye gecmeye hazirsin',
           message:
               '3 programi yuksek tamamlanma oraniyla bitirdin. Deneyim seviyeni Intermediate yapmak ister misin?',
@@ -194,7 +195,7 @@ class ProgramIntelligence {
       if (completedPrograms >= 5 && avgRate >= 0.8) {
         return const CoachingRecommendation(
           id: 'advance_intermediate_to_advanced',
-          type: CoachingRecommendation.typeLevelUp,
+          type: RecommendationType.progression,
           title: 'Advanced seviyeye gecmeye hazirsin',
           message:
               '5 programi yuksek tamamlanma oraniyla bitirdin. Deneyim seviyeni Advanced yapmak ister misin?',
@@ -229,7 +230,7 @@ class ProgramIntelligence {
         persistentRatio > 0.3) {
       return const CoachingRecommendation(
         id: 'deload_recommended',
-        type: CoachingRecommendation.typeDeload,
+        type: RecommendationType.recovery,
         title: 'Recovery haftasi ister misin?',
         message:
             'Son programda zorlandigin goruluyor. Bir sonraki programina recovery haftasi eklemek toparlanmani hizlandirabilir.',
