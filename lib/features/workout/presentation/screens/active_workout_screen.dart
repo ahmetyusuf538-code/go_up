@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/domain/enums.dart';
 import '../../../adaptation/data/repositories/adaptation_repository_io.dart';
 import '../../../exercise_library/data/repositories/exercise_repository_impl.dart';
 import '../../../program_generation/data/repositories/program_repository_impl.dart';
@@ -8,6 +9,7 @@ import '../../../program_generation/domain/models/program_day.dart';
 import '../../../program_generation/domain/models/program_exercise.dart';
 import '../../data/repositories/workout_repository_impl.dart';
 import '../viewmodels/workout_notifier.dart';
+import '../widgets/exercise_timer.dart';
 
 class ActiveWorkoutScreen extends ConsumerStatefulWidget {
   final int sessionId;
@@ -24,6 +26,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
   bool _isLoading = true;
   String? _error;
   bool _isCompleting = false;
+  bool _timedExerciseCompleted = false;
   final List<String> _difficulties = [];
 
   @override
@@ -91,7 +94,9 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
 
     setState(() => _isCompleting = true);
 
-    final reps = int.tryParse(exercise.reps) ?? 0;
+    final reps = exercise.exercise.exerciseType == ExerciseType.timed
+        ? (exercise.exercise.durationSeconds ?? 0)
+        : int.tryParse(exercise.reps) ?? 0;
 
     try {
       final notifier = ref.read(workoutNotifierProvider.notifier);
@@ -113,6 +118,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
     setState(() {
       _currentExerciseIndex++;
       _isCompleting = false;
+      _timedExerciseCompleted = false;
     });
 
     ref.read(workoutNotifierProvider.notifier)
@@ -352,25 +358,31 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        // Exercise number circle
-                        Container(
-                          width: 72,
-                          height: 72,
-                          decoration: BoxDecoration(
-                            color: phaseColor.withAlpha(25),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Center(
-                            child: Text(
-                              '${exercise.order + 1}',
-                              style: TextStyle(
-                                fontSize: 28,
-                                fontWeight: FontWeight.w700,
-                                color: phaseColor,
+                        // Exercise number circle or timer
+                        if (exercise.exercise.exerciseType == ExerciseType.timed)
+                          ExerciseTimer(
+                            durationSeconds: exercise.exercise.durationSeconds ?? 30,
+                            onCompleted: () => setState(() => _timedExerciseCompleted = true),
+                          )
+                        else
+                          Container(
+                            width: 72,
+                            height: 72,
+                            decoration: BoxDecoration(
+                              color: phaseColor.withAlpha(25),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Center(
+                              child: Text(
+                                '${exercise.order + 1}',
+                                style: TextStyle(
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w700,
+                                  color: phaseColor,
+                                ),
                               ),
                             ),
                           ),
-                        ),
                         const SizedBox(height: 20),
 
                         // Exercise name
@@ -440,43 +452,52 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
               ),
 
               // Difficulty feedback
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-                child: Text('Bu egzersiz nasildi?',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600),
-                    textAlign: TextAlign.center),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                child: Row(
-                  children: [
-                    _DifficultyButton(
-                      label: 'Kolaydı',
-                      emoji: '😊',
-                      color: const Color(0xFF1D9E75),
-                      enabled: !_isCompleting,
-                      onTap: () => _completeWithDifficulty('easy'),
-                    ),
-                    const SizedBox(width: 10),
-                    _DifficultyButton(
-                      label: 'Normaldi',
-                      emoji: '👍',
-                      color: const Color(0xFF7F77DD),
-                      enabled: !_isCompleting,
-                      onTap: () => _completeWithDifficulty('normal'),
-                    ),
-                    const SizedBox(width: 10),
-                    _DifficultyButton(
-                      label: 'Zordu',
-                      emoji: '😤',
-                      color: const Color(0xFFE24B4A),
-                      enabled: !_isCompleting,
-                      onTap: () => _completeWithDifficulty('hard'),
-                    ),
-                  ],
+              if (_currentExercise?.exercise.exerciseType == ExerciseType.reps || _timedExerciseCompleted) ...[
+                if (_timedExerciseCompleted)
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: 8),
+                    child: Text('Tamamlandi!',
+                        style: TextStyle(color: Color(0xFF1D9E75), fontWeight: FontWeight.w600, fontSize: 16),
+                        textAlign: TextAlign.center),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+                  child: Text('Bu egzersiz nasildi?',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600),
+                      textAlign: TextAlign.center),
                 ),
-              ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                  child: Row(
+                    children: [
+                      _DifficultyButton(
+                        label: 'Kolaydı',
+                        emoji: '😊',
+                        color: const Color(0xFF1D9E75),
+                        enabled: !_isCompleting,
+                        onTap: () => _completeWithDifficulty('easy'),
+                      ),
+                      const SizedBox(width: 10),
+                      _DifficultyButton(
+                        label: 'Normaldi',
+                        emoji: '👍',
+                        color: const Color(0xFF7F77DD),
+                        enabled: !_isCompleting,
+                        onTap: () => _completeWithDifficulty('normal'),
+                      ),
+                      const SizedBox(width: 10),
+                      _DifficultyButton(
+                        label: 'Zordu',
+                        emoji: '😤',
+                        color: const Color(0xFFE24B4A),
+                        enabled: !_isCompleting,
+                        onTap: () => _completeWithDifficulty('hard'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
 
               // Sonraki egzersiz
               if (nextExercise != null)
