@@ -1,6 +1,6 @@
-# Phase 3c: Unified Deterministic Coaching Engine
+# Phase 3c: Unified Deterministic Coaching Engine (+ Phase 4 Stabilization)
 
-**Status:** Spec-locked
+**Status:** Phase 3c spec-locked, Phase 4 implemented
 **Date:** 2026-06-17
 **Depends on:** Phase 3b (replacement system validated, 51/51 tests passing)
 
@@ -349,8 +349,54 @@ Responsibilities:
 
 ## 10. Future Expansion (NOT in scope)
 
-- Suppressed recommendations tracking
-- Debug traces / signal snapshots
-- Batching / escalation / suppression rules
 - Recommendation history analytics
 - Real-time calibration from production usage data
+
+---
+
+## Phase 4: Stabilization & Calibration
+
+**Status:** Implemented — 2026-06-17
+**Commit:** `5b80073`
+
+### 4.1 — Determinism Validation Layer
+
+8 golden snapshot tests ensure the engine produces identical output for identical input across:
+- Empty context, single-trigger, multi-trigger
+- Cooldown suppression, dedup consistency
+- Max-cap truncation, plateau/recovery collision
+- Replacement pending-preferences suppression
+
+### 4.2 — Recommendation Diagnostics
+
+- `SuppressedRecommendation` model: `(type, targetId, id, reason)` — tracks `cooldown`/`duplicate`/`cap` suppressions
+- `EvaluationTrace` model: `(evaluatorId, produced, suppressed)` — per-evaluator diagnostic metrics
+- `EvaluationResult` expanded with `suppressed` and `traces` fields (backward-compatible defaults)
+- Aggregator `aggregateWithDiagnostics()` populates all suppression reasons and per-type counts
+
+### 4.3–4.7 — Calibration Guidelines (observational)
+
+Threshold tuning, fatigue control, evaluator interaction review, and observability metrics defined as operational guidelines — no code changes.
+
+### 4.8 — Critical Stabilization Fixes
+
+| Fix | Risk Before | Resolution | Files |
+|-----|-------------|------------|-------|
+| **Cooldown persistence** | **CRITICAL** — Dismissed non-replacement recommendations immediately returned on next evaluation. Aggregator cooldown filter was dead code. | `saveCooldown()` in repository; `_dismissRecommendation()` creates 7-day cooldown for all 7 types. Replacement keeps old `dismissedReplacementExerciseIds` for backward compat. | `program_memory_repository_io.dart`, `program_screen.dart` |
+| **Null-safety** | `profile!` crash if user has no profile. | Early return `[]` when `profile == null`. | `program_notifier.dart` |
+| **Sort order** | Spec violation — `priority` field was primary sort, `_priorityOrder[type]` secondary. Inactivity_very_strong(priority=3) sorted after recovery(priority=2). | Swapped: `_priorityOrder[type]` primary, `priority` field secondary, `exerciseId` tertiary. Now inactivity always first per spec. | `recommendation_aggregator.dart` |
+| **Dead code** | `isCompletionTrendingDown`, `isHighFatigue`, `isInactive`, `persistentHardRatio` computed but unused. `EvaluationTrace.suppressed` always 0. | Removed 4 unused derived fields. Aggregator now computes per-type suppressed counts from global suppressed list. `copyWithSuppressed()` actively used. | `coaching_context.dart`, `recommendation_aggregator.dart` |
+
+### Test Status (Post-Phase 4)
+
+| Category | Count | Status |
+|----------|-------|--------|
+| Engine verification (Phase 3b) | 21 | Pass |
+| Evaluator unit tests (7 evaluators) | 24 | Pass |
+| Aggregator tests | 6 | Pass |
+| Engine integration tests | 2 | Pass |
+| Determinism golden snapshots | 8 | Pass |
+| Replacement tests (deterministic + edge + lifecycle) | 30 | Pass |
+| Cooldown lifecycle tests (new) | 8 | Pass |
+| **Total** | **99** | **99/99** |
+| Pre-existing failures (generate_program_test — SharedPreferences mock) | 3 | Unrelated, not fixed |
