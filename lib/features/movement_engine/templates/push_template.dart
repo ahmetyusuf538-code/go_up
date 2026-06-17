@@ -3,6 +3,7 @@ import 'dart:math';
 import '../domain/movement_template.dart';
 import '../domain/models/pose2d.dart';
 import '../domain/models/movement_params.dart';
+import '../domain/models/movement_phase.dart';
 
 class PushTemplate extends MovementTemplate {
   @override
@@ -48,5 +49,19 @@ class PushTemplate extends MovementTemplate {
       leftKneeAngle: 0,
       rightKneeAngle: 0,
     );
+  }
+
+  @override
+  String narrativeKey(MovementPhase phase, MovementParams params) {
+    switch (phase) {
+      case MovementPhase.eccentric:
+        return 'push_eccentric';
+      case MovementPhase.hold:
+        return 'push_hold';
+      case MovementPhase.concentric:
+        return 'push_concentric';
+      default:
+        return '';
+    }
   }
 }

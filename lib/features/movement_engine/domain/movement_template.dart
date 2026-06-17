@@ -18,4 +18,6 @@ abstract class MovementTemplate {
   Map<String, double> constraints() => const {};
 
   double ease(double t) => cubicEaseInOut(t);
+
+  String narrativeKey(MovementPhase phase, MovementParams params) => '';
 }

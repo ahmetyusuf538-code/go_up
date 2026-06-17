@@ -2,6 +2,7 @@ import '../domain/movement_template.dart';
 import '../domain/easing.dart';
 import '../domain/models/pose2d.dart';
 import '../domain/models/movement_params.dart';
+import '../domain/models/movement_phase.dart';
 
 class PlankTemplate extends MovementTemplate {
   @override
@@ -54,4 +55,10 @@ class PlankTemplate extends MovementTemplate {
   Map<String, double> constraints() => const {
     'spineCurve': 0.05,
   };
+
+  @override
+  String narrativeKey(MovementPhase phase, MovementParams params) {
+    if (phase == MovementPhase.hold) return 'plank_hold';
+    return '';
+  }
 }

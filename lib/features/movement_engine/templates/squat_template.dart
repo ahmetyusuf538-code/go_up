@@ -3,6 +3,7 @@ import 'dart:math';
 import '../domain/movement_template.dart';
 import '../domain/models/pose2d.dart';
 import '../domain/models/movement_params.dart';
+import '../domain/models/movement_phase.dart';
 
 class SquatTemplate extends MovementTemplate {
   @override
@@ -50,5 +51,19 @@ class SquatTemplate extends MovementTemplate {
       leftKneeAngle: d * 1.5 * m,
       rightKneeAngle: d * 1.5 * m,
     );
+  }
+
+  @override
+  String narrativeKey(MovementPhase phase, MovementParams params) {
+    switch (phase) {
+      case MovementPhase.eccentric:
+        return params.depth > 0.8 ? 'squat_eccentric_deep' : 'squat_eccentric_normal';
+      case MovementPhase.hold:
+        return 'squat_hold';
+      case MovementPhase.concentric:
+        return 'squat_concentric';
+      default:
+        return '';
+    }
   }
 }

@@ -3,6 +3,7 @@ import 'dart:math';
 import '../domain/movement_template.dart';
 import '../domain/models/pose2d.dart';
 import '../domain/models/movement_params.dart';
+import '../domain/models/movement_phase.dart';
 
 class LungeTemplate extends MovementTemplate {
   @override
@@ -45,5 +46,19 @@ class LungeTemplate extends MovementTemplate {
       rightHipAngle: -0.5 * d * m * rightMult,
       rightKneeAngle: 0.3 * d * m * rightMult,
     );
+  }
+
+  @override
+  String narrativeKey(MovementPhase phase, MovementParams params) {
+    switch (phase) {
+      case MovementPhase.eccentric:
+        return 'lunge_eccentric';
+      case MovementPhase.hold:
+        return 'lunge_hold';
+      case MovementPhase.concentric:
+        return 'lunge_concentric';
+      default:
+        return '';
+    }
   }
 }

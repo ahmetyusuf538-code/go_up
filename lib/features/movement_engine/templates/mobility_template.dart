@@ -4,6 +4,7 @@ import '../domain/movement_template.dart';
 import '../domain/easing.dart';
 import '../domain/models/pose2d.dart';
 import '../domain/models/movement_params.dart';
+import '../domain/models/movement_phase.dart';
 
 class MobilityTemplate extends MovementTemplate {
   @override
@@ -50,5 +51,17 @@ class MobilityTemplate extends MovementTemplate {
       leftKneeAngle: 0,
       rightKneeAngle: 0,
     );
+  }
+
+  @override
+  String narrativeKey(MovementPhase phase, MovementParams params) {
+    switch (phase) {
+      case MovementPhase.eccentric:
+        return 'mobility_eccentric';
+      case MovementPhase.concentric:
+        return 'mobility_concentric';
+      default:
+        return '';
+    }
   }
 }

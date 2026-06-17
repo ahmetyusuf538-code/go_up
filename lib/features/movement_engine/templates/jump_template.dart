@@ -4,6 +4,7 @@ import '../domain/movement_template.dart';
 import '../domain/easing.dart';
 import '../domain/models/pose2d.dart';
 import '../domain/models/movement_params.dart';
+import '../domain/models/movement_phase.dart';
 
 class JumpTemplate extends MovementTemplate {
   @override
@@ -51,5 +52,19 @@ class JumpTemplate extends MovementTemplate {
       leftKneeAngle: angle * 1.5,
       rightKneeAngle: angle * 1.5,
     );
+  }
+
+  @override
+  String narrativeKey(MovementPhase phase, MovementParams params) {
+    switch (phase) {
+      case MovementPhase.eccentric:
+        return 'jump_eccentric';
+      case MovementPhase.concentric:
+        return 'jump_concentric';
+      case MovementPhase.end:
+        return 'jump_end';
+      default:
+        return '';
+    }
   }
 }
