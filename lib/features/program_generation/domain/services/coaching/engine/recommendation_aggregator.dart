@@ -66,11 +66,11 @@ class RecommendationAggregator {
 
     final sorted = deduped.values.toList()
       ..sort((a, b) {
-        final priCmp = a.priority.compareTo(b.priority);
-        if (priCmp != 0) return priCmp;
         final typeCmp =
             (_priorityOrder[a.type] ?? 99).compareTo(_priorityOrder[b.type] ?? 99);
         if (typeCmp != 0) return typeCmp;
+        final priCmp = a.priority.compareTo(b.priority);
+        if (priCmp != 0) return priCmp;
         return (a.exerciseId ?? '').compareTo(b.exerciseId ?? '');
       });
 
@@ -84,7 +84,20 @@ class RecommendationAggregator {
       }
     }
 
-    return AggregationInternals(recommendations: finalRecs, suppressed: suppressed, traces: traces);
+    final suppressedByType = <String, int>{};
+    for (final s in suppressed) {
+      suppressedByType[s.type.name] =
+          (suppressedByType[s.type.name] ?? 0) + 1;
+    }
+    final updatedTraces = traces
+        .map((t) =>
+            t.copyWithSuppressed(suppressedByType[t.evaluatorId] ?? 0))
+        .toList();
+
+    return AggregationInternals(
+        recommendations: finalRecs,
+        suppressed: suppressed,
+        traces: updatedTraces);
   }
 
   List<RecommendationCooldown> cleanExpiredCooldowns() {

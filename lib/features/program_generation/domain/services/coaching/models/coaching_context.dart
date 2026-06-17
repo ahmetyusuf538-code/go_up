@@ -22,9 +22,6 @@ class CoachingContext {
   final double secondLastCompletionRate;
   final int completedPrograms;
   final int totalAdaptationEvents;
-  final bool isCompletionTrendingDown;
-  final bool isHighFatigue;
-  final bool isInactive;
   final bool levelUpEligible;
 
   CoachingContext({
@@ -44,9 +41,6 @@ class CoachingContext {
     this.secondLastCompletionRate = 0,
     this.completedPrograms = 0,
     this.totalAdaptationEvents = 0,
-    this.isCompletionTrendingDown = false,
-    this.isHighFatigue = false,
-    this.isInactive = false,
     this.levelUpEligible = false,
   }) : now = now ?? DateTime.now();
 
@@ -77,12 +71,6 @@ class CoachingContext {
         .length;
     final hardRatio = adaptCount > 0 ? hardCount / adaptCount : 0.0;
 
-    final persistentHardCount = adaptations.values
-        .where((a) => a.weightedDifficulty > 0.5 && a.totalUseCount >= 3)
-        .length;
-    final persistentHardRatio =
-        adaptCount > 0 ? persistentHardCount / adaptCount : 0.0;
-
     DateTime? lastWorkoutDate;
     final completedSessionsList =
         sessions.where((s) => s.isCompleted).toList();
@@ -103,13 +91,6 @@ class CoachingContext {
     final inactivityDays = lastWorkoutDate != null
         ? currentTime.difference(lastWorkoutDate).inDays
         : 0;
-
-    final isCompletionTrendingDown = secondLastCompletionRate > 0 &&
-        lastCompletionRate < secondLastCompletionRate;
-
-    final isHighFatigue = hardRatio > 0.3 || persistentHardRatio > 0.2;
-
-    final isInactive = inactivityDays > 0;
 
     final avgRate = (lastCompletionRate + secondLastCompletionRate) / 2;
     final levelUpEligible =
@@ -142,9 +123,6 @@ class CoachingContext {
       secondLastCompletionRate: secondLastCompletionRate,
       completedPrograms: completedPrograms,
       totalAdaptationEvents: totalAdaptationEvents,
-      isCompletionTrendingDown: isCompletionTrendingDown,
-      isHighFatigue: isHighFatigue,
-      isInactive: isInactive,
       levelUpEligible: levelUpEligible,
     );
   }

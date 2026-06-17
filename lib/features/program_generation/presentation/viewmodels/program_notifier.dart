@@ -191,6 +191,7 @@ final coachingRecommendationsProvider =
 
   final profileRepo = UserProfileRepositoryImpl();
   final profile = await profileRepo.getUserProfile();
+  if (profile == null) return [];
 
   final completed = allPrograms
       .where((p) =>
@@ -255,7 +256,7 @@ final coachingRecommendationsProvider =
   );
 
   final context = CoachingContext.compute(
-    profile: profile!,
+    profile: profile,
     activeProgram: null,
     sessions: const [],
     memory: memory,

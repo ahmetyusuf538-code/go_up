@@ -630,10 +630,19 @@ class _CoachingCard extends ConsumerWidget {
 
   void _dismissRecommendation(
       WidgetRef ref, CoachingRecommendation recommendation) async {
-    if (recommendation.exerciseId != null) {
-      final repo = ProgramMemoryRepository();
+    final repo = ProgramMemoryRepository();
+
+    if (recommendation.type == RecommendationType.replacement &&
+        recommendation.exerciseId != null) {
       await repo.dismissReplacement(recommendation.exerciseId!);
     }
+
+    await repo.saveCooldown(
+      recommendation.type.name,
+      recommendation.exerciseId,
+      DateTime.now().add(const Duration(days: 7)),
+    );
+
     ref.invalidate(coachingRecommendationsProvider);
   }
 }
