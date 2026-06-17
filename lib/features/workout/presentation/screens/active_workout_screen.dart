@@ -127,6 +127,59 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
 
     ref.read(workoutNotifierProvider.notifier)
         .saveWorkoutProgress(widget.sessionId, _currentExerciseIndex);
+
+    // Show completion feedback
+    _showExerciseComplete(difficulty);
+  }
+
+  void _showExerciseComplete(String difficulty) {
+    final next = _nextExercise;
+    final isLast = next == null;
+
+    final name = _currentExercise?.exercise.name ?? 'Egzersiz';
+    final progressText = '$_currentExerciseIndex / ${_day?.exercises.length ?? 0}';
+    final label = switch (difficulty) {
+      'easy' => 'Kolaydi 😊',
+      'hard' => 'Zordu 😤',
+      _ => 'Normaldi 👍',
+    };
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.all(16),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: const Color(0xFF1D9E75),
+        content: Row(
+          children: [
+            const Icon(Icons.check_circle, color: Colors.white, size: 20),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '$name tamamlandi',
+                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                  ),
+                  Text(
+                    '$label  •  $progressText',
+                    style: const TextStyle(fontSize: 12, color: Colors.white70),
+                  ),
+                ],
+              ),
+            ),
+            if (isLast)
+              TextButton(
+                onPressed: _finishWorkout,
+                child: const Text('Bitir', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _finishWorkout() async {
