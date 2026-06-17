@@ -26,4 +26,13 @@ abstract class MovementTemplate {
   bool get isCyclic => true;
 
   bool get tracksTime => false;
+
+  double getLeftKneeAngle(double t, MovementParams params) => 0.0;
+  double getRightKneeAngle(double t, MovementParams params) => 0.0;
+  double getLeftHipAngle(double t, MovementParams params) => 0.0;
+  double getRightHipAngle(double t, MovementParams params) => 0.0;
+  double getLeftShoulderAngle(double t, MovementParams params) => 0.0;
+  double getRightShoulderAngle(double t, MovementParams params) => 0.0;
+  double getLeftElbowAngle(double t, MovementParams params) => 0.0;
+  double getRightElbowAngle(double t, MovementParams params) => 0.0;
 }

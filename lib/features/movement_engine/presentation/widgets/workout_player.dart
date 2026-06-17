@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import '../../domain/movement_template.dart';
 import '../../domain/models/movement_params.dart';
+import '../../domain/models/movement_phase.dart';
 import '../../data/repositories/movement_history_repository.dart';
 import '../../data/models/exercise_log.dart';
+import '../../data/models/asymmetry_report.dart';
 import '../../data/helpers/performance_calculator.dart';
+import '../../data/helpers/asymmetry_calculator.dart';
 import '../painters/skeleton_painter.dart';
 import 'narrative_panel.dart';
 
@@ -29,6 +32,7 @@ class _WorkoutPlayerState extends State<WorkoutPlayer>
   int _exerciseIndex = 0;
   int _repCount = 0;
   bool _isPlaying = true;
+  final List<AsymmetryReport> _repFrameReports = [];
 
   MovementTemplate get _currentTemplate => widget.exercises[_exerciseIndex];
 
@@ -41,6 +45,7 @@ class _WorkoutPlayerState extends State<WorkoutPlayer>
   void _initController() {
     _controller?.dispose();
     _repCount = 0;
+    _repFrameReports.clear();
     _isPlaying = true;
     final template = _currentTemplate;
     final durationMs =
@@ -49,6 +54,24 @@ class _WorkoutPlayerState extends State<WorkoutPlayer>
       vsync: this,
       duration: Duration(milliseconds: durationMs.clamp(500, 60000)),
     );
+
+    _controller!.addListener(() {
+      final t = _controller!.value;
+      final phase = _currentTemplate.phase(t);
+      if (phase != MovementPhase.start && phase != MovementPhase.end) {
+        final instantReport = AsymmetryCalculator.analyzeInstantaneous(
+          leftKnee: _currentTemplate.getLeftKneeAngle(t, widget.params),
+          rightKnee: _currentTemplate.getRightKneeAngle(t, widget.params),
+          leftHip: _currentTemplate.getLeftHipAngle(t, widget.params),
+          rightHip: _currentTemplate.getRightHipAngle(t, widget.params),
+          leftShoulder: _currentTemplate.getLeftShoulderAngle(t, widget.params),
+          rightShoulder: _currentTemplate.getRightShoulderAngle(t, widget.params),
+          leftElbow: _currentTemplate.getLeftElbowAngle(t, widget.params),
+          rightElbow: _currentTemplate.getRightElbowAngle(t, widget.params),
+        );
+        _repFrameReports.add(instantReport);
+      }
+    });
 
     _controller!.addStatusListener((status) {
       if (status == AnimationStatus.completed) {
@@ -110,6 +133,9 @@ class _WorkoutPlayerState extends State<WorkoutPlayer>
       isCyclic: template.isCyclic,
     );
 
+    final peakAsymmetry = AsymmetryCalculator.aggregatePeak(_repFrameReports);
+    _repFrameReports.clear();
+
     final log = ExerciseLog(
       id: DateTime.now().microsecondsSinceEpoch.toString(),
       templateId: template.runtimeType.toString(),
@@ -120,6 +146,7 @@ class _WorkoutPlayerState extends State<WorkoutPlayer>
       performanceScore: score,
       params: widget.params,
       timestamp: DateTime.now(),
+      asymmetryReport: peakAsymmetry,
     );
 
     repo.saveLog(log);

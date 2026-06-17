@@ -65,4 +65,37 @@ class LungeTemplate extends MovementTemplate {
         return '';
     }
   }
+
+  @override
+  double getLeftKneeAngle(double t, MovementParams params) {
+    final et = ease(t);
+    return params.depth * 1.5 * sin(et * pi) * (1 + params.asymmetry * 0.3);
+  }
+
+  @override
+  double getRightKneeAngle(double t, MovementParams params) {
+    final et = ease(t);
+    return 0.3 * params.depth * sin(et * pi) * (1 - params.asymmetry * 0.3);
+  }
+
+  @override
+  double getLeftHipAngle(double t, MovementParams params) {
+    final et = ease(t);
+    return params.depth * 1.0 * sin(et * pi) * (1 + params.asymmetry * 0.3);
+  }
+
+  @override
+  double getRightHipAngle(double t, MovementParams params) {
+    final et = ease(t);
+    return -0.5 * params.depth * sin(et * pi) * (1 - params.asymmetry * 0.3);
+  }
+
+  @override
+  double getLeftShoulderAngle(double t, MovementParams params) => 0.0;
+  @override
+  double getRightShoulderAngle(double t, MovementParams params) => 0.0;
+  @override
+  double getLeftElbowAngle(double t, MovementParams params) => 0.0;
+  @override
+  double getRightElbowAngle(double t, MovementParams params) => 0.0;
 }

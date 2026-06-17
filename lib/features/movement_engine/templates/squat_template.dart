@@ -12,6 +12,7 @@ class SquatTemplate extends MovementTemplate {
     final m = sin(et * pi);
     final d = params.depth;
     final w = params.width;
+    final asymFactor = 1.0 - params.asymmetry * 0.15;
 
     return Pose2D(
       headY: 0.1 * m,
@@ -23,9 +24,9 @@ class SquatTemplate extends MovementTemplate {
       leftElbowAngle: 0,
       rightElbowAngle: 0,
       leftHipAngle: d * 1.2 * m,
-      rightHipAngle: d * 1.2 * m,
+      rightHipAngle: d * 1.2 * m * asymFactor,
       leftKneeAngle: d * 1.5 * m,
-      rightKneeAngle: d * 1.5 * m,
+      rightKneeAngle: d * 1.5 * m * asymFactor,
     );
   }
 
@@ -35,6 +36,7 @@ class SquatTemplate extends MovementTemplate {
     final m = sin(et * pi);
     final d = params.depth;
     final w = params.width;
+    final asymFactor = 1.0 - params.asymmetry * 0.15;
 
     return Pose2D(
       headX: -0.1 * m,
@@ -47,9 +49,9 @@ class SquatTemplate extends MovementTemplate {
       leftElbowAngle: 0,
       rightElbowAngle: 0,
       leftHipAngle: d * 1.2 * m,
-      rightHipAngle: d * 1.2 * m,
+      rightHipAngle: d * 1.2 * m * asymFactor,
       leftKneeAngle: d * 1.5 * m,
-      rightKneeAngle: d * 1.5 * m,
+      rightKneeAngle: d * 1.5 * m * asymFactor,
     );
   }
 
@@ -70,4 +72,45 @@ class SquatTemplate extends MovementTemplate {
         return '';
     }
   }
+
+  @override
+  double getLeftKneeAngle(double t, MovementParams params) {
+    final et = ease(t);
+    return params.depth * 1.5 * sin(et * pi);
+  }
+
+  @override
+  double getRightKneeAngle(double t, MovementParams params) {
+    final et = ease(t);
+    return params.depth * 1.5 * sin(et * pi) * (1.0 - params.asymmetry * 0.15);
+  }
+
+  @override
+  double getLeftHipAngle(double t, MovementParams params) {
+    final et = ease(t);
+    return params.depth * 1.2 * sin(et * pi);
+  }
+
+  @override
+  double getRightHipAngle(double t, MovementParams params) {
+    final et = ease(t);
+    return params.depth * 1.2 * sin(et * pi) * (1.0 - params.asymmetry * 0.15);
+  }
+
+  @override
+  double getLeftShoulderAngle(double t, MovementParams params) {
+    final et = ease(t);
+    return 0.3 * sin(et * pi);
+  }
+
+  @override
+  double getRightShoulderAngle(double t, MovementParams params) {
+    final et = ease(t);
+    return 0.3 * sin(et * pi);
+  }
+
+  @override
+  double getLeftElbowAngle(double t, MovementParams params) => 0.0;
+  @override
+  double getRightElbowAngle(double t, MovementParams params) => 0.0;
 }
