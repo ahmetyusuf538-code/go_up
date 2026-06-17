@@ -144,7 +144,9 @@
     },
     "movementPattern": "SQUAT",
     "isCompound": true,
-    "priority": 1
+    "priority": 1,
+    "exerciseType": "timed",
+    "durationSeconds": 30
   },
   {
     "id": "ex_legs_005",
@@ -1776,7 +1778,9 @@
     },
     "movementPattern": "CORE",
     "isCompound": false,
-    "priority": 2
+    "priority": 2,
+    "exerciseType": "timed",
+    "durationSeconds": 30
   },
   {
     "id": "ex_core_002",
@@ -1814,7 +1818,9 @@
     },
     "movementPattern": "CORE",
     "isCompound": false,
-    "priority": 2
+    "priority": 2,
+    "exerciseType": "timed",
+    "durationSeconds": 30
   },
   {
     "id": "ex_core_003",

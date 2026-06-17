@@ -32,6 +32,8 @@ mixin _$Exercise {
   List<String> get replacementExercises => throw _privateConstructorUsedError;
   ExerciseImages get images => throw _privateConstructorUsedError;
   double get caloriePerMinute => throw _privateConstructorUsedError;
+  ExerciseType get exerciseType => throw _privateConstructorUsedError;
+  int? get durationSeconds => throw _privateConstructorUsedError;
 
   @JsonKey(ignore: true)
   $ExerciseCopyWith<Exercise> get copyWith =>
@@ -59,7 +61,9 @@ abstract class $ExerciseCopyWith<$Res> {
       List<BodyPart> contraindications,
       List<String> replacementExercises,
       ExerciseImages images,
-      double caloriePerMinute});
+      double caloriePerMinute,
+      ExerciseType exerciseType,
+      int? durationSeconds});
 
   $ExerciseImagesCopyWith<$Res> get images;
 }
@@ -93,6 +97,8 @@ class _$ExerciseCopyWithImpl<$Res, $Val extends Exercise>
     Object? replacementExercises = null,
     Object? images = null,
     Object? caloriePerMinute = null,
+    Object? exerciseType = null,
+    Object? durationSeconds = freezed,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -159,6 +165,14 @@ class _$ExerciseCopyWithImpl<$Res, $Val extends Exercise>
           ? _value.caloriePerMinute
           : caloriePerMinute // ignore: cast_nullable_to_non_nullable
               as double,
+      exerciseType: null == exerciseType
+          ? _value.exerciseType
+          : exerciseType // ignore: cast_nullable_to_non_nullable
+              as ExerciseType,
+      durationSeconds: freezed == durationSeconds
+          ? _value.durationSeconds
+          : durationSeconds // ignore: cast_nullable_to_non_nullable
+              as int?,
     ) as $Val);
   }
 
@@ -195,7 +209,9 @@ abstract class _$$ExerciseImplCopyWith<$Res>
       List<BodyPart> contraindications,
       List<String> replacementExercises,
       ExerciseImages images,
-      double caloriePerMinute});
+      double caloriePerMinute,
+      ExerciseType exerciseType,
+      int? durationSeconds});
 
   @override
   $ExerciseImagesCopyWith<$Res> get images;
@@ -228,6 +244,8 @@ class __$$ExerciseImplCopyWithImpl<$Res>
     Object? replacementExercises = null,
     Object? images = null,
     Object? caloriePerMinute = null,
+    Object? exerciseType = null,
+    Object? durationSeconds = freezed,
   }) {
     return _then(_$ExerciseImpl(
       id: null == id
@@ -294,6 +312,14 @@ class __$$ExerciseImplCopyWithImpl<$Res>
           ? _value.caloriePerMinute
           : caloriePerMinute // ignore: cast_nullable_to_non_nullable
               as double,
+      exerciseType: null == exerciseType
+          ? _value.exerciseType
+          : exerciseType // ignore: cast_nullable_to_non_nullable
+              as ExerciseType,
+      durationSeconds: freezed == durationSeconds
+          ? _value.durationSeconds
+          : durationSeconds // ignore: cast_nullable_to_non_nullable
+              as int?,
     ));
   }
 }
@@ -317,7 +343,9 @@ class _$ExerciseImpl implements _Exercise {
       required final List<BodyPart> contraindications,
       required final List<String> replacementExercises,
       required this.images,
-      this.caloriePerMinute = 4.0})
+      this.caloriePerMinute = 4.0,
+      this.exerciseType = ExerciseType.reps,
+      this.durationSeconds})
       : _instructions = instructions,
         _primaryMuscles = primaryMuscles,
         _secondaryMuscles = secondaryMuscles,
@@ -390,10 +418,15 @@ class _$ExerciseImpl implements _Exercise {
   @override
   @JsonKey()
   final double caloriePerMinute;
+  @override
+  @JsonKey()
+  final ExerciseType exerciseType;
+  @override
+  final int? durationSeconds;
 
   @override
   String toString() {
-    return 'Exercise(id: $id, name: $name, description: $description, instructions: $instructions, category: $category, movementPattern: $movementPattern, isCompound: $isCompound, priority: $priority, primaryMuscles: $primaryMuscles, secondaryMuscles: $secondaryMuscles, equipment: $equipment, difficulty: $difficulty, contraindications: $contraindications, replacementExercises: $replacementExercises, images: $images, caloriePerMinute: $caloriePerMinute)';
+    return 'Exercise(id: $id, name: $name, description: $description, instructions: $instructions, category: $category, movementPattern: $movementPattern, isCompound: $isCompound, priority: $priority, primaryMuscles: $primaryMuscles, secondaryMuscles: $secondaryMuscles, equipment: $equipment, difficulty: $difficulty, contraindications: $contraindications, replacementExercises: $replacementExercises, images: $images, caloriePerMinute: $caloriePerMinute, exerciseType: $exerciseType, durationSeconds: $durationSeconds)';
   }
 
   @override
@@ -429,7 +462,11 @@ class _$ExerciseImpl implements _Exercise {
                 .equals(other._replacementExercises, _replacementExercises) &&
             (identical(other.images, images) || other.images == images) &&
             (identical(other.caloriePerMinute, caloriePerMinute) ||
-                other.caloriePerMinute == caloriePerMinute));
+                other.caloriePerMinute == caloriePerMinute) &&
+            (identical(other.exerciseType, exerciseType) ||
+                other.exerciseType == exerciseType) &&
+            (identical(other.durationSeconds, durationSeconds) ||
+                other.durationSeconds == durationSeconds));
   }
 
   @override
@@ -450,7 +487,9 @@ class _$ExerciseImpl implements _Exercise {
       const DeepCollectionEquality().hash(_contraindications),
       const DeepCollectionEquality().hash(_replacementExercises),
       images,
-      caloriePerMinute);
+      caloriePerMinute,
+      exerciseType,
+      durationSeconds);
 
   @JsonKey(ignore: true)
   @override
@@ -476,7 +515,9 @@ abstract class _Exercise implements Exercise {
       required final List<BodyPart> contraindications,
       required final List<String> replacementExercises,
       required final ExerciseImages images,
-      final double caloriePerMinute}) = _$ExerciseImpl;
+      final double caloriePerMinute,
+      final ExerciseType exerciseType,
+      final int? durationSeconds}) = _$ExerciseImpl;
 
   @override
   String get id;
@@ -510,6 +551,10 @@ abstract class _Exercise implements Exercise {
   ExerciseImages get images;
   @override
   double get caloriePerMinute;
+  @override
+  ExerciseType get exerciseType;
+  @override
+  int? get durationSeconds;
   @override
   @JsonKey(ignore: true)
   _$$ExerciseImplCopyWith<_$ExerciseImpl> get copyWith =>
