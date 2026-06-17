@@ -101,8 +101,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   Container(
                     width: 44,
                     height: 44,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFEEEDFE),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFEEEDFE),
                       shape: BoxShape.circle,
                     ),
                     child: const Center(

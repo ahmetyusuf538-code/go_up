@@ -47,7 +47,7 @@ class _DashboardContent extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
       children: [
-        _SectionTitle('Ozet'),
+        const _SectionTitle('Ozet'),
         const SizedBox(height: 8),
         Row(
           children: [
@@ -82,15 +82,15 @@ class _DashboardContent extends StatelessWidget {
         ),
 
         const SizedBox(height: 20),
-        _SectionTitle('Zorluk Dagilimi'),
+        const _SectionTitle('Zorluk Dagilimi'),
         const SizedBox(height: 8),
         if (_totalDifficulty(stats.difficultyCounts) > 0)
           _DifficultyOverview(counts: stats.difficultyCounts)
         else
-          _EmptyHint('Henuz geri bildirim verisi yok.'),
+          const _EmptyHint('Henuz geri bildirim verisi yok.'),
 
         const SizedBox(height: 20),
-        _SectionTitle('En Cok Yapilan Egzersizler'),
+        const _SectionTitle('En Cok Yapilan Egzersizler'),
         const SizedBox(height: 8),
         if (stats.topExercises.isNotEmpty)
           ...stats.topExercises.map((e) => _ExerciseRow(
@@ -99,15 +99,15 @@ class _DashboardContent extends StatelessWidget {
                 total: stats.topExercises.first.count,
               ))
         else
-          _EmptyHint('Henuz egzersiz verisi yok.'),
+          const _EmptyHint('Henuz egzersiz verisi yok.'),
 
         const SizedBox(height: 20),
-        _SectionTitle('Son Antrenmanlar'),
+        const _SectionTitle('Son Antrenmanlar'),
         const SizedBox(height: 8),
         if (history.isNotEmpty)
           ...history.take(5).map((s) => _HistoryCard(session: s))
         else
-          _EmptyHint('Henuz tamamlanmis antrenman yok.'),
+          const _EmptyHint('Henuz tamamlanmis antrenman yok.'),
       ],
     );
   }
@@ -332,8 +332,8 @@ class _HistoryCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.check_circle_rounded,
-                    color: const Color(0xFF1D9E75), size: 18),
+                const Icon(Icons.check_circle_rounded,
+                    color: Color(0xFF1D9E75), size: 18),
                 const SizedBox(width: 8),
                 Text(
                   '${date.day.toString().padLeft(2, '0')}.${date.month.toString().padLeft(2, '0')}.${date.year}',

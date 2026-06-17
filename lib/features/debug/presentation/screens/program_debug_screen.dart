@@ -191,7 +191,7 @@ class _ProgramDebugScreenState extends State<ProgramDebugScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionTitle('Program Ozeti'),
+        const _SectionTitle('Program Ozeti'),
         _InfoRow('Isim', p.name),
         _InfoRow('Split', result.splitType),
         _InfoRow('Toplam gun', '${p.days.length} (${workoutDays.length} antrenman + ${restDays.length} dinlenme)'),
@@ -211,14 +211,14 @@ class _ProgramDebugScreenState extends State<ProgramDebugScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionTitle('Uygulanan Kurallar'),
+        const _SectionTitle('Uygulanan Kurallar'),
         _InfoRow('Deneyim', '${profile.experienceLevel.name} → ${splitType.name} split'),
         _InfoRow('Set araligi', '${exp.setsRange} (max $maxSets/egzersiz)'),
         _InfoRow('Tekrar', goal.repsRange),
         _InfoRow('Dinlenme', '${exp.restSeconds}s (set), ${goal.restSeconds}s (hedef)'),
         _InfoRow('Max egzersiz', '$duration (${profile.sessionDuration}dk)'),
-        _InfoRow('Aktivite carpani', '${profile.activityLevel.name}'),
-        _InfoRow('Lokasyon', '${profile.location.name}'),
+        _InfoRow('Aktivite carpani', profile.activityLevel.name),
+        _InfoRow('Lokasyon', profile.location.name),
       ],
     );
   }
@@ -227,7 +227,7 @@ class _ProgramDebugScreenState extends State<ProgramDebugScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionTitle('Gun Detayi (Ilk Hafta)'),
+        const _SectionTitle('Gun Detayi (Ilk Hafta)'),
         const SizedBox(height: 8),
         ...program.days.take(7).map((day) => _buildDayCard(day, theme)),
       ],
@@ -301,7 +301,7 @@ class _ProgramDebugScreenState extends State<ProgramDebugScreen> {
                     ],
                     Expanded(
                       child: Text(
-                        '${pe.exercise.name}',
+                        pe.exercise.name,
                         style: theme.textTheme.bodySmall,
                         overflow: TextOverflow.ellipsis,
                       ),

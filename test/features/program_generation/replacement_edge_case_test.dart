@@ -124,7 +124,7 @@ void main() {
   group('Core Compound Protection', () {
     test('Core compound (squat) with difficulty 0.6 and 2 uses does NOT trigger replacement', () {
       final adaptations = {
-        'ex_legs_001': ExerciseAdaptation(
+        'ex_legs_001': const ExerciseAdaptation(
           exerciseId: 'ex_legs_001',
           recentDifficulties: ['hard', 'hard', 'ok'],
           totalUseCount: 2,
@@ -144,7 +144,7 @@ void main() {
 
     test('Core compound (squat) with difficulty 0.6 and 3 uses triggers replacement', () {
       final adaptations = {
-        'ex_legs_001': ExerciseAdaptation(
+        'ex_legs_001': const ExerciseAdaptation(
           exerciseId: 'ex_legs_001',
           recentDifficulties: ['hard', 'hard', 'hard'],
           totalUseCount: 3,
@@ -165,7 +165,7 @@ void main() {
 
     test('Core compound (deadlift) with threshold exactly 0.75 does NOT trigger', () {
       final adaptations = {
-        'ex_back_005': ExerciseAdaptation(
+        'ex_back_005': const ExerciseAdaptation(
           exerciseId: 'ex_back_005',
           recentDifficulties: ['hard', 'easy', 'hard'],
           totalUseCount: 3,
@@ -185,7 +185,7 @@ void main() {
 
     test('Core compound (bench press) needs threshold 0.75 not 0.5', () {
       final adaptations = {
-        'ex_chest_002': ExerciseAdaptation(
+        'ex_chest_002': const ExerciseAdaptation(
           exerciseId: 'ex_chest_002',
           recentDifficulties: ['hard', 'ok', 'ok'],
           totalUseCount: 5,
@@ -207,7 +207,7 @@ void main() {
   group('Non-Core Replacement', () {
     test('Non-core exercise triggers at threshold 0.5 with 2 uses', () {
       final adaptations = {
-        'ex_arms_001': ExerciseAdaptation(
+        'ex_arms_001': const ExerciseAdaptation(
           exerciseId: 'ex_arms_001',
           recentDifficulties: ['hard', 'hard', 'ok'],
           totalUseCount: 2,
@@ -226,7 +226,7 @@ void main() {
 
     test('Non-core with 1 use does not trigger', () {
       final adaptations = {
-        'ex_arms_001': ExerciseAdaptation(
+        'ex_arms_001': const ExerciseAdaptation(
           exerciseId: 'ex_arms_001',
           recentDifficulties: ['hard', 'hard', 'hard'],
           totalUseCount: 1,
@@ -247,7 +247,7 @@ void main() {
   group('Dismissal Lifecycle', () {
     test('Dismissed exercise is not recommended again', () {
       final adaptations = {
-        'ex_legs_001': ExerciseAdaptation(
+        'ex_legs_001': const ExerciseAdaptation(
           exerciseId: 'ex_legs_001',
           recentDifficulties: ['hard', 'hard', 'hard'],
           totalUseCount: 4,
@@ -303,7 +303,7 @@ void main() {
 
     test('Preferences prevent new recommendations', () {
       final adaptations = {
-        'ex_legs_001': ExerciseAdaptation(
+        'ex_legs_001': const ExerciseAdaptation(
           exerciseId: 'ex_legs_001',
           recentDifficulties: ['hard', 'hard', 'hard'],
           totalUseCount: 4,
@@ -350,12 +350,12 @@ void main() {
   group('Single Replacement Guard', () {
     test('Only one replacement recommendation is generated', () {
       final adaptations = {
-        'ex_legs_001': ExerciseAdaptation(
+        'ex_legs_001': const ExerciseAdaptation(
           exerciseId: 'ex_legs_001',
           recentDifficulties: ['hard', 'hard', 'hard'],
           totalUseCount: 4,
         ),
-        'ex_chest_001': ExerciseAdaptation(
+        'ex_chest_001': const ExerciseAdaptation(
           exerciseId: 'ex_chest_001',
           recentDifficulties: ['hard', 'hard', 'hard'],
           totalUseCount: 4,

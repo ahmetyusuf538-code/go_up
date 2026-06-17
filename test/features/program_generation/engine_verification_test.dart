@@ -42,7 +42,7 @@ List<Exercise> _createFakeExercises() {
       equipment: equipment,
       difficulty: difficulty,
       contraindications: [],
-      images: ExerciseImages(
+      images: const ExerciseImages(
           startPositionUrl: '', midPositionUrl: '', endPositionUrl: ''),
     ));
   }
@@ -420,7 +420,7 @@ void main() {
 
   group('Full Profile Verification', () {
     test('Profile 1: Beginner / Lose Weight / Home / 3 days / 20 min', () async {
-      final profile = UserProfile(
+      final profile = const UserProfile(
         age: 30, gender: Gender.male, height: 175, weight: 85,
         activityLevel: ActivityLevel.sedentary,
         experienceLevel: ExperienceLevel.beginner,
@@ -453,7 +453,7 @@ void main() {
     });
 
     test('Profile 2: Intermediate / Build Muscle / Gym / 4 days / 45 min', () async {
-      final profile = UserProfile(
+      final profile = const UserProfile(
         age: 25, gender: Gender.male, height: 180, weight: 78,
         activityLevel: ActivityLevel.moderatelyActive,
         experienceLevel: ExperienceLevel.intermediate,
@@ -485,7 +485,7 @@ void main() {
     });
 
     test('Profile 3: Advanced / Strength / Gym / 6 days / 60 min', () async {
-      final profile = UserProfile(
+      final profile = const UserProfile(
         age: 28, gender: Gender.male, height: 178, weight: 82,
         activityLevel: ActivityLevel.veryActive,
         experienceLevel: ExperienceLevel.advanced,

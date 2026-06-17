@@ -206,7 +206,7 @@ void main() {
   group('Replacement Recommendation Determinism', () {
     test('findReplacements is deterministic with same inputs', () {
       final adaptations = {
-        'ex_legs_001': ExerciseAdaptation(
+        'ex_legs_001': const ExerciseAdaptation(
           exerciseId: 'ex_legs_001',
           recentDifficulties: ['hard', 'hard', 'hard'],
           totalUseCount: 4,
@@ -236,12 +236,12 @@ void main() {
 
     test('findReplacements respects single-replacement limit', () {
       final adaptations = {
-        'ex_legs_001': ExerciseAdaptation(
+        'ex_legs_001': const ExerciseAdaptation(
           exerciseId: 'ex_legs_001',
           recentDifficulties: ['hard', 'hard', 'hard'],
           totalUseCount: 4,
         ),
-        'ex_chest_001': ExerciseAdaptation(
+        'ex_chest_001': const ExerciseAdaptation(
           exerciseId: 'ex_chest_001',
           recentDifficulties: ['hard', 'hard', 'hard'],
           totalUseCount: 4,
@@ -261,7 +261,7 @@ void main() {
 
     test('Diversity bonus: candidate not in recentIds scores higher', () {
       final adaptations = {
-        'ex_chest_001': ExerciseAdaptation(
+        'ex_chest_001': const ExerciseAdaptation(
           exerciseId: 'ex_chest_001',
           recentDifficulties: ['hard', 'hard', 'hard'],
           totalUseCount: 4,

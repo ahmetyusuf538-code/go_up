@@ -16,7 +16,7 @@ class WorkoutPreferencesScreen extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
       children: [
         // Antrenman yeri
-        _Label(text: 'Antrenman yeri'),
+        const _Label(text: 'Antrenman yeri'),
         const SizedBox(height: 10),
         Row(
           children: WorkoutLocation.values.map((loc) {
@@ -39,7 +39,7 @@ class WorkoutPreferencesScreen extends ConsumerWidget {
         const SizedBox(height: 24),
 
         // Haftalık gün
-        _Label(text: 'Haftada kaç gün?'),
+        const _Label(text: 'Haftada kaç gün?'),
         const SizedBox(height: 10),
         Wrap(
           spacing: 8,
@@ -56,7 +56,7 @@ class WorkoutPreferencesScreen extends ConsumerWidget {
         const SizedBox(height: 24),
 
         // Seans süresi
-        _Label(text: 'Seans süresi'),
+        const _Label(text: 'Seans süresi'),
         const SizedBox(height: 10),
         Wrap(
           spacing: 8,

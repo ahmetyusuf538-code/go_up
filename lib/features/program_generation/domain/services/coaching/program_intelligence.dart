@@ -71,7 +71,9 @@ class ProgramIntelligence {
     for (final a in adaptations.values) {
       if (existingIds.contains(a.exerciseId)) continue;
       if (memory.dismissedReplacementExerciseIds
-          .contains(a.exerciseId)) continue;
+          .contains(a.exerciseId)) {
+        continue;
+      }
 
       final isCoreCompound = _coreCompounds.contains(a.exerciseId);
       double threshold = isCoreCompound ? 0.75 : 0.5;
@@ -147,7 +149,9 @@ class ProgramIntelligence {
       final adaptation = adaptations[e.id];
       if (adaptation != null && adaptation.totalUseCount == 0) s += 2;
       if (recentExerciseIds.isNotEmpty &&
-          !recentExerciseIds.contains(e.id)) s += 1;
+          !recentExerciseIds.contains(e.id)) {
+        s += 1;
+      }
       return (exercise: e, score: s);
     }).toList();
 

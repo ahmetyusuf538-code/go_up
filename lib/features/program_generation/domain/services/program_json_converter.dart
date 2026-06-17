@@ -88,7 +88,7 @@ class ProgramJsonConverter {
           equipment: EquipmentType.bodyweight,
           difficulty: DifficultyLevel.beginner,
           contraindications: [],
-          images: ExerciseImages(
+          images: const ExerciseImages(
           startPositionUrl: '',
           midPositionUrl: '',
           endPositionUrl: '',
