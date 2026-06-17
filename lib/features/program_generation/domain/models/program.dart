@@ -3,7 +3,7 @@ import 'program_day.dart';
 
 part 'program.freezed.dart';
 
-enum ProgramStatus { active, completed }
+enum ProgramStatus { active, completed, archived }
 
 @freezed
 class Program with _$Program {

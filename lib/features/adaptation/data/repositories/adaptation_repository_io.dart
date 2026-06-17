@@ -26,4 +26,15 @@ class AdaptationRepositoryImpl implements AdaptationRepository {
     final updated = adaptation.withAddedDifficulty(difficulty);
     await JsonStore.put(_collection, exerciseId, updated.toJson());
   }
+
+  @override
+  Future<void> recordUsage(String exerciseId, int programId) async {
+    final json = await JsonStore.get(_collection, exerciseId);
+    final adaptation = json != null
+        ? ExerciseAdaptation.fromJson(json)
+        : ExerciseAdaptation(exerciseId: exerciseId);
+
+    final updated = adaptation.withUsage(programId);
+    await JsonStore.put(_collection, exerciseId, updated.toJson());
+  }
 }

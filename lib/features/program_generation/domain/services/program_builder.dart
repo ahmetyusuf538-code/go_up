@@ -1,5 +1,6 @@
 import 'dart:math';
 import '../../../../core/domain/enums.dart';
+import '../../../adaptation/domain/models/exercise_adaptation.dart';
 import '../../../onboarding/domain/models/user_profile.dart';
 import '../../../exercise_library/domain/models/exercise.dart';
 import '../models/program.dart';
@@ -14,8 +15,10 @@ import 'rules/goal_rules.dart';
 import 'rules/split_rules.dart';
 
 class ProgramBuilder {
-  Program build(UserProfile profile, List<Exercise> filteredExercises) {
-    final selector = ExerciseSelector(filteredExercises);
+  Program build(UserProfile profile, List<Exercise> filteredExercises,
+      {Map<String, ExerciseAdaptation>? adaptations}) {
+    final selector = ExerciseSelector(filteredExercises,
+        adaptations: adaptations);
     final warmupExercises = selector.warmupCandidates;
     final cooldownExercises = selector.cooldownCandidates;
 

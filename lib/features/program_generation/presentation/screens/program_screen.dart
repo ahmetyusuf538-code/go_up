@@ -430,12 +430,51 @@ class ProgramScreen extends ConsumerWidget {
   }
 
   Future<void> _confirmRenew(BuildContext context, WidgetRef ref) async {
+    final programAsync = ref.read(activeProgramProvider);
+    final program = programAsync.valueOrNull;
+    if (program == null) {
+      _generateProgram(ref);
+      return;
+    }
+
+    final previewAsync =
+        ref.read(renewalPreviewProvider(program.id));
+    final preview = previewAsync.valueOrNull;
+
     final confirm = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
         title: const Text('Programi Yenile?'),
-        content: const Text(
-            'Mevcut program tamamlandi olarak isaretlenecek ve yeni bir program olusturulacak.'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Mevcut program arsivlenecek ve yeni bir program olusturulacak.'),
+              if (preview != null) ...[
+                const SizedBox(height: 14),
+                Text(
+                    'Tamamlanan: ${preview.completedWorkouts}/${preview.plannedWorkouts} antrenman',
+                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                if (preview.adaptedCount > 0) ...[
+                  const SizedBox(height: 4),
+                  Text('Adapte edilen: ${preview.adaptedCount} egzersiz',
+                      style: const TextStyle(fontSize: 13)),
+                ],
+                if (preview.hardExercises.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text('En zorlandigin: ${preview.hardExercises.take(3).join(", ")}',
+                      style: const TextStyle(fontSize: 13, color: Color(0xFFE24B4A))),
+                ],
+                if (preview.easyExercises.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text('En kolay: ${preview.easyExercises.take(3).join(", ")}',
+                      style: const TextStyle(fontSize: 13, color: Color(0xFF1D9E75))),
+                ],
+              ],
+            ],
+          ),
+        ),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(c, false),

@@ -1,3 +1,4 @@
+import '../../../adaptation/data/repositories/adaptation_repository_io.dart';
 import '../../../exercise_library/domain/models/exercise.dart';
 import '../../../onboarding/domain/models/user_profile.dart';
 import '../../domain/models/program.dart';
@@ -12,10 +13,15 @@ class ProgramGenerationServiceImpl implements ProgramGenerationService {
       UserProfile profile, List<Exercise> allExercises) async {
     final filtered = ExerciseFilter.filter(allExercises, profile);
     if (filtered.isEmpty) {
-      throw Exception('Uygun egzersiz bulunamadi. Profil ayarlarinizi kontrol edin.');
+      throw Exception(
+          'Uygun egzersiz bulunamadi. Profil ayarlarinizi kontrol edin.');
     }
+
+    final adaptRepo = AdaptationRepositoryImpl();
+    final adaptations = await adaptRepo.getAllAdaptations();
+
     final builder = ProgramBuilder();
-    return builder.build(profile, filtered);
+    return builder.build(profile, filtered, adaptations: adaptations);
   }
 
   @override

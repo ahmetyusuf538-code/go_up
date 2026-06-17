@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../adaptation/data/repositories/adaptation_repository_io.dart';
 import '../../../exercise_library/data/repositories/exercise_repository_impl.dart';
 import '../../../exercise_library/domain/repositories/exercise_repository.dart';
 import '../../../onboarding/data/repositories/user_profile_repository_impl.dart';
@@ -115,5 +116,47 @@ final programCompletionProvider =
     ratio: ratio,
     isComplete: isComplete,
     isExpired: isExpired,
+  );
+});
+
+final renewalPreviewProvider =
+    FutureProvider.family<({
+  int completedWorkouts,
+  int plannedWorkouts,
+  List<String> hardExercises,
+  List<String> easyExercises,
+  int adaptedCount,
+}), int>((ref, programId) async {
+  final adaptRepo = AdaptationRepositoryImpl();
+  final progRepo = ProgramRepositoryImpl();
+  final workRepo = WorkoutRepositoryImpl();
+
+  final program = await progRepo.getProgramById(programId);
+  if (program == null) {
+    return (completedWorkouts: 0, plannedWorkouts: 0, hardExercises: <String>[], easyExercises: <String>[], adaptedCount: 0);
+  }
+
+  final planned = program.days.where((d) => !d.isRestDay).length;
+  final sessions = await workRepo.getSessionsByProgramId(programId);
+  final completed = sessions.where((s) => s.isCompleted).length;
+
+  final adaptations = await adaptRepo.getAllAdaptations();
+  final hardExercises = adaptations.values
+      .where((a) => a.weightedDifficulty > 0.5)
+      .map((a) => a.exerciseId)
+      .toList();
+  final easyExercises = adaptations.values
+      .where((a) => a.weightedDifficulty < -0.5)
+      .map((a) => a.exerciseId)
+      .toList();
+  final adaptedCount =
+      adaptations.values.where((a) => a.adjustment != 0).length;
+
+  return (
+    completedWorkouts: completed,
+    plannedWorkouts: planned,
+    hardExercises: hardExercises,
+    easyExercises: easyExercises,
+    adaptedCount: adaptedCount,
   );
 });

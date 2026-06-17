@@ -1,5 +1,6 @@
 import '../../../../core/data/json_store.dart';
 import '../../../../core/domain/enums.dart';
+import '../../../adaptation/data/repositories/adaptation_repository_io.dart';
 import '../../../exercise_library/data/repositories/exercise_repository_io.dart';
 import '../../../exercise_library/domain/models/exercise.dart';
 import '../../../exercise_library/domain/repositories/exercise_repository.dart';
@@ -43,7 +44,7 @@ class ProgramRepositoryImpl implements ProgramRepository {
           statusStr == 'active' || item['isActive'] == true;
       if (isActive) {
         final m = Map<String, dynamic>.from(item);
-        m['status'] = 'completed';
+        m['status'] = 'archived';
         m['completedAt'] = DateTime.now().toIso8601String();
         await JsonStore.put(_collection, m['id'], m);
       }
@@ -53,6 +54,23 @@ class ProgramRepositoryImpl implements ProgramRepository {
     json['id'] = DateTime.now().millisecondsSinceEpoch;
     json['status'] = 'active';
     await JsonStore.put(_collection, json['id'], json);
+
+    final newProgramId = json['id'] as int;
+    final adaptRepo = AdaptationRepositoryImpl();
+    for (final day in program.days.where((d) => !d.isRestDay)) {
+      for (final pe in day.exercises.where((e) => e.phase == 'main')) {
+        await adaptRepo.recordUsage(pe.exercise.id, newProgramId);
+      }
+    }
+  }
+
+  @override
+  Future<void> archiveProgram(int id) async {
+    final json = await JsonStore.get(_collection, id);
+    if (json == null) return;
+    final updated = Map<String, dynamic>.from(json);
+    updated['status'] = 'archived';
+    await JsonStore.put(_collection, id, updated);
   }
 
   @override
