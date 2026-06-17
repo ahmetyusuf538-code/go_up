@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../../data/keyframe_database.dart';
+import '../../domain/exercise_mapper.dart';
 import '../../domain/models/pose2d.dart';
 
 enum SkeletonView { front, side }
@@ -124,14 +125,17 @@ class SkeletonPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (exerciseId != null && t != null) {
-      final views = KeyframeDatabase.poses[exerciseId];
-      if (views != null) {
-        final keyframes =
-            views[view == SkeletonView.front ? 'front' : 'side'];
-        if (keyframes != null && keyframes.length >= 2) {
-          _drawFromKeyframes(canvas, size, keyframes, t!);
-          return;
+      final viewKey = view == SkeletonView.front ? 'front' : 'side';
+      var keyframes = KeyframeDatabase.poses[exerciseId]?[viewKey];
+      if (keyframes == null) {
+        final groupKey = _groupKeyForExercise(exerciseId!);
+        if (groupKey != null) {
+          keyframes = KeyframeDatabase.allPoses[groupKey]?[viewKey];
         }
+      }
+      if (keyframes != null && keyframes.length >= 2) {
+        _drawFromKeyframes(canvas, size, keyframes, t!);
+        return;
       }
     }
 
@@ -245,6 +249,27 @@ class SkeletonPainter extends CustomPainter {
     );
 
     _drawHead(canvas, shoulderCenter, pose.headX, pose.headY, scale);
+  }
+
+  String? _groupKeyForExercise(String exerciseId) {
+    final mapping = getExerciseMapping(exerciseId);
+    final templateType = mapping.template.runtimeType.toString();
+    switch (templateType) {
+      case 'SquatTemplate':
+        return 'group_squat';
+      case 'LungeTemplate':
+        return 'group_lunge';
+      case 'PushTemplate':
+        return 'group_push';
+      case 'PlankTemplate':
+        return 'group_plank';
+      case 'JumpTemplate':
+        return 'group_jump';
+      case 'MobilityTemplate':
+        return 'group_mobility';
+      default:
+        return null;
+    }
   }
 
   void _drawFromKeyframes(
