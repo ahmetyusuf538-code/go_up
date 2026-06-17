@@ -154,15 +154,14 @@ class StatsCalculator {
       List<WorkoutSession> completed, List<SetLog> relevantLogs) {
     final today = DateTime.now();
     final days = List.generate(30, (i) =>
-        DateTime(today.year, today.month, today.day).subtract(const Duration(days: 29 - i)));
+        DateTime(today.year, today.month, today.day).subtract(Duration(days: 29 - i)));
 
-    final sessionMap = <String, WorkoutSession>{};
+    final sessionMap = <int, WorkoutSession>{};
     for (final s in completed) {
       sessionMap[s.id] = s;
     }
 
     return days.map((day) {
-      final nextDay = day.add(const Duration(days: 1));
       final logsOnDay = relevantLogs.where((l) {
         final session = sessionMap[l.sessionId];
         if (session == null) return false;

@@ -230,13 +230,11 @@ class _DashboardContent extends StatelessWidget {
   }
 
   Widget _buildMonthlyComparison(BuildContext context) {
-    final theme = Theme.of(context);
     final thisMonthLabel = _monthName(DateTime.now().month);
     final lastMonthLabel =
         _monthName(DateTime.now().month == 1 ? 12 : DateTime.now().month - 1);
 
     final sessionTrend = stats.thisMonthSessions - stats.lastMonthSessions;
-    final minuteTrend = stats.thisMonthMinutes - stats.lastMonthMinutes;
 
     return Row(
       children: [
@@ -267,7 +265,7 @@ class _DashboardContent extends StatelessWidget {
     final days = List.generate(
         30,
         (i) => DateTime(today.year, today.month, today.day)
-            .subtract(const Duration(days: 29 - i)));
+            .subtract(Duration(days: 29 - i)));
 
     return Container(
       padding: const EdgeInsets.all(14),
