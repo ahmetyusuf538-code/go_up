@@ -10,7 +10,6 @@ import '../../../program_generation/domain/models/program_exercise.dart';
 import '../../data/repositories/workout_repository_impl.dart';
 import '../viewmodels/workout_notifier.dart';
 import '../widgets/exercise_timer.dart';
-import '../widgets/skeleton_preview.dart';
 import '../widgets/exercise_animation_widget.dart';
 import '../../../movement_engine/domain/exercise_mapper.dart';
 import '../../../movement_engine/presentation/narrative_text.dart';
@@ -408,19 +407,10 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
                     )),
               ),
 
-              // Skeleton animation preview
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-                child: SkeletonPreview(
-                  exerciseId: exercise.exercise.id,
-                  height: 140,
-                ),
-              ),
-
-              // Exercise animation (GIF/Lottie)
+              // Exercise animation (Lottie/GIF)
               ExerciseAnimationWidget(
                 exerciseId: exercise.exercise.id,
-                height: 160,
+                height: 220,
               ),
 
               // Exercise card

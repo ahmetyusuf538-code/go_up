@@ -14,8 +14,13 @@ class ExerciseAnimationWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final animationUrl = ExerciseImageService.animation(exerciseId);
     final images = ExerciseImageService.images(exerciseId);
+    final animationUrl = ExerciseImageService.animation(exerciseId);
+
+    // Prefer GIF (reliable, 100+ exercises), fallback to Lottie
+    if (images.isNotEmpty) {
+      return _buildGif(images);
+    }
 
     if (animationUrl != null) {
       return SizedBox(
@@ -24,19 +29,15 @@ class ExerciseAnimationWidget extends StatelessWidget {
           animationUrl,
           fit: BoxFit.contain,
           repeat: true,
-          errorBuilder: (_, _, _) => _buildGifFallback(images),
+          errorBuilder: (_, _, _) => const SizedBox.shrink(),
         ),
       );
-    }
-
-    if (images.isNotEmpty) {
-      return _buildGifFallback(images);
     }
 
     return const SizedBox.shrink();
   }
 
-  Widget _buildGifFallback(List<String> imageUrls) {
+  Widget _buildGif(List<String> imageUrls) {
     return SizedBox(
       height: height,
       child: Image.network(
