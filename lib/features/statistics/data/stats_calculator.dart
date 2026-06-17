@@ -55,8 +55,6 @@ class StatsCalculator {
       final date =
           DateTime(now.year, now.month, now.day).subtract(Duration(days: i));
       final nextDay = date.add(const Duration(days: 1));
-      final daySessions = completed.where((s) =>
-          !s.startedAt.isBefore(date) && s.startedAt.isBefore(nextDay));
       final dayExercises = relevantLogs.where((l) {
         final session = completed.firstWhere(
           (s) => s.id == l.sessionId,

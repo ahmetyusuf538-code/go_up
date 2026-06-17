@@ -8,6 +8,7 @@ import '../../domain/models/program.dart';
 import '../../domain/models/program_day.dart';
 import '../../domain/services/coaching/coaching_recommendation.dart';
 import '../../domain/services/coaching/models/recommendation_type.dart';
+import '../../../../shared/widgets/app_scaffold_shell.dart';
 import '../viewmodels/program_notifier.dart';
 
 class ProgramScreen extends ConsumerWidget {
@@ -193,6 +194,11 @@ class ProgramScreen extends ConsumerWidget {
                             ),
                           ],
                         ),
+                      ),
+                      IconButton(
+                        tooltip: 'Ilerleme',
+                        onPressed: () => MainShell.switchTab(3),
+                        icon: const Icon(Icons.trending_up_rounded, size: 20),
                       ),
                       TextButton.icon(
                         onPressed: genState.isLoading
