@@ -54,6 +54,10 @@ class JumpTemplate extends MovementTemplate {
     );
   }
 
+  @override int get baseDurationMs => 2000;
+  @override bool get isCyclic => false;
+  @override bool get tracksTime => false;
+
   @override
   String narrativeKey(MovementPhase phase, MovementParams params) {
     switch (phase) {

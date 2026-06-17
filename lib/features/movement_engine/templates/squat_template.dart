@@ -53,6 +53,10 @@ class SquatTemplate extends MovementTemplate {
     );
   }
 
+  @override int get baseDurationMs => 3000;
+  @override bool get isCyclic => true;
+  @override bool get tracksTime => false;
+
   @override
   String narrativeKey(MovementPhase phase, MovementParams params) {
     switch (phase) {

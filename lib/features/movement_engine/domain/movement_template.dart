@@ -20,4 +20,10 @@ abstract class MovementTemplate {
   double ease(double t) => cubicEaseInOut(t);
 
   String narrativeKey(MovementPhase phase, MovementParams params) => '';
+
+  int get baseDurationMs => 3000;
+
+  bool get isCyclic => true;
+
+  bool get tracksTime => false;
 }

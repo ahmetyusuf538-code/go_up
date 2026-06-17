@@ -56,6 +56,10 @@ class PlankTemplate extends MovementTemplate {
     'spineCurve': 0.05,
   };
 
+  @override int get baseDurationMs => 30000;
+  @override bool get isCyclic => false;
+  @override bool get tracksTime => true;
+
   @override
   String narrativeKey(MovementPhase phase, MovementParams params) {
     if (phase == MovementPhase.hold) return 'plank_hold';
