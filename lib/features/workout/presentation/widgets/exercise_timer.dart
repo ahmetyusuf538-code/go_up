@@ -16,6 +16,7 @@ class _ExerciseTimerState extends State<ExerciseTimer> with WidgetsBindingObserv
   int _remainingSeconds = 0;
   bool _isPaused = false;
   bool _isCompleted = false;
+  bool _pausedByBackground = false;
   Timer? _timer;
 
   @override
@@ -36,7 +37,12 @@ class _ExerciseTimerState extends State<ExerciseTimer> with WidgetsBindingObserv
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
-      _pauseTimer();
+      _pauseTimer(background: true);
+    } else if (state == AppLifecycleState.resumed) {
+      if (_pausedByBackground && _isPaused && !_isCompleted) {
+        _resumeTimer();
+      }
+      _pausedByBackground = false;
     }
   }
 
@@ -61,17 +67,21 @@ class _ExerciseTimerState extends State<ExerciseTimer> with WidgetsBindingObserv
     if (_isPaused) {
       _resumeTimer();
     } else {
-      _pauseTimer();
+      _pauseTimer(background: false);
     }
   }
 
-  void _pauseTimer() {
+  void _pauseTimer({required bool background}) {
+    if (_isPaused || _isCompleted) return;
     setState(() => _isPaused = true);
+    _pausedByBackground = background;
     _timer?.cancel();
   }
 
   void _resumeTimer() {
+    if (!_isPaused || _isCompleted) return;
     setState(() => _isPaused = false);
+    _pausedByBackground = false;
     _startTimer();
   }
 
