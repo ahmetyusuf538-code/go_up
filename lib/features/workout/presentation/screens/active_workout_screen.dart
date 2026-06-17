@@ -11,6 +11,8 @@ import '../../data/repositories/workout_repository_impl.dart';
 import '../viewmodels/workout_notifier.dart';
 import '../widgets/exercise_timer.dart';
 import '../widgets/skeleton_preview.dart';
+import '../../../movement_engine/domain/exercise_mapper.dart';
+import '../../../movement_engine/presentation/narrative_text.dart';
 
 class ActiveWorkoutScreen extends ConsumerStatefulWidget {
   final int sessionId;
@@ -109,6 +111,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
       );
       _difficulties.add(difficulty);
     } catch (_) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Kayit basarisiz, tekrar dene')),
       );
@@ -460,6 +463,74 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
                   ),
                 ),
               ),
+
+              // Instructions
+              if (exercise.exercise.instructions.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: colorScheme.surfaceContainerHighest.withAlpha(80),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Yapilis:',
+                            style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 12,
+                                color: colorScheme.onSurfaceVariant)),
+                        const SizedBox(height: 4),
+                        ...exercise.exercise.instructions.map((step) => Padding(
+                              padding: const EdgeInsets.only(bottom: 2),
+                              child: Text('• $step',
+                                  style: TextStyle(
+                                      fontSize: 12,
+                                      color:
+                                          colorScheme.onSurfaceVariant)),
+                            )),
+                      ],
+                    ),
+                  ),
+                ),
+
+              // Narrative coaching text
+              Builder(builder: (context) {
+                final mapping = getExerciseMapping(exercise.exercise.id);
+                final phase = mapping.template.phase(0.5);
+                final key = mapping.template.narrativeKey(phase, mapping.params);
+                if (key.isEmpty) return const SizedBox.shrink();
+                final text = narrativeText[key];
+                if (text == null) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF3B82F6).withAlpha(15),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                          color: const Color(0xFF3B82F6).withAlpha(40)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.lightbulb_outline,
+                            size: 16, color: Color(0xFF3B82F6)),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(text,
+                              style: const TextStyle(
+                                  fontSize: 12, color: Color(0xFF3B82F6))),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
 
               // Difficulty feedback
               if (_currentExercise?.exercise.exerciseType == ExerciseType.reps || _timedExerciseCompleted) ...[
