@@ -5,8 +5,10 @@ import 'package:go_up/features/adaptation/domain/models/exercise_adaptation.dart
 import 'package:go_up/features/exercise_library/domain/models/exercise.dart';
 import 'package:go_up/features/onboarding/domain/models/user_profile.dart';
 import 'package:go_up/features/program_generation/data/services/program_generation_service_impl.dart';
-import 'package:go_up/features/program_generation/domain/services/coaching/program_intelligence.dart';
 import 'package:go_up/features/program_generation/domain/services/coaching/program_memory.dart';
+import 'package:go_up/features/program_generation/domain/services/coaching/engine/evaluators/performance/replacement_evaluator.dart';
+import 'package:go_up/features/program_generation/domain/services/coaching/engine/exercise_catalog.dart';
+import 'package:go_up/features/program_generation/domain/services/coaching/models/coaching_context.dart';
 
 List<Exercise> _createFakeExercises() {
   final exercises = <Exercise>[];
@@ -147,6 +149,21 @@ UserProfile _makeProfile({
   );
 }
 
+class _FakeCatalog extends ExerciseCatalog {
+  final List<Exercise> exercises;
+  _FakeCatalog(this.exercises);
+  @override
+  List<Exercise> get availableExercises => exercises;
+  @override
+  Exercise? getById(String id) {
+    try {
+      return exercises.firstWhere((e) => e.id == id);
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -215,17 +232,14 @@ void main() {
 
       final memory = const ProgramMemory();
 
-      final r1 = ProgramIntelligence.findReplacements(
-        adaptations: adaptations,
-        memory: memory,
-        availableExercises: allExercises,
-      );
+      final profile = _makeProfile();
+      final catalog = _FakeCatalog(allExercises);
+      final evaluator = ReplacementSignalEvaluator(exerciseCatalog: catalog);
+      final ctx = CoachingContext(profile: profile, memory: memory, adaptations: adaptations);
+      final r1 = evaluator.evaluate(ctx);
 
-      final r2 = ProgramIntelligence.findReplacements(
-        adaptations: adaptations,
-        memory: memory,
-        availableExercises: allExercises,
-      );
+      final ctx2 = CoachingContext(profile: profile, memory: memory, adaptations: adaptations);
+      final r2 = evaluator.evaluate(ctx2);
 
       expect(r1.length, r2.length);
       if (r1.isNotEmpty && r2.isNotEmpty) {
@@ -249,11 +263,11 @@ void main() {
       };
 
       final memory = const ProgramMemory();
-      final result = ProgramIntelligence.findReplacements(
-        adaptations: adaptations,
-        memory: memory,
-        availableExercises: allExercises,
-      );
+      final profile = _makeProfile();
+      final catalog = _FakeCatalog(allExercises);
+      final evaluator = ReplacementSignalEvaluator(exerciseCatalog: catalog);
+      final ctx = CoachingContext(profile: profile, memory: memory, adaptations: adaptations);
+      final result = evaluator.evaluate(ctx);
 
       expect(result.length, lessThanOrEqualTo(1),
           reason: 'Should return at most 1 replacement recommendation');
@@ -271,20 +285,16 @@ void main() {
       final memory = const ProgramMemory();
 
       // Without recentExerciseIds
-      final r1 = ProgramIntelligence.findReplacements(
-        adaptations: adaptations,
-        memory: memory,
-        availableExercises: allExercises,
-      );
+      final profile = _makeProfile();
+      final catalog = _FakeCatalog(allExercises);
+      final evaluator = ReplacementSignalEvaluator(exerciseCatalog: catalog);
+      final ctx1 = CoachingContext(profile: profile, memory: memory, adaptations: adaptations);
+      final r1 = evaluator.evaluate(ctx1);
 
       // With the replacement candidate marked as recent
       if (r1.isNotEmpty) {
-        final r2 = ProgramIntelligence.findReplacements(
-          adaptations: adaptations,
-          memory: memory,
-          availableExercises: allExercises,
-          recentExerciseIds: {r1.first.replacementId!},
-        );
+        final ctx2 = CoachingContext(profile: profile, memory: memory, adaptations: adaptations, recentExerciseIds: {r1.first.replacementId!});
+        final r2 = evaluator.evaluate(ctx2);
 
         // If the only candidate is marked as "recent", it might not be chosen
         // or a different candidate might be selected

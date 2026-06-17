@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/domain/enums.dart';
 import '../../../adaptation/data/repositories/adaptation_repository_io.dart';
 import '../../../exercise_library/data/repositories/exercise_repository_impl.dart';
 import '../../../exercise_library/domain/repositories/exercise_repository.dart';
@@ -11,7 +10,18 @@ import '../../data/services/program_generation_service_impl.dart';
 import '../../domain/models/program.dart';
 import '../../domain/repositories/program_repository.dart';
 import '../../domain/services/coaching/coaching_recommendation.dart';
-import '../../domain/services/coaching/program_intelligence.dart';
+import '../../domain/services/coaching/engine/coaching_engine.dart';
+import '../../domain/services/coaching/engine/evaluators/behavioral/inactivity_evaluator.dart';
+import '../../domain/services/coaching/engine/evaluators/behavioral/consistency_evaluator.dart';
+import '../../domain/services/coaching/engine/evaluators/performance/progression_evaluator.dart';
+import '../../domain/services/coaching/engine/evaluators/performance/recovery_evaluator.dart';
+import '../../domain/services/coaching/engine/evaluators/performance/replacement_evaluator.dart';
+import '../../domain/services/coaching/engine/evaluators/performance/plateau_evaluator.dart';
+import '../../domain/services/coaching/engine/evaluators/performance/variety_evaluator.dart';
+import '../../domain/services/coaching/engine/recommendation_aggregator.dart';
+import '../../domain/services/coaching/engine/exercise_catalog.dart';
+import '../../domain/services/coaching/models/coaching_context.dart';
+import '../../../exercise_library/domain/models/exercise.dart';
 import '../../domain/services/program_generation_service.dart';
 
 final userProfileExistsProvider = FutureProvider<bool>((ref) async {
@@ -181,7 +191,6 @@ final coachingRecommendationsProvider =
 
   final profileRepo = UserProfileRepositoryImpl();
   final profile = await profileRepo.getUserProfile();
-  final currentLevel = profile?.experienceLevel ?? ExperienceLevel.beginner;
 
   final completed = allPrograms
       .where((p) =>
@@ -229,15 +238,50 @@ final coachingRecommendationsProvider =
     }
   }
 
-  return ProgramIntelligence.evaluate(
+  final catalog = _AvailableExerciseCatalog(availableExercises);
+  final replacementEvaluator = ReplacementSignalEvaluator(exerciseCatalog: catalog);
+
+  final engine = CoachingEngine(
+    evaluators: [
+      InactivitySignalEvaluator(),
+      ConsistencySignalEvaluator(),
+      ProgressionSignalEvaluator(),
+      RecoverySignalEvaluator(),
+      replacementEvaluator,
+      PlateauSignalEvaluator(),
+      VarietySignalEvaluator(),
+    ],
+    aggregator: RecommendationAggregator(memory: memory),
+  );
+
+  final context = CoachingContext.compute(
+    profile: profile!,
+    activeProgram: null,
+    sessions: const [],
+    memory: memory,
+    adaptations: adaptations,
     completedPrograms: completedPrograms,
-    currentLevel: currentLevel,
     lastCompletionRate: lastRate,
     secondLastCompletionRate: secondLastRate,
-    adaptations: adaptations,
-    lastDismissedId: '',
-    memory: memory,
-    availableExercises: availableExercises,
     recentExerciseIds: recentIds,
   );
+
+  return engine.evaluate(context).recommendations;
 });
+
+class _AvailableExerciseCatalog extends ExerciseCatalog {
+  final List<Exercise> _exercises;
+  _AvailableExerciseCatalog(this._exercises);
+
+  @override
+  List<Exercise> get availableExercises => _exercises;
+
+  @override
+  Exercise? getById(String id) {
+    try {
+      return _exercises.firstWhere((e) => e.id == id);
+    } catch (_) {
+      return null;
+    }
+  }
+}

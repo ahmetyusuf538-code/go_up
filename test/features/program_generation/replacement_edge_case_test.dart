@@ -2,8 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_up/core/domain/enums.dart';
 import 'package:go_up/features/adaptation/domain/models/exercise_adaptation.dart';
 import 'package:go_up/features/exercise_library/domain/models/exercise.dart';
-import 'package:go_up/features/program_generation/domain/services/coaching/program_intelligence.dart';
+import 'package:go_up/features/onboarding/domain/models/user_profile.dart';
 import 'package:go_up/features/program_generation/domain/services/coaching/program_memory.dart';
+import 'package:go_up/features/program_generation/domain/services/coaching/engine/evaluators/performance/replacement_evaluator.dart';
+import 'package:go_up/features/program_generation/domain/services/coaching/engine/exercise_catalog.dart';
+import 'package:go_up/features/program_generation/domain/services/coaching/models/coaching_context.dart';
 
 List<Exercise> _createFakeExercises() {
   final exercises = <Exercise>[];
@@ -114,6 +117,41 @@ List<Exercise> _createFakeExercises() {
   return exercises;
 }
 
+UserProfile _makeProfile({
+  ExperienceLevel experience = ExperienceLevel.beginner,
+  WorkoutLocation location = WorkoutLocation.gym,
+  Goal goal = Goal.buildMuscle,
+  int sessionDuration = 45,
+  int daysPerWeek = 3,
+}) {
+  return UserProfile(
+    age: 30,
+    gender: Gender.male,
+    experienceLevel: experience,
+    location: location,
+    goal: goal,
+    sessionDuration: sessionDuration,
+    daysPerWeek: daysPerWeek,
+    activityLevel: ActivityLevel.moderatelyActive,
+    painRegions: [],
+  );
+}
+
+class _FakeCatalog extends ExerciseCatalog {
+  final List<Exercise> exercises;
+  _FakeCatalog(this.exercises);
+  @override
+  List<Exercise> get availableExercises => exercises;
+  @override
+  Exercise? getById(String id) {
+    try {
+      return exercises.firstWhere((e) => e.id == id);
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
 void main() {
   late List<Exercise> allExercises;
 
@@ -131,11 +169,11 @@ void main() {
         ),
       };
 
-      final result = ProgramIntelligence.findReplacements(
-        adaptations: adaptations,
-        memory: const ProgramMemory(),
-        availableExercises: allExercises,
-      );
+      final profile = _makeProfile();
+      final catalog = _FakeCatalog(allExercises);
+      final evaluator = ReplacementSignalEvaluator(exerciseCatalog: catalog);
+      final ctx = CoachingContext(profile: profile, memory: const ProgramMemory(), adaptations: adaptations);
+      final result = evaluator.evaluate(ctx);
 
       // weightedDifficulty = (1+1+0)/3 = 0.67, but totalUseCount=2 < 3 for core compound
       expect(result, isEmpty,
@@ -151,11 +189,11 @@ void main() {
         ),
       };
 
-      final result = ProgramIntelligence.findReplacements(
-        adaptations: adaptations,
-        memory: const ProgramMemory(),
-        availableExercises: allExercises,
-      );
+      final profile = _makeProfile();
+      final catalog = _FakeCatalog(allExercises);
+      final evaluator = ReplacementSignalEvaluator(exerciseCatalog: catalog);
+      final ctx = CoachingContext(profile: profile, memory: const ProgramMemory(), adaptations: adaptations);
+      final result = evaluator.evaluate(ctx);
 
       // weightedDifficulty = 1.0, totalUseCount=3 >= 3 -> should trigger
       expect(result.length, 1,
@@ -172,11 +210,11 @@ void main() {
         ),
       };
 
-      final result = ProgramIntelligence.findReplacements(
-        adaptations: adaptations,
-        memory: const ProgramMemory(),
-        availableExercises: allExercises,
-      );
+      final profile = _makeProfile();
+      final catalog = _FakeCatalog(allExercises);
+      final evaluator = ReplacementSignalEvaluator(exerciseCatalog: catalog);
+      final ctx = CoachingContext(profile: profile, memory: const ProgramMemory(), adaptations: adaptations);
+      final result = evaluator.evaluate(ctx);
 
       // weightedDifficulty = (1-1+1)/3 = 0.33, <= 0.75
       expect(result, isEmpty,
@@ -192,11 +230,11 @@ void main() {
         ),
       };
 
-      final result = ProgramIntelligence.findReplacements(
-        adaptations: adaptations,
-        memory: const ProgramMemory(),
-        availableExercises: allExercises,
-      );
+      final profile = _makeProfile();
+      final catalog = _FakeCatalog(allExercises);
+      final evaluator = ReplacementSignalEvaluator(exerciseCatalog: catalog);
+      final ctx = CoachingContext(profile: profile, memory: const ProgramMemory(), adaptations: adaptations);
+      final result = evaluator.evaluate(ctx);
 
       // weightedDifficulty = (1+0+0)/3 = 0.33, <= 0.75
       expect(result, isEmpty,
@@ -214,11 +252,11 @@ void main() {
         ),
       };
 
-      final result = ProgramIntelligence.findReplacements(
-        adaptations: adaptations,
-        memory: const ProgramMemory(),
-        availableExercises: allExercises,
-      );
+      final profile = _makeProfile();
+      final catalog = _FakeCatalog(allExercises);
+      final evaluator = ReplacementSignalEvaluator(exerciseCatalog: catalog);
+      final ctx = CoachingContext(profile: profile, memory: const ProgramMemory(), adaptations: adaptations);
+      final result = evaluator.evaluate(ctx);
 
       expect(result.isEmpty || result.length == 1, true,
           reason: 'Non-core with difficulty >0.5 and 2 uses may or may not find replacement');
@@ -233,11 +271,11 @@ void main() {
         ),
       };
 
-      final result = ProgramIntelligence.findReplacements(
-        adaptations: adaptations,
-        memory: const ProgramMemory(),
-        availableExercises: allExercises,
-      );
+      final profile = _makeProfile();
+      final catalog = _FakeCatalog(allExercises);
+      final evaluator = ReplacementSignalEvaluator(exerciseCatalog: catalog);
+      final ctx = CoachingContext(profile: profile, memory: const ProgramMemory(), adaptations: adaptations);
+      final result = evaluator.evaluate(ctx);
 
       expect(result, isEmpty,
           reason: 'Exercise with <2 uses should not trigger replacement');
@@ -257,11 +295,11 @@ void main() {
       final memory = const ProgramMemory()
           .withDismissedReplacement('ex_legs_001');
 
-      final result = ProgramIntelligence.findReplacements(
-        adaptations: adaptations,
-        memory: memory,
-        availableExercises: allExercises,
-      );
+      final profile = _makeProfile();
+      final catalog = _FakeCatalog(allExercises);
+      final evaluator = ReplacementSignalEvaluator(exerciseCatalog: catalog);
+      final ctx = CoachingContext(profile: profile, memory: memory, adaptations: adaptations);
+      final result = evaluator.evaluate(ctx);
 
       expect(result, isEmpty,
           reason: 'Dismissed exercise should not be recommended');
@@ -313,11 +351,11 @@ void main() {
       final memory = const ProgramMemory()
           .withReplacement('ex_legs_001', 'ex_legs_003');
 
-      final result = ProgramIntelligence.findReplacements(
-        adaptations: adaptations,
-        memory: memory,
-        availableExercises: allExercises,
-      );
+      final profile = _makeProfile();
+      final catalog = _FakeCatalog(allExercises);
+      final evaluator = ReplacementSignalEvaluator(exerciseCatalog: catalog);
+      final ctx = CoachingContext(profile: profile, memory: memory, adaptations: adaptations);
+      final result = evaluator.evaluate(ctx);
 
       expect(result, isEmpty,
           reason: 'Should not recommend replacements while preferences pending');
@@ -362,11 +400,11 @@ void main() {
         ),
       };
 
-      final result = ProgramIntelligence.findReplacements(
-        adaptations: adaptations,
-        memory: const ProgramMemory(),
-        availableExercises: allExercises,
-      );
+      final profile = _makeProfile();
+      final catalog = _FakeCatalog(allExercises);
+      final evaluator = ReplacementSignalEvaluator(exerciseCatalog: catalog);
+      final ctx = CoachingContext(profile: profile, memory: const ProgramMemory(), adaptations: adaptations);
+      final result = evaluator.evaluate(ctx);
 
       expect(result.length, lessThanOrEqualTo(1));
       if (result.isNotEmpty) {
