@@ -22,6 +22,7 @@ class ProgramIntelligence {
     required String lastDismissedId,
     required ProgramMemory memory,
     required List<Exercise> availableExercises,
+    Set<String> recentExerciseIds = const {},
   }) {
     final recommendations = <CoachingRecommendation>[];
 
@@ -47,6 +48,7 @@ class ProgramIntelligence {
       adaptations: adaptations,
       memory: memory,
       availableExercises: availableExercises,
+      recentExerciseIds: recentExerciseIds,
     );
     recommendations.addAll(replacements);
 
@@ -57,6 +59,7 @@ class ProgramIntelligence {
     required Map<String, ExerciseAdaptation> adaptations,
     required ProgramMemory memory,
     required List<Exercise> availableExercises,
+    Set<String> recentExerciseIds = const {},
   }) {
     if (memory.replacementPreferences.isNotEmpty) return [];
 
@@ -67,13 +70,16 @@ class ProgramIntelligence {
 
     for (final a in adaptations.values) {
       if (existingIds.contains(a.exerciseId)) continue;
-      if (memory.dismissedReplacementIds.contains(a.exerciseId)) continue;
+      if (memory.dismissedReplacementExerciseIds
+          .contains(a.exerciseId)) continue;
 
-      double threshold = 0.5;
-      if (_coreCompounds.contains(a.exerciseId)) threshold = 0.75;
+      final isCoreCompound = _coreCompounds.contains(a.exerciseId);
+      double threshold = isCoreCompound ? 0.75 : 0.5;
 
       if (a.weightedDifficulty <= threshold) continue;
       if (a.totalUseCount < 2) continue;
+
+      if (isCoreCompound && a.totalUseCount < 3) continue;
 
       final hardEx = availableExercises.firstWhere(
         (e) => e.id == a.exerciseId,
@@ -84,6 +90,7 @@ class ProgramIntelligence {
         hardExercise: hardEx,
         adaptations: adaptations,
         available: availableExercises,
+        recentExerciseIds: recentExerciseIds,
       );
 
       if (replacement != null) {
@@ -109,6 +116,7 @@ class ProgramIntelligence {
     required Exercise hardExercise,
     required Map<String, ExerciseAdaptation> adaptations,
     required List<Exercise> available,
+    Set<String> recentExerciseIds = const {},
   }) {
     for (final repId in hardExercise.replacementExercises) {
       final candidate = available.firstWhere(
@@ -138,6 +146,8 @@ class ProgramIntelligence {
       if (e.isCompound) s += 3;
       final adaptation = adaptations[e.id];
       if (adaptation != null && adaptation.totalUseCount == 0) s += 2;
+      if (recentExerciseIds.isNotEmpty &&
+          !recentExerciseIds.contains(e.id)) s += 1;
       return (exercise: e, score: s);
     }).toList();
 

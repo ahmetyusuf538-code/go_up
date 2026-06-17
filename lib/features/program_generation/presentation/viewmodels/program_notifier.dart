@@ -220,6 +220,15 @@ final coachingRecommendationsProvider =
   await exerciseRepo.seedExercisesIfNeeded();
   final availableExercises = await exerciseRepo.getAllExercises();
 
+  final recentIds = <String>{};
+  if (completed.isNotEmpty) {
+    for (final day in completed.first.days.where((d) => !d.isRestDay)) {
+      for (final pe in day.exercises) {
+        recentIds.add(pe.exercise.id);
+      }
+    }
+  }
+
   return ProgramIntelligence.evaluate(
     completedPrograms: completedPrograms,
     currentLevel: currentLevel,
@@ -229,5 +238,6 @@ final coachingRecommendationsProvider =
     lastDismissedId: '',
     memory: memory,
     availableExercises: availableExercises,
+    recentExerciseIds: recentIds,
   );
 });

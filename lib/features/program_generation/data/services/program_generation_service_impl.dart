@@ -4,13 +4,14 @@ import '../../../exercise_library/domain/models/exercise.dart';
 import '../../../onboarding/domain/models/user_profile.dart';
 import '../../data/repositories/program_memory_repository_io.dart';
 import '../../domain/models/program.dart';
-import '../../domain/models/program_day.dart';
 import '../../domain/services/exercise_filter.dart';
 import '../../domain/services/program_builder.dart';
 import '../../domain/services/program_generation_service.dart';
 import '../../domain/services/program_json_converter.dart';
 
 class ProgramGenerationServiceImpl implements ProgramGenerationService {
+  static const _maxReplacementsPerGeneration = 1;
+
   @override
   Future<Program> generate(
       UserProfile profile, List<Exercise> allExercises) async {
@@ -24,30 +25,37 @@ class ProgramGenerationServiceImpl implements ProgramGenerationService {
     final adaptations = await adaptRepo.getAllAdaptations();
 
     final builder = ProgramBuilder();
-    var program =
+    final baseProgram =
         builder.build(profile, filtered, adaptations: adaptations);
 
     final memoryRepo = ProgramMemoryRepository();
     final memory = await memoryRepo.getMemory();
 
-    if (memory.replacementPreferences.isNotEmpty) {
-      final exerciseRepo = ExerciseRepositoryImpl();
-      await exerciseRepo.seedExercisesIfNeeded();
-
-      final target = memory.replacementPreferences.entries.first;
-      final replacementExercises =
-          allExercises.where((e) => filtered.contains(e)).toList();
-      final newExercise = await exerciseRepo.getExerciseById(target.value);
-
-      if (newExercise != null &&
-          replacementExercises.any((e) => e.id == newExercise.id)) {
-        program = _applySingleReplacement(
-            program, target.key, newExercise);
-      }
-
-      await memoryRepo.clearReplacements();
+    if (memory.replacementPreferences.isEmpty) {
+      return baseProgram;
     }
 
+    final exerciseRepo = ExerciseRepositoryImpl();
+    await exerciseRepo.seedExercisesIfNeeded();
+
+    final replacementExercises =
+        allExercises.where((e) => filtered.contains(e)).toList();
+
+    var program = baseProgram;
+    var applied = 0;
+
+    for (final entry in memory.replacementPreferences.entries) {
+      if (applied >= _maxReplacementsPerGeneration) break;
+
+      final newExercise = await exerciseRepo.getExerciseById(entry.value);
+      if (newExercise != null &&
+          replacementExercises.any((e) => e.id == newExercise.id)) {
+        program = _applySingleReplacement(program, entry.key, newExercise);
+        applied++;
+      }
+    }
+
+    await memoryRepo.clearReplacements();
     return program;
   }
 

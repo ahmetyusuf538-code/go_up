@@ -1,18 +1,18 @@
 class ProgramMemory {
   final DateTime? lastCompletedAt;
   final Map<String, String> replacementPreferences;
-  final List<String> dismissedReplacementIds;
+  final List<String> dismissedReplacementExerciseIds;
 
   const ProgramMemory({
     this.lastCompletedAt,
     this.replacementPreferences = const {},
-    this.dismissedReplacementIds = const [],
+    this.dismissedReplacementExerciseIds = const [],
   });
 
   ProgramMemory withCompletion(DateTime completedAt) => ProgramMemory(
         lastCompletedAt: completedAt,
         replacementPreferences: replacementPreferences,
-        dismissedReplacementIds: dismissedReplacementIds,
+        dismissedReplacementExerciseIds: dismissedReplacementExerciseIds,
       );
 
   ProgramMemory withReplacement(String exerciseId, String replacementId) {
@@ -21,40 +21,45 @@ class ProgramMemory {
     return ProgramMemory(
       lastCompletedAt: lastCompletedAt,
       replacementPreferences: prefs,
-      dismissedReplacementIds: dismissedReplacementIds,
+      dismissedReplacementExerciseIds: dismissedReplacementExerciseIds,
     );
   }
 
   ProgramMemory withDismissedReplacement(String exerciseId) {
-    final dismissed = List<String>.from(dismissedReplacementIds);
+    final dismissed =
+        List<String>.from(dismissedReplacementExerciseIds);
     if (!dismissed.contains(exerciseId)) dismissed.add(exerciseId);
     return ProgramMemory(
       lastCompletedAt: lastCompletedAt,
       replacementPreferences: replacementPreferences,
-      dismissedReplacementIds: dismissed,
+      dismissedReplacementExerciseIds: dismissed,
     );
   }
 
   ProgramMemory clearReplacements() => ProgramMemory(
         lastCompletedAt: lastCompletedAt,
         replacementPreferences: const {},
-        dismissedReplacementIds: dismissedReplacementIds,
+        dismissedReplacementExerciseIds: const [],
       );
 
   Map<String, dynamic> toJson() => {
         'lastCompletedAt': lastCompletedAt?.toIso8601String(),
         'replacementPreferences': replacementPreferences,
-        'dismissedReplacementIds': dismissedReplacementIds,
+        'dismissedReplacementExerciseIds': dismissedReplacementExerciseIds,
       };
 
-  factory ProgramMemory.fromJson(Map<String, dynamic> json) =>
-      ProgramMemory(
-        lastCompletedAt: json['lastCompletedAt'] != null
-            ? DateTime.parse(json['lastCompletedAt'] as String)
-            : null,
-        replacementPreferences: Map<String, String>.from(
-            json['replacementPreferences'] as Map? ?? {}),
-        dismissedReplacementIds:
-            List<String>.from(json['dismissedReplacementIds'] as List? ?? []),
-      );
+  factory ProgramMemory.fromJson(Map<String, dynamic> json) {
+    final dismissed = List<String>.from(
+        json['dismissedReplacementExerciseIds'] as List? ??
+            json['dismissedReplacementIds'] as List? ??
+            []);
+    return ProgramMemory(
+      lastCompletedAt: json['lastCompletedAt'] != null
+          ? DateTime.parse(json['lastCompletedAt'] as String)
+          : null,
+      replacementPreferences: Map<String, String>.from(
+          json['replacementPreferences'] as Map? ?? {}),
+      dismissedReplacementExerciseIds: dismissed,
+    );
+  }
 }
