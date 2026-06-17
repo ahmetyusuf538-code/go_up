@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'exercise_pose_database.dart';
+import 'pose_frame.dart';
+import 'silhouette_painter.dart';
 
 class ExerciseVisualWidget extends StatefulWidget {
   final String exerciseName;
@@ -43,6 +46,12 @@ class _ExerciseVisualWidgetState extends State<ExerciseVisualWidget>
     super.dispose();
   }
 
+  bool get _hasGif {
+    final mapped = _exerciseImageName(widget.exerciseId);
+    final fallback = _fallbackName(widget.exerciseId);
+    return mapped != fallback;
+  }
+
   String get _imageUrl {
     final name = _exerciseImageName(widget.exerciseId);
     final suffix = _showImage1 ? '0' : '1';
@@ -83,14 +92,92 @@ class _ExerciseVisualWidgetState extends State<ExerciseVisualWidget>
     return id;
   }
 
+  Widget _buildNameCard() {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.fitness_center,
+            size: 48,
+            color: Colors.white.withAlpha(50),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            widget.exerciseName,
+            style: TextStyle(
+              color: Colors.white.withAlpha(150),
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSilhouette(List<PoseFrame> poses) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (_, child) {
+        final lerped = poses[0].lerp(poses[1], _controller.value);
+        return CustomPaint(
+          painter: SilhouettePainter(pose: lerped, color: Colors.white70),
+          size: Size.infinite,
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final poses = ExercisePoseDatabase.getPoses(widget.exerciseId);
+    final hasPoses = poses != null && poses.length == 2;
+
+    Widget visualContent;
+
+    if (_hasGif) {
+      visualContent = AnimatedBuilder(
+        animation: _controller,
+        builder: (_, child) {
+          return ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: Image.network(
+              _imageUrl,
+              fit: BoxFit.contain,
+              errorBuilder: (context, error, stack) {
+                if (hasPoses) {
+                  return _buildSilhouette(poses);
+                }
+                return _buildNameCard();
+              },
+              loadingBuilder: (_, child, progress) {
+                if (progress == null) return child;
+                return Center(
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white.withAlpha(80),
+                  ),
+                );
+              },
+            ),
+          );
+        },
+      );
+    } else if (hasPoses) {
+      visualContent = ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: _buildSilhouette(poses),
+      );
+    } else {
+      visualContent = _buildNameCard();
+    }
+
     return SizedBox(
       height: widget.height,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // Background card
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 24),
             decoration: BoxDecoration(
@@ -99,50 +186,7 @@ class _ExerciseVisualWidgetState extends State<ExerciseVisualWidget>
               border: Border.all(color: Colors.white10),
             ),
           ),
-          // Image
-          AnimatedBuilder(
-            animation: _controller,
-            builder: (_, child) {
-              return ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: Image.network(
-                  _imageUrl,
-                  fit: BoxFit.contain,
-                  errorBuilder: (context, error, stack) => Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.fitness_center,
-                          size: 48,
-                          color: Colors.white.withAlpha(50),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          widget.exerciseName,
-                          style: TextStyle(
-                            color: Colors.white.withAlpha(150),
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  loadingBuilder: (_, child, progress) {
-                    if (progress == null) return child;
-                    return Center(
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white.withAlpha(80),
-                      ),
-                    );
-                  },
-                ),
-              );
-            },
-          ),
-          // Phase indicator
+          visualContent,
           Positioned(
             bottom: 8,
             left: 0,
