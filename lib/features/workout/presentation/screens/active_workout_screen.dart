@@ -10,6 +10,7 @@ import '../../../program_generation/domain/models/program_exercise.dart';
 import '../../data/repositories/workout_repository_impl.dart';
 import '../viewmodels/workout_notifier.dart';
 import '../widgets/exercise_timer.dart';
+import '../widgets/skeleton_preview.dart';
 
 class ActiveWorkoutScreen extends ConsumerStatefulWidget {
   final int sessionId;
@@ -348,6 +349,15 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
                       fontWeight: FontWeight.w700,
                       color: phaseColor,
                     )),
+              ),
+
+              // Skeleton animation preview
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                child: SkeletonPreview(
+                  exerciseId: exercise.exercise.id,
+                  height: 140,
+                ),
               ),
 
               // Exercise card
