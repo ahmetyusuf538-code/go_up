@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../domain/movement_template.dart';
 import '../../domain/models/movement_params.dart';
 import '../../domain/models/movement_phase.dart';
+import '../../domain/exercise_mapper.dart';
 import '../../data/repositories/movement_history_repository.dart';
 import '../../data/models/exercise_log.dart';
 import '../../data/models/asymmetry_report.dart';
@@ -21,6 +22,23 @@ class WorkoutPlayer extends StatefulWidget {
     this.params = const MovementParams(),
     this.historyRepository,
   });
+
+  factory WorkoutPlayer.fromExerciseIds({
+    required List<String> exerciseIds,
+    MovementParams baseParams = const MovementParams(),
+    MovementHistoryRepository? historyRepository,
+  }) {
+    final exercises = <MovementTemplate>[];
+    for (final id in exerciseIds) {
+      final mapping = getExerciseMapping(id);
+      exercises.add(mapping.template);
+    }
+    return WorkoutPlayer(
+      exercises: exercises,
+      params: baseParams,
+      historyRepository: historyRepository,
+    );
+  }
 
   @override
   State<WorkoutPlayer> createState() => _WorkoutPlayerState();

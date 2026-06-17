@@ -68,6 +68,51 @@ void main() {
     expect(find.textContaining('rep'), findsOneWidget);
   });
 
+  testWidgets('loads exercise from mapper by ID', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: WorkoutPlayer.fromExerciseIds(
+          exerciseIds: ['ex_legs_001'],
+        ),
+      ),
+    ));
+    expect(find.text('Squat'), findsOneWidget);
+  });
+
+  testWidgets('plank loads from mapper', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: WorkoutPlayer.fromExerciseIds(
+          exerciseIds: ['ex_core_001'],
+        ),
+      ),
+    ));
+    expect(find.text('Plank'), findsOneWidget);
+  });
+
+  testWidgets('unknown ID falls back to default', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: WorkoutPlayer.fromExerciseIds(
+          exerciseIds: ['ex_nonexistent_999'],
+        ),
+      ),
+    ));
+    expect(find.text('Squat'), findsOneWidget);
+  });
+
+  testWidgets('multiple exercises load from mapper', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: WorkoutPlayer.fromExerciseIds(
+          exerciseIds: ['ex_legs_001', 'ex_core_001', 'ex_chest_001'],
+        ),
+      ),
+    ));
+    expect(find.text('Squat'), findsOneWidget);
+    expect(find.text('1/3'), findsOneWidget);
+  });
+
   test('template properties are correct', () {
     final squat = SquatTemplate();
     expect(squat.baseDurationMs, 3000);
