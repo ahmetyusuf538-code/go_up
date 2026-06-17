@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_up/core/domain/enums.dart';
 import 'package:go_up/features/exercise_library/domain/models/exercise.dart';
 import 'package:go_up/features/onboarding/domain/models/user_profile.dart';
@@ -173,6 +174,11 @@ List<Exercise> _createFakeExercises() {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
   late List<Exercise> allExercises;
 
   setUp(() {

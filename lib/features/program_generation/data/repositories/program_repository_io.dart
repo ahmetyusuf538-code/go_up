@@ -8,6 +8,7 @@ import '../../domain/models/program.dart';
 import '../../domain/models/program_day.dart';
 import '../../domain/models/program_exercise.dart';
 import '../../domain/repositories/program_repository.dart';
+import 'program_memory_repository_io.dart';
 
 class ProgramRepositoryImpl implements ProgramRepository {
   static const _collection = 'programs';
@@ -33,6 +34,16 @@ class ProgramRepositoryImpl implements ProgramRepository {
     final json = await JsonStore.get(_collection, id);
     if (json == null) return null;
     return await _fromJson(json);
+  }
+
+  @override
+  Future<List<Program>> getAllPrograms() async {
+    final items = await JsonStore.getAll(_collection);
+    final programs = <Program>[];
+    for (final json in items) {
+      programs.add(await _fromJson(json));
+    }
+    return programs;
   }
 
   @override
@@ -62,6 +73,9 @@ class ProgramRepositoryImpl implements ProgramRepository {
         await adaptRepo.recordUsage(pe.exercise.id, newProgramId);
       }
     }
+
+    final memoryRepo = ProgramMemoryRepository();
+    await memoryRepo.recordCompletion();
   }
 
   @override

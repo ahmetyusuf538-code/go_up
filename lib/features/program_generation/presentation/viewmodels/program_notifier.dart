@@ -1,13 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/domain/enums.dart';
 import '../../../adaptation/data/repositories/adaptation_repository_io.dart';
 import '../../../exercise_library/data/repositories/exercise_repository_impl.dart';
 import '../../../exercise_library/domain/repositories/exercise_repository.dart';
 import '../../../onboarding/data/repositories/user_profile_repository_impl.dart';
 import '../../../workout/data/repositories/workout_repository_impl.dart';
 import '../../data/repositories/program_repository_impl.dart';
+import '../../data/repositories/program_memory_repository_io.dart';
 import '../../data/services/program_generation_service_impl.dart';
 import '../../domain/models/program.dart';
 import '../../domain/repositories/program_repository.dart';
+import '../../domain/services/coaching/coaching_recommendation.dart';
+import '../../domain/services/coaching/program_intelligence.dart';
 import '../../domain/services/program_generation_service.dart';
 
 final userProfileExistsProvider = FutureProvider<bool>((ref) async {
@@ -141,14 +145,14 @@ final renewalPreviewProvider =
   final completed = sessions.where((s) => s.isCompleted).length;
 
   final adaptations = await adaptRepo.getAllAdaptations();
-  final hardExercises = adaptations.values
-      .where((a) => a.weightedDifficulty > 0.5)
-      .map((a) => a.exerciseId)
-      .toList();
-  final easyExercises = adaptations.values
-      .where((a) => a.weightedDifficulty < -0.5)
-      .map((a) => a.exerciseId)
-      .toList();
+  final hardExercises = <String>[
+    for (final a in adaptations.values)
+      if (a.weightedDifficulty > 0.5) a.exerciseId
+  ];
+  final easyExercises = <String>[
+    for (final a in adaptations.values)
+      if (a.weightedDifficulty < -0.5) a.exerciseId
+  ];
   final adaptedCount =
       adaptations.values.where((a) => a.adjustment != 0).length;
 
@@ -158,5 +162,72 @@ final renewalPreviewProvider =
     hardExercises: hardExercises,
     easyExercises: easyExercises,
     adaptedCount: adaptedCount,
+  );
+});
+
+final coachingRecommendationsProvider =
+    FutureProvider<List<CoachingRecommendation>>((ref) async {
+  final memoryRepo = ProgramMemoryRepository();
+  final memory = await memoryRepo.getMemory();
+
+  final progRepo = ProgramRepositoryImpl();
+  final allPrograms = await progRepo.getAllPrograms();
+
+  final completedPrograms = allPrograms
+      .where((p) =>
+          p.status == ProgramStatus.completed ||
+          p.status == ProgramStatus.archived)
+      .length;
+
+  final profileRepo = UserProfileRepositoryImpl();
+  final profile = await profileRepo.getUserProfile();
+  final currentLevel = profile?.experienceLevel ?? ExperienceLevel.beginner;
+
+  final completed = allPrograms
+      .where((p) =>
+          p.status == ProgramStatus.completed ||
+          p.status == ProgramStatus.archived)
+      .toList()
+    ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+  double lastRate = 0;
+  double secondLastRate = 0;
+  if (completed.isNotEmpty) {
+    final workRepo = WorkoutRepositoryImpl();
+    final p1Id = completed[0].id;
+    final s1 = await workRepo.getSessionsByProgramId(p1Id);
+    final planned1 =
+        completed[0].days.where((d) => !d.isRestDay).length;
+    lastRate = planned1 > 0
+        ? s1.where((s) => s.isCompleted).length / planned1
+        : 0;
+
+    if (completed.length > 1) {
+      final p2Id = completed[1].id;
+      final s2 = await workRepo.getSessionsByProgramId(p2Id);
+      final planned2 =
+          completed[1].days.where((d) => !d.isRestDay).length;
+      secondLastRate = planned2 > 0
+          ? s2.where((s) => s.isCompleted).length / planned2
+          : 0;
+    }
+  }
+
+  final adaptRepo = AdaptationRepositoryImpl();
+  final adaptations = await adaptRepo.getAllAdaptations();
+
+  final exerciseRepo = ExerciseRepositoryImpl();
+  await exerciseRepo.seedExercisesIfNeeded();
+  final availableExercises = await exerciseRepo.getAllExercises();
+
+  return ProgramIntelligence.evaluate(
+    completedPrograms: completedPrograms,
+    currentLevel: currentLevel,
+    lastCompletionRate: lastRate,
+    secondLastCompletionRate: secondLastRate,
+    adaptations: adaptations,
+    lastDismissedId: '',
+    memory: memory,
+    availableExercises: availableExercises,
   );
 });
