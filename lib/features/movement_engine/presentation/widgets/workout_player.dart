@@ -1,17 +1,22 @@
 import 'package:flutter/material.dart';
 import '../../domain/movement_template.dart';
 import '../../domain/models/movement_params.dart';
+import '../../data/repositories/movement_history_repository.dart';
+import '../../data/models/exercise_log.dart';
+import '../../data/helpers/performance_calculator.dart';
 import '../painters/skeleton_painter.dart';
 import 'narrative_panel.dart';
 
 class WorkoutPlayer extends StatefulWidget {
   final List<MovementTemplate> exercises;
   final MovementParams params;
+  final MovementHistoryRepository? historyRepository;
 
   const WorkoutPlayer({
     super.key,
     required this.exercises,
     this.params = const MovementParams(),
+    this.historyRepository,
   });
 
   @override
@@ -80,6 +85,7 @@ class _WorkoutPlayerState extends State<WorkoutPlayer>
 
   void _nextExercise() {
     if (_exerciseIndex < widget.exercises.length - 1) {
+      _logExercise();
       setState(() => _exerciseIndex++);
       _initController();
     }
@@ -90,6 +96,33 @@ class _WorkoutPlayerState extends State<WorkoutPlayer>
       setState(() => _exerciseIndex--);
       _initController();
     }
+  }
+
+  void _logExercise() {
+    final repo = widget.historyRepository;
+    if (repo == null) return;
+
+    final template = _currentTemplate;
+    final score = PerformanceCalculator.calculate(
+      completedReps: _repCount,
+      targetReps: template.isCyclic ? (_repCount + 1) : 1,
+      params: widget.params,
+      isCyclic: template.isCyclic,
+    );
+
+    final log = ExerciseLog(
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      templateId: template.runtimeType.toString(),
+      completedReps: _repCount,
+      targetReps: template.isCyclic ? (_repCount + 1) : 1,
+      totalDurationSeconds:
+          (_controller!.duration?.inSeconds ?? 0) * (_repCount > 0 ? _repCount : 1),
+      performanceScore: score,
+      params: widget.params,
+      timestamp: DateTime.now(),
+    );
+
+    repo.saveLog(log);
   }
 
   String get _counterText {
