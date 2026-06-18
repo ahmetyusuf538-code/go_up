@@ -63,7 +63,7 @@ class WorkoutNotifier extends StateNotifier<AsyncValue<void>> {
     }
   }
 
-  Future<void> completeExercise({
+  Future<void> completeExerciseSets({
     required int sessionId,
     required String exerciseId,
     required int reps,
@@ -72,7 +72,7 @@ class WorkoutNotifier extends StateNotifier<AsyncValue<void>> {
   }) async {
     state = const AsyncValue.loading();
     try {
-      await _workoutRepository.completeExercise(
+      await _workoutRepository.completeExerciseSets(
         sessionId: sessionId,
         exerciseId: exerciseId,
         reps: reps,

@@ -203,7 +203,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
 
     try {
       final notifier = ref.read(workoutNotifierProvider.notifier);
-      await notifier.completeExercise(
+      await notifier.completeExerciseSets(
         sessionId: widget.sessionId,
         exerciseId: exercise.exercise.id,
         reps: reps,

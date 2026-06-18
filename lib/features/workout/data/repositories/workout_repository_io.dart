@@ -8,6 +8,7 @@ import '../../presentation/models/workout_phase.dart';
 class WorkoutRepositoryImpl implements WorkoutRepository {
   static const _sessions = 'workout_sessions';
   static const _setLogs = 'workout_set_logs';
+  static const _abandonmentTtl = Duration(hours: 24);
 
   WorkoutRepositoryImpl({dynamic isar});
 
@@ -26,24 +27,25 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
 
   @override
   Future<void> completeSet(SetLog setLog) async {
-    final id = DateTime.now().millisecondsSinceEpoch;
+    var id = DateTime.now().millisecondsSinceEpoch;
+    while (await JsonStore.get(_setLogs, id) != null) {
+      id++;
+    }
     await JsonStore.put(_setLogs, id, _setLogToJson(setLog.copyWith(id: id)));
   }
 
   @override
-  Future<void> completeExercise({
+  Future<void> completeExerciseSets({
     required int sessionId,
     required String exerciseId,
     required int reps,
     required String difficulty,
     required int setsCompleted,
   }) async {
-    final baseId = DateTime.now().millisecondsSinceEpoch;
     final now = DateTime.now();
     for (var i = 1; i <= setsCompleted; i++) {
-      final id = baseId + i;
       final setLog = SetLog(
-        id: id,
+        id: 0,
         sessionId: sessionId,
         exerciseId: exerciseId,
         setNumber: i,
@@ -53,7 +55,7 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
         completed: true,
         completedAt: now,
       );
-      await JsonStore.put(_setLogs, id, _setLogToJson(setLog));
+      await completeSet(setLog);
     }
   }
 
@@ -132,6 +134,33 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
       final logs = logMap[id] ?? [];
       return _sessionFromJson(j, logs);
     }).toList();
+  }
+
+  @override
+  Future<WorkoutSession?> getResumableSession(int programId, int dayId) async {
+    final all = await JsonStore.getAll(_sessions);
+    final candidates = all
+        .where((j) =>
+            j['programId'] == programId &&
+            j['dayId'] == dayId &&
+            j['isCompleted'] != true)
+        .toList();
+    if (candidates.isEmpty) return null;
+
+    candidates.sort((a, b) {
+      final da = DateTime.parse(a['lastSavedAt'] as String? ?? a['startedAt'] as String);
+      final db = DateTime.parse(b['lastSavedAt'] as String? ?? b['startedAt'] as String);
+      return db.compareTo(da);
+    });
+
+    final latest = candidates.first;
+    final lastSavedAt = latest['lastSavedAt'] != null
+        ? DateTime.parse(latest['lastSavedAt'] as String)
+        : DateTime.parse(latest['startedAt'] as String);
+    final now = DateTime.now();
+    if (now.difference(lastSavedAt) > _abandonmentTtl) return null;
+
+    return getWorkoutSession(latest['id'] as int);
   }
 
   Map<String, dynamic> _sessionToJson(WorkoutSession s) => {
