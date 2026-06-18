@@ -7,18 +7,22 @@ import '../../workout/domain/models/set_log.dart';
 class StatsCalculator {
   static ProgressStats calculate(
     List<WorkoutSession> sessions,
-    List<SetLog> allLogs,
-  ) {
+    List<SetLog> allLogs, {
+    DateTime? now,
+  }) {
     if (sessions.isEmpty) return ProgressStats.empty;
 
     final completed = sessions.where((s) => s.isCompleted).toList();
     if (completed.isEmpty) return ProgressStats.empty;
 
+    final referenceDate = now ?? DateTime.now();
+
     final totalSessions = completed.length;
 
     final completedSessionIds = completed.map((s) => s.id).toSet();
-    final relevantLogs =
-        allLogs.where((l) => completedSessionIds.contains(l.sessionId)).toList();
+    final relevantLogs = allLogs
+        .where((l) => l.completed && completedSessionIds.contains(l.sessionId))
+        .toList();
     final totalExercises = relevantLogs.length;
 
     final totalMinutes =
@@ -51,11 +55,11 @@ class StatsCalculator {
       freq[l.exerciseId] = (freq[l.exerciseId] ?? 0) + 1;
     }
 
-    final now = DateTime.now();
     final weekly = <DailyProgress>[];
     for (int i = 6; i >= 0; i--) {
       final date =
-          DateTime(now.year, now.month, now.day).subtract(Duration(days: i));
+          DateTime(referenceDate.year, referenceDate.month, referenceDate.day)
+              .subtract(Duration(days: i));
       final nextDay = date.add(const Duration(days: 1));
       final dayExercises = relevantLogs.where((l) {
         final session = completed.cast<WorkoutSession?>().firstWhere(
@@ -72,17 +76,20 @@ class StatsCalculator {
       ));
     }
 
-    final completionRate = sessions.isEmpty ? 0.0 : completed.length / sessions.length;
+    final completionRate =
+        sessions.isEmpty ? 0.0 : completed.length / sessions.length;
 
-    final currentStreak = _calculateCurrentStreak(completed);
+    final currentStreak = _calculateCurrentStreak(completed, referenceDate);
     final longestStreak = _calculateLongestStreak(completed);
-    final heatmap = _buildMonthlyHeatmap(completed, relevantLogs);
-    final thisMonthSessions = _countMonthSessions(completed, now.year, now.month);
-    final lastMonthDate = DateTime(now.year, now.month - 1, 1);
+    final heatmap = _buildMonthlyHeatmap(completed, relevantLogs, referenceDate);
+    final thisMonthSessions =
+        _countMonthSessions(completed, referenceDate.year, referenceDate.month);
+    final lastMonthDate =
+        DateTime(referenceDate.year, referenceDate.month - 1, 1);
     final lastMonthSessions =
         _countMonthSessions(completed, lastMonthDate.year, lastMonthDate.month);
     final thisMonthMinutes =
-        _countMonthMinutes(completed, now.year, now.month);
+        _countMonthMinutes(completed, referenceDate.year, referenceDate.month);
     final lastMonthMinutes =
         _countMonthMinutes(completed, lastMonthDate.year, lastMonthDate.month);
 
@@ -105,7 +112,8 @@ class StatsCalculator {
     );
   }
 
-  static int _calculateCurrentStreak(List<WorkoutSession> sessions) {
+  static int _calculateCurrentStreak(
+      List<WorkoutSession> sessions, DateTime referenceDate) {
     if (sessions.isEmpty) return 0;
 
     final workoutDates = sessions
@@ -114,7 +122,7 @@ class StatsCalculator {
         .toList()
       ..sort((a, b) => b.compareTo(a));
 
-    final today = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+    final today = DateTime(referenceDate.year, referenceDate.month, referenceDate.day);
     var streak = 0;
     var checkDate = today;
 
@@ -152,10 +160,11 @@ class StatsCalculator {
   }
 
   static List<MonthlyHeatPoint> _buildMonthlyHeatmap(
-      List<WorkoutSession> completed, List<SetLog> relevantLogs) {
-    final today = DateTime.now();
-    final days = List.generate(30, (i) =>
-        DateTime(today.year, today.month, today.day).subtract(Duration(days: 29 - i)));
+      List<WorkoutSession> completed, List<SetLog> relevantLogs, DateTime referenceDate) {
+    final days = List.generate(
+        30,
+        (i) => DateTime(referenceDate.year, referenceDate.month, referenceDate.day)
+            .subtract(Duration(days: 29 - i)));
 
     final sessionMap = <int, WorkoutSession>{};
     for (final s in completed) {
