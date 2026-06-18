@@ -46,4 +46,111 @@ void main() {
     expect(analytics, isA<WorkoutAnalytics>());
     expect(analytics.totalWorkouts, 1);
   });
+
+  group('getHistory', () {
+    test('returns completed sessions sorted by completion time descending', () async {
+      final service = StatisticsServiceImpl(
+        repository: FakeStatisticsRepository(
+          sessions: [
+            WorkoutSession(
+              id: 1,
+              programId: 1,
+              dayId: 1,
+              startedAt: DateTime(2026, 6, 17),
+              completedAt: DateTime(2026, 6, 17),
+              isCompleted: true,
+              durationSeconds: 600,
+              totalSetsCompleted: 3,
+              setLogs: [],
+            ),
+            WorkoutSession(
+              id: 2,
+              programId: 1,
+              dayId: 1,
+              startedAt: DateTime(2026, 6, 18),
+              completedAt: DateTime(2026, 6, 18),
+              isCompleted: true,
+              durationSeconds: 600,
+              totalSetsCompleted: 3,
+              setLogs: [],
+            ),
+            WorkoutSession(
+              id: 3,
+              programId: 1,
+              dayId: 1,
+              startedAt: DateTime(2026, 6, 16),
+              completedAt: null,
+              isCompleted: false,
+              durationSeconds: 600,
+              totalSetsCompleted: 3,
+              setLogs: [],
+            ),
+          ],
+        ),
+      );
+
+      final history = await service.getHistory();
+      expect(history.map((s) => s.id).toList(), [2, 1]);
+    });
+
+    test('respects limit', () async {
+      final service = StatisticsServiceImpl(
+        repository: FakeStatisticsRepository(
+          sessions: List.generate(
+            25,
+            (i) => WorkoutSession(
+              id: i + 1,
+              programId: 1,
+              dayId: 1,
+              startedAt: DateTime(2026, 6, 1).add(Duration(days: i)),
+              completedAt: DateTime(2026, 6, 1).add(Duration(days: i)),
+              isCompleted: true,
+              durationSeconds: 600,
+              totalSetsCompleted: 3,
+              setLogs: [],
+            ),
+          ),
+        ),
+      );
+
+      final history = await service.getHistory(limit: 5);
+      expect(history.length, 5);
+    });
+  });
+
+  group('getStreak', () {
+    test('returns current streak from completed sessions', () async {
+      final service = StatisticsServiceImpl(
+        repository: FakeStatisticsRepository(
+          sessions: [
+            WorkoutSession(
+              id: 1,
+              programId: 1,
+              dayId: 1,
+              startedAt: DateTime(2026, 6, 18),
+              completedAt: DateTime(2026, 6, 18),
+              isCompleted: true,
+              durationSeconds: 600,
+              totalSetsCompleted: 3,
+              setLogs: [],
+            ),
+            WorkoutSession(
+              id: 2,
+              programId: 1,
+              dayId: 1,
+              startedAt: DateTime(2026, 6, 17),
+              completedAt: DateTime(2026, 6, 17),
+              isCompleted: true,
+              durationSeconds: 600,
+              totalSetsCompleted: 3,
+              setLogs: [],
+            ),
+          ],
+        ),
+      );
+
+      final streak = await service.getStreak();
+      expect(streak, 2);
+    });
+  });
 }

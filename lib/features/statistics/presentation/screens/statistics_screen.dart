@@ -45,6 +45,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     return values.reduce((a, b) => a + b) / values.length;
   }
 
+  // Best day is computed from the last 7 days (weeklyProgress) per the new analytics contract.
   String _bestDay(List<DailySummary> weekly) {
     if (weekly.every((d) => d.workoutCount == 0)) return '-';
     final best = weekly.reduce((a, b) => a.workoutCount > b.workoutCount ? a : b);
@@ -382,9 +383,7 @@ class _DashboardContent extends StatelessWidget {
 
   List<Widget> _topExercises(
       Map<String, int> freq, BuildContext context) {
-    final sorted = freq.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-    final top5 = sorted.take(5).toList();
+    final top5 = freq.entries.take(5).toList();
     final maxVal = top5.isNotEmpty ? top5.first.value : 1;
 
     return top5.map((e) {

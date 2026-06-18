@@ -89,6 +89,19 @@ class WorkoutAnalyticsEngine {
     return fromEvents(events, now);
   }
 
+  static int currentStreakFromCompletedSessions(
+    List<WorkoutSession> sessions,
+    DateTime now,
+  ) {
+    final today = DateTime(now.year, now.month, now.day);
+    final workoutDays = <DateTime>{};
+    for (final s in sessions.where((s) => s.isCompleted && s.completedAt != null)) {
+      final d = s.completedAt!;
+      workoutDays.add(DateTime(d.year, d.month, d.day));
+    }
+    return _computeCurrentStreak(workoutDays, today);
+  }
+
   static WorkoutAnalytics fromEvents(
     List<WorkoutEvent> events,
     DateTime now,

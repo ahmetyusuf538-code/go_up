@@ -35,12 +35,9 @@ class StatisticsServiceImpl implements StatisticsService {
   @override
   Future<int> getStreak() async {
     final sessions = await _repository.getAllCompletedSessions();
-    final logs = await _repository.getAllSetLogs();
-    final analytics = WorkoutAnalyticsEngine.fromSessionsAndLogs(
+    return WorkoutAnalyticsEngine.currentStreakFromCompletedSessions(
       sessions,
-      logs,
       DateTime.now(),
     );
-    return analytics.currentStreak;
   }
 }
