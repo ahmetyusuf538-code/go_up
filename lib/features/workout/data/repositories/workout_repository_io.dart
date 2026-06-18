@@ -35,20 +35,25 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     required String exerciseId,
     required int reps,
     required String difficulty,
+    required int setsCompleted,
   }) async {
-    final id = DateTime.now().millisecondsSinceEpoch;
-    final setLog = SetLog(
-      id: id,
-      sessionId: sessionId,
-      exerciseId: exerciseId,
-      setNumber: 1,
-      reps: reps,
-      weight: null,
-      difficulty: difficulty,
-      completed: true,
-      completedAt: DateTime.now(),
-    );
-    await JsonStore.put(_setLogs, id, _setLogToJson(setLog));
+    final baseId = DateTime.now().millisecondsSinceEpoch;
+    final now = DateTime.now();
+    for (var i = 1; i <= setsCompleted; i++) {
+      final id = baseId + i;
+      final setLog = SetLog(
+        id: id,
+        sessionId: sessionId,
+        exerciseId: exerciseId,
+        setNumber: i,
+        reps: reps,
+        weight: null,
+        difficulty: difficulty,
+        completed: true,
+        completedAt: now,
+      );
+      await JsonStore.put(_setLogs, id, _setLogToJson(setLog));
+    }
   }
 
   @override
@@ -84,6 +89,16 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     if (json == null) return;
     final updated = Map<String, dynamic>.from(json);
     updated['currentExerciseIndex'] = exerciseIndex;
+    await JsonStore.put(_sessions, sessionId, updated);
+  }
+
+  @override
+  Future<void> saveWorkoutSnapshot(int sessionId, Map<String, dynamic> snapshot) async {
+    final json = await JsonStore.get(_sessions, sessionId);
+    if (json == null) return;
+    final updated = Map<String, dynamic>.from(json);
+    updated.addAll(snapshot);
+    updated['lastSavedAt'] = DateTime.now().toIso8601String();
     await JsonStore.put(_sessions, sessionId, updated);
   }
 
@@ -125,6 +140,13 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     'isCompleted': s.isCompleted, 'durationSeconds': s.durationSeconds,
     'totalSetsCompleted': s.totalSetsCompleted,
     'currentExerciseIndex': s.currentExerciseIndex,
+    'currentPhase': s.currentPhase.name,
+    'currentSet': s.currentSet,
+    'preparationCountdown': s.preparationCountdown,
+    'exerciseCountdown': s.exerciseCountdown,
+    'restCountdown': s.restCountdown,
+    'isPaused': s.isPaused,
+    'lastSavedAt': s.lastSavedAt?.toIso8601String(),
   };
 
   Map<String, dynamic> _setLogToJson(SetLog s) => {
@@ -142,7 +164,19 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     durationSeconds: j['durationSeconds'] as int,
     totalSetsCompleted: j['totalSetsCompleted'] as int,
     currentExerciseIndex: j['currentExerciseIndex'] as int? ?? 0,
+    currentPhase: _phaseFromString(j['currentPhase'] as String?),
+    currentSet: j['currentSet'] as int? ?? 1,
+    preparationCountdown: j['preparationCountdown'] as int? ?? 5,
+    exerciseCountdown: j['exerciseCountdown'] as int? ?? 0,
+    restCountdown: j['restCountdown'] as int? ?? 30,
+    isPaused: j['isPaused'] as bool? ?? false,
+    lastSavedAt: j['lastSavedAt'] != null ? DateTime.parse(j['lastSavedAt'] as String) : null,
     setLogs: logs.map((l) => _setLogFromJson(l)).toList(),
+  );
+
+  WorkoutPhase _phaseFromString(String? value) => WorkoutPhase.values.firstWhere(
+    (p) => p.name == value,
+    orElse: () => WorkoutPhase.preparation,
   );
 
   SetLog _setLogFromJson(Map<String, dynamic> j) => SetLog(

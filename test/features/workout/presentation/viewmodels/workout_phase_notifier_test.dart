@@ -93,6 +93,31 @@ void main() {
       notifier.dispose();
     });
 
+    test('rest duration uses exercise restSeconds', () {
+      final exercises = [
+        const WorkoutExerciseData(
+          id: 'ex_1',
+          name: 'Squat',
+          defaultSets: 2,
+          defaultReps: 10,
+          restSeconds: 90,
+        ),
+      ];
+
+      final notifier = WorkoutPhaseNotifier(
+        exercises: exercises,
+        onTimedExerciseCompleted: () {},
+      );
+
+      notifier.skipPreparation();
+      notifier.forceCompleteSet();
+
+      expect(notifier.state.phase, WorkoutPhase.rest);
+      expect(notifier.state.restCountdown, 90);
+
+      notifier.dispose();
+    });
+
     test('dispose cancels timer and prevents further notifications', () async {
       var completed = false;
       final exercises = [

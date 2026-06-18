@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import '../presentation/models/workout_phase.dart';
 import 'set_log.dart';
 
 part 'workout_session.freezed.dart';
@@ -16,5 +17,12 @@ class WorkoutSession with _$WorkoutSession {
     required int totalSetsCompleted,
     required List<SetLog> setLogs,
     @Default(0) int currentExerciseIndex,
+    @Default(WorkoutPhase.preparation) WorkoutPhase currentPhase,
+    @Default(1) int currentSet,
+    @Default(5) int preparationCountdown,
+    @Default(0) int exerciseCountdown,
+    @Default(30) int restCountdown,
+    @Default(false) bool isPaused,
+    DateTime? lastSavedAt,
   }) = _WorkoutSession;
 }

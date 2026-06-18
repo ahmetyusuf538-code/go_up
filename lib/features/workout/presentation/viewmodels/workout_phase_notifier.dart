@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../domain/models/workout_session.dart';
 import '../models/workout_phase.dart';
 
 class WorkoutExerciseData {
@@ -8,6 +9,7 @@ class WorkoutExerciseData {
   final int defaultSets;
   final int defaultReps;
   final int? durationSeconds;
+  final int restSeconds;
   final String equipment;
 
   const WorkoutExerciseData({
@@ -16,6 +18,7 @@ class WorkoutExerciseData {
     this.defaultSets = 3,
     this.defaultReps = 12,
     this.durationSeconds,
+    this.restSeconds = 30,
     this.equipment = '',
   });
 
@@ -36,25 +39,49 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
     this.onTimedExerciseCompleted,
     int startIndex = 0,
   }) : _exercises = exercises {
-    _state = WorkoutState(
-      phase: WorkoutPhase.preparation,
-      preparationCountdown: 5,
-      exerciseCountdown: _getInitialCountdown(startIndex),
-      setState: _getSetState(startIndex),
-      currentExerciseIndex: startIndex,
-      totalExercises: exercises.length,
-      currentExerciseName: exercises[startIndex].name,
-      currentExerciseId: exercises[startIndex].id,
-      nextExerciseName:
-          startIndex + 1 < exercises.length ? exercises[startIndex + 1].name : null,
-      nextExerciseId:
-          startIndex + 1 < exercises.length ? exercises[startIndex + 1].id : null,
-    );
+    _state = _buildInitialState(startIndex);
     _startPreparation();
+  }
+
+  WorkoutPhaseNotifier.resume({
+    required WorkoutSession session,
+    required List<WorkoutExerciseData> exercises,
+    this.onWorkoutComplete,
+    this.onTimedExerciseCompleted,
+  }) : _exercises = exercises {
+    _restore(session);
   }
 
   WorkoutState get state => _state;
   bool get isPaused => _isPaused;
+
+  WorkoutState _buildInitialState(int index) {
+    final ex = _exercises[index];
+    return WorkoutState(
+      phase: WorkoutPhase.preparation,
+      preparationCountdown: 5,
+      exerciseCountdown: _getInitialCountdown(index),
+      setState: _getSetState(index),
+      currentExerciseIndex: index,
+      totalExercises: _exercises.length,
+      currentExerciseName: ex.name,
+      currentExerciseId: ex.id,
+      nextExerciseName:
+          index + 1 < _exercises.length ? _exercises[index + 1].name : null,
+      nextExerciseId:
+          index + 1 < _exercises.length ? _exercises[index + 1].id : null,
+    );
+  }
+
+  Map<String, dynamic> toSnapshot() => {
+        'currentExerciseIndex': _state.currentExerciseIndex,
+        'currentPhase': _state.phase.name,
+        'currentSet': _state.setState.currentSet,
+        'preparationCountdown': _state.preparationCountdown,
+        'exerciseCountdown': _state.exerciseCountdown,
+        'restCountdown': _state.restCountdown,
+        'isPaused': _isPaused,
+      };
 
   int _getInitialCountdown(int index) {
     final ex = _exercises[index];
@@ -62,10 +89,10 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
     return 0;
   }
 
-  SetState _getSetState(int index) {
+  SetState _getSetState(int index, {int currentSet = 1}) {
     final ex = _exercises[index];
     return SetState(
-      currentSet: 1,
+      currentSet: currentSet,
       totalSets: ex.defaultSets,
       isTimed: ex.isTimed,
       targetSeconds: ex.durationSeconds ?? 30,
@@ -73,9 +100,114 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
     );
   }
 
-  void _startPreparation() {
+  void _restore(WorkoutSession session) {
+    final index = session.currentExerciseIndex.clamp(0, _exercises.length - 1);
+    final ex = _exercises[index];
+    _isPaused = session.isPaused;
+    _state = WorkoutState(
+      phase: session.currentPhase,
+      preparationCountdown: session.preparationCountdown,
+      exerciseCountdown: session.exerciseCountdown,
+      restCountdown: session.restCountdown,
+      setState: _getSetState(index, currentSet: session.currentSet.clamp(1, ex.defaultSets)),
+      currentExerciseIndex: index,
+      totalExercises: _exercises.length,
+      currentExerciseName: ex.name,
+      currentExerciseId: ex.id,
+      nextExerciseName:
+          index + 1 < _exercises.length ? _exercises[index + 1].name : null,
+      nextExerciseId:
+          index + 1 < _exercises.length ? _exercises[index + 1].id : null,
+    );
+
+    final savedAt = session.lastSavedAt ?? DateTime.now();
+    final elapsed = DateTime.now().difference(savedAt).inSeconds;
+    _fastForward(elapsed);
+
+    _startPhaseTimer();
+  }
+
+  void _fastForward(int elapsed) {
+    for (var i = 0; i < elapsed; i++) {
+      switch (_state.phase) {
+        case WorkoutPhase.preparation:
+          if (_state.preparationCountdown <= 1) {
+            _enterExerciseFromRestore();
+          } else {
+            _state = _state.copyWith(
+                preparationCountdown: _state.preparationCountdown - 1);
+          }
+        case WorkoutPhase.exercise:
+          if (!_state.setState.isTimed) return;
+          if (_state.exerciseCountdown <= 1) {
+            _completeTimedExerciseFromRestore();
+          } else {
+            _state = _state.copyWith(
+                exerciseCountdown: _state.exerciseCountdown - 1);
+          }
+        case WorkoutPhase.rest:
+          if (_state.restCountdown <= 1) {
+            _enterNextSetFromRestore();
+          } else {
+            _state = _state.copyWith(
+                restCountdown: _state.restCountdown - 1);
+          }
+        case WorkoutPhase.completed:
+        case WorkoutPhase.finished:
+          return;
+      }
+    }
+  }
+
+  void _enterExerciseFromRestore() {
     _state = _state.copyWith(
-        phase: WorkoutPhase.preparation, preparationCountdown: 5);
+      phase: WorkoutPhase.exercise,
+      exerciseCountdown: _getInitialCountdown(_state.currentExerciseIndex),
+      preparationCountdown: 0,
+    );
+  }
+
+  void _completeTimedExerciseFromRestore() {
+    final s = _state.setState;
+    if (s.isLastSet) {
+      _state = _state.copyWith(phase: WorkoutPhase.completed);
+    } else {
+      final nextRest = _exercises[_state.currentExerciseIndex].restSeconds;
+      _state = _state.copyWith(
+        setState: s.copyWith(currentSet: s.currentSet + 1),
+        phase: WorkoutPhase.rest,
+        restCountdown: nextRest,
+        exerciseCountdown: 0,
+      );
+    }
+  }
+
+  void _enterNextSetFromRestore() {
+    _state = _state.copyWith(
+      phase: WorkoutPhase.exercise,
+      exerciseCountdown: _getInitialCountdown(_state.currentExerciseIndex),
+      restCountdown: 0,
+    );
+  }
+
+  void _startPhaseTimer() {
+    _timer?.cancel();
+    switch (_state.phase) {
+      case WorkoutPhase.preparation:
+        _startPreparation();
+      case WorkoutPhase.exercise when _state.setState.isTimed && !_isPaused:
+        _startExerciseTimer();
+      case WorkoutPhase.rest when !_isPaused:
+        _startRest();
+      case WorkoutPhase.completed:
+      case WorkoutPhase.finished:
+      case WorkoutPhase.exercise:
+        notifyListeners();
+    }
+  }
+
+  void _startPreparation() {
+    _state = _state.copyWith(phase: WorkoutPhase.preparation);
     notifyListeners();
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -123,10 +255,11 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
     if (s.isLastSet) {
       _onExerciseComplete();
     } else {
+      final nextRest = _exercises[_state.currentExerciseIndex].restSeconds;
       _state = _state.copyWith(
           setState: s.copyWith(currentSet: s.currentSet + 1),
           phase: WorkoutPhase.rest,
-          restCountdown: 30);
+          restCountdown: nextRest);
       notifyListeners();
       _startRest();
     }

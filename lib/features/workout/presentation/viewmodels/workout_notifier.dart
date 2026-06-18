@@ -68,6 +68,7 @@ class WorkoutNotifier extends StateNotifier<AsyncValue<void>> {
     required String exerciseId,
     required int reps,
     required String difficulty,
+    required int setsCompleted,
   }) async {
     state = const AsyncValue.loading();
     try {
@@ -76,6 +77,7 @@ class WorkoutNotifier extends StateNotifier<AsyncValue<void>> {
         exerciseId: exerciseId,
         reps: reps,
         difficulty: difficulty,
+        setsCompleted: setsCompleted,
       );
       state = const AsyncValue.data(null);
     } catch (e, st) {
@@ -95,5 +97,9 @@ class WorkoutNotifier extends StateNotifier<AsyncValue<void>> {
 
   Future<void> saveWorkoutProgress(int sessionId, int exerciseIndex) async {
     await _workoutRepository.saveWorkoutProgress(sessionId, exerciseIndex);
+  }
+
+  Future<void> saveWorkoutSnapshot(int sessionId, Map<String, dynamic> snapshot) async {
+    await _workoutRepository.saveWorkoutSnapshot(sessionId, snapshot);
   }
 }

@@ -85,6 +85,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
                 defaultSets: pe.sets,
                 defaultReps: int.tryParse(pe.reps) ?? 12,
                 durationSeconds: pe.exercise.durationSeconds,
+                restSeconds: pe.restSeconds,
                 equipment: pe.exercise.equipment.name,
               ))
           .toList();
@@ -100,13 +101,26 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
             )).toList();
       }
 
-      final notifier = WorkoutPhaseNotifier(
-        exercises: _exerciseDataList,
-        onWorkoutComplete: _finishWorkout,
-        onTimedExerciseCompleted: _onTimedExerciseCompleted,
-        startIndex: session.currentExerciseIndex,
-      );
-      _phaseListener = () => setState(() {});
+      final WorkoutPhaseNotifier notifier;
+      if (session.lastSavedAt != null && !session.isCompleted) {
+        notifier = WorkoutPhaseNotifier.resume(
+          session: session,
+          exercises: _exerciseDataList,
+          onWorkoutComplete: _finishWorkout,
+          onTimedExerciseCompleted: _onTimedExerciseCompleted,
+        );
+      } else {
+        notifier = WorkoutPhaseNotifier(
+          exercises: _exerciseDataList,
+          onWorkoutComplete: _finishWorkout,
+          onTimedExerciseCompleted: _onTimedExerciseCompleted,
+          startIndex: session.currentExerciseIndex,
+        );
+      }
+      _phaseListener = () {
+        setState(() {});
+        _saveSnapshot();
+      };
       notifier.addListener(_phaseListener!);
       _phaseNotifier = notifier;
 
@@ -190,6 +204,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
         exerciseId: exercise.exercise.id,
         reps: reps,
         difficulty: difficulty,
+        setsCompleted: exercise.sets,
       );
       _difficulties.add(difficulty);
     } catch (_) {
