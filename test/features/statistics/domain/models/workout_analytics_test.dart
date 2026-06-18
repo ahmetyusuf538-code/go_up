@@ -33,6 +33,29 @@ void main() {
     expect(updated.currentStreak, 3);
     expect(updated.totalWorkouts, 2);
   });
+
+  test('difficultyCounts equality and hashCode are order-independent', () {
+    const a = WorkoutAnalytics(
+      totalWorkouts: 1,
+      completedWorkouts: 1,
+      completionRate: 1.0,
+      currentStreak: 1,
+      longestStreak: 1,
+      totalSets: 1,
+      totalDurationSeconds: 60,
+      difficultyCounts: {'easy': 1, 'hard': 2},
+      topExercises: [],
+      weeklyProgress: [],
+      monthlyHeatmap: [],
+      thisMonth: MonthlySummary(year: 2026, month: 6),
+      lastMonth: MonthlySummary(year: 2026, month: 5),
+    );
+    final b = a.copyWith(
+      difficultyCounts: const {'hard': 2, 'easy': 1},
+    );
+    expect(a, b);
+    expect(a.hashCode, b.hashCode);
+  });
 }
 
 DateTime _date(int y, int m, int d) => DateTime(y, m, d);

@@ -92,7 +92,9 @@ class WorkoutAnalytics {
         longestStreak,
         totalSets,
         totalDurationSeconds,
-        Object.hashAll(difficultyCounts.entries),
+        Object.hashAllUnordered(
+          difficultyCounts.entries.map((e) => (e.key, e.value)),
+        ),
         Object.hashAll(topExercises),
         Object.hashAll(weeklyProgress),
         Object.hashAll(monthlyHeatmap),
