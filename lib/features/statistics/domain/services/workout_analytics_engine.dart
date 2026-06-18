@@ -61,6 +61,7 @@ class WorkoutAnalyticsEngine {
     final sessionMap = {for (final s in sessions) s.id: s};
 
     for (final log in logs) {
+      if (!log.completed) continue;
       if (!sessionMap.containsKey(log.sessionId)) continue;
       events.add(SetCompletedEvent(
         sessionId: log.sessionId,
@@ -127,7 +128,6 @@ class WorkoutAnalyticsEngine {
     final dailyVolume = <DateTime, _DailyVolume>{};
 
     for (final entry in sessionMap.entries) {
-      final sessionId = entry.key;
       final agg = entry.value;
       totalSets += agg.sets;
 
@@ -142,7 +142,7 @@ class WorkoutAnalyticsEngine {
       if (agg.completed) {
         final day = DateTime(agg.completedAt!.year, agg.completedAt!.month, agg.completedAt!.day);
         workoutDays.add(day);
-        dailyVolume.putIfAbsent(day, () => _DailyVolume()).addSession(sessionId, agg.sets, agg.durationSeconds);
+        dailyVolume.putIfAbsent(day, () => _DailyVolume()).addSession(entry.key, agg.sets, agg.durationSeconds);
         totalDurationSeconds += agg.durationSeconds;
       }
     }
