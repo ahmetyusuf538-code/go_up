@@ -16,5 +16,5 @@ abstract class WorkoutRepository {
   Future<void> saveWorkoutSnapshot(int sessionId, Map<String, dynamic> snapshot);
   Future<WorkoutSession?> getWorkoutSession(int sessionId);
   Future<List<WorkoutSession>> getSessionsByProgramId(int programId);
-  Future<WorkoutSession?> getResumableSession(int programId, int dayId);
+  Future<WorkoutSession?> getResumableSession(int programId, int dayId, {DateTime? now});
 }

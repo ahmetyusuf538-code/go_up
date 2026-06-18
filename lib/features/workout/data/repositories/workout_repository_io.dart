@@ -44,6 +44,7 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
   }) async {
     final now = DateTime.now();
     for (var i = 1; i <= setsCompleted; i++) {
+      // `id` is recalculated by `completeSet`; 0 is just a placeholder.
       final setLog = SetLog(
         id: 0,
         sessionId: sessionId,
@@ -100,8 +101,8 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     final json = await JsonStore.get(_sessions, sessionId);
     if (json == null) return;
     final updated = Map<String, dynamic>.from(json);
-    updated.addAll(snapshot);
     updated['lastSavedAt'] = DateTime.now().toIso8601String();
+    updated.addAll(snapshot);
     await JsonStore.put(_sessions, sessionId, updated);
   }
 
@@ -136,8 +137,23 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     }).toList();
   }
 
+  DateTime? _parseDateTime(dynamic value) {
+    if (value == null) return null;
+    if (value is! String) return null;
+    try {
+      return DateTime.parse(value);
+    } catch (_) {
+      return null;
+    }
+  }
+
   @override
-  Future<WorkoutSession?> getResumableSession(int programId, int dayId) async {
+  Future<WorkoutSession?> getResumableSession(
+    int programId,
+    int dayId, {
+    DateTime? now,
+  }) async {
+    final reference = now ?? DateTime.now();
     final all = await JsonStore.getAll(_sessions);
     final candidates = all
         .where((j) =>
@@ -148,17 +164,17 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     if (candidates.isEmpty) return null;
 
     candidates.sort((a, b) {
-      final da = DateTime.parse(a['lastSavedAt'] as String? ?? a['startedAt'] as String);
-      final db = DateTime.parse(b['lastSavedAt'] as String? ?? b['startedAt'] as String);
+      final da = _parseDateTime(a['lastSavedAt']) ?? _parseDateTime(a['startedAt']);
+      final db = _parseDateTime(b['lastSavedAt']) ?? _parseDateTime(b['startedAt']);
+      if (da == null || db == null) return 0;
       return db.compareTo(da);
     });
 
     final latest = candidates.first;
-    final lastSavedAt = latest['lastSavedAt'] != null
-        ? DateTime.parse(latest['lastSavedAt'] as String)
-        : DateTime.parse(latest['startedAt'] as String);
-    final now = DateTime.now();
-    if (now.difference(lastSavedAt) > _abandonmentTtl) return null;
+    final lastSavedAt = _parseDateTime(latest['lastSavedAt']) ??
+        _parseDateTime(latest['startedAt']);
+    if (lastSavedAt == null) return null;
+    if (reference.difference(lastSavedAt) > _abandonmentTtl) return null;
 
     return getWorkoutSession(latest['id'] as int);
   }
