@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
-import 'exercise_pose_database.dart';
-import 'pose_frame.dart';
-import 'silhouette_painter.dart';
 
-class ExerciseVisualWidget extends StatefulWidget {
+class ExerciseVisualWidget extends StatelessWidget {
   final String exerciseName;
   final String exerciseId;
   final double height;
@@ -12,201 +9,109 @@ class ExerciseVisualWidget extends StatefulWidget {
     super.key,
     required this.exerciseName,
     required this.exerciseId,
-    this.height = 220,
+    this.height = 200,
   });
 
-  @override
-  State<ExerciseVisualWidget> createState() => _ExerciseVisualWidgetState();
-}
+  static const _groupConfig = {
+    'legs':     { 'icon': Icons.fitness_center, 'color': Color(0xFFE53935), 'label': 'Bacak' },
+    'chest':    { 'icon': Icons.fitness_center, 'color': Color(0xFF1E88E5), 'label': 'Gogus' },
+    'back':     { 'icon': Icons.fitness_center, 'color': Color(0xFF8E24AA), 'label': 'Sirt' },
+    'shoulder': { 'icon': Icons.fitness_center, 'color': Color(0xFFFB8C00), 'label': 'Omuz' },
+    'arms':     { 'icon': Icons.fitness_center, 'color': Color(0xFF43A047), 'label': 'Kol' },
+    'core':     { 'icon': Icons.fitness_center, 'color': Color(0xFFFF6F00), 'label': 'Karin' },
+    'fullbody': { 'icon': Icons.fitness_center, 'color': Color(0xFF00897B), 'label': 'Tum Vucut' },
+    'mobility': { 'icon': Icons.self_improvement, 'color': Color(0xFF5C6BC0), 'label': 'Esneme' },
+  };
 
-class _ExerciseVisualWidgetState extends State<ExerciseVisualWidget>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  bool _showImage1 = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1500),
-    )..addStatusListener((status) {
-        if (status == AnimationStatus.completed) {
-          setState(() => _showImage1 = !_showImage1);
-          _controller.reset();
-          _controller.forward();
-        }
-      });
-    _controller.forward();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  bool get _hasGif {
-    final mapped = _exerciseImageName(widget.exerciseId);
-    final fallback = _fallbackName(widget.exerciseId);
-    return mapped != fallback;
-  }
-
-  String get _imageUrl {
-    final name = _exerciseImageName(widget.exerciseId);
-    final suffix = _showImage1 ? '0' : '1';
-    return 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/${name}_$suffix.gif';
-  }
-
-  String _exerciseImageName(String id) {
-    const map = {
-      'ex_legs_001': 'squat',
-      'ex_legs_002': 'lunge',
-      'ex_legs_003': 'leg_press',
-      'ex_legs_004': 'romanian_deadlift',
-      'ex_legs_005': 'calf_raise',
-      'ex_legs_006': 'glute_bridge',
-      'ex_legs_007': 'step_up',
-      'ex_chest_001': 'push_up',
-      'ex_chest_002': 'bench_press',
-      'ex_chest_003': 'bench_press',
-      'ex_back_001': 'pull_up',
-      'ex_back_002': 'barbell_row',
-      'ex_back_005': 'deadlift',
-      'ex_shoulder_001': 'overhead_press',
-      'ex_shoulder_002': 'lateral_raise',
-      'ex_arms_001': 'bicep_curl',
-      'ex_arms_004': 'tricep_dip',
-      'ex_core_001': 'plank',
-      'ex_core_002': 'crunch',
-      'ex_core_005': 'mountain_climber',
-      'ex_fullbody_001': 'burpee',
-      'ex_core_010': 'side_plank',
-    };
-    return map[id] ?? _fallbackName(id);
-  }
-
-  String _fallbackName(String id) {
-    final parts = id.replaceFirst('ex_', '').split('_');
-    if (parts.length >= 2) return '${parts[1]}_${parts[0]}';
-    return id;
-  }
-
-  Widget _buildNameCard() {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.fitness_center,
-            size: 48,
-            color: Colors.white.withAlpha(50),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            widget.exerciseName,
-            style: TextStyle(
-              color: Colors.white.withAlpha(150),
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSilhouette(List<PoseFrame> poses) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (_, child) {
-        final lerped = poses[0].lerp(poses[1], _controller.value);
-        return CustomPaint(
-          painter: SilhouettePainter(pose: lerped, color: Colors.white70),
-          size: Size.infinite,
-        );
-      },
-    );
+  Map<String, dynamic> get _config {
+    final group = exerciseId.contains('_')
+        ? exerciseId.split('_')[1]
+        : 'fullbody';
+    return _groupConfig[group] ?? _groupConfig['fullbody']!;
   }
 
   @override
   Widget build(BuildContext context) {
-    final poses = ExercisePoseDatabase.getPoses(widget.exerciseId);
-    final hasPoses = poses != null && poses.length == 2;
+    final config = _config;
+    final color = config['color'] as Color;
+    final icon = config['icon'] as IconData;
+    final label = config['label'] as String;
 
-    Widget visualContent;
-
-    if (_hasGif) {
-      visualContent = AnimatedBuilder(
-        animation: _controller,
-        builder: (_, child) {
-          return ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: Image.network(
-              _imageUrl,
-              fit: BoxFit.contain,
-              errorBuilder: (context, error, stack) {
-                if (hasPoses) {
-                  return _buildSilhouette(poses);
-                }
-                return _buildNameCard();
-              },
-              loadingBuilder: (_, child, progress) {
-                if (progress == null) return child;
-                return Center(
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white.withAlpha(80),
-                  ),
-                );
-              },
-            ),
-          );
-        },
-      );
-    } else if (hasPoses) {
-      visualContent = ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: _buildSilhouette(poses),
-      );
-    } else {
-      visualContent = _buildNameCard();
-    }
-
-    return SizedBox(
-      height: widget.height,
+    return Container(
+      height: height,
+      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            color.withAlpha(80),
+            color.withAlpha(25),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: color.withAlpha(100),
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: color.withAlpha(50),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
       child: Stack(
-        fit: StackFit.expand,
         children: [
-          Container(
-            margin: const EdgeInsets.symmetric(horizontal: 24),
-            decoration: BoxDecoration(
-              color: const Color(0xFF1A1A2E),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white10),
+          Positioned(
+            right: -20,
+            bottom: -20,
+            child: Icon(
+              icon,
+              size: 120,
+              color: color.withAlpha(40),
             ),
           ),
-          visualContent,
-          Positioned(
-            bottom: 8,
-            left: 0,
-            right: 0,
-            child: Center(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: Colors.black54,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: AnimatedBuilder(
-                  animation: _controller,
-                  builder: (_, child) => Icon(
-                    _showImage1 ? Icons.looks_one : Icons.looks_two,
-                    size: 12,
-                    color: Colors.white38,
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: color.withAlpha(80),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      color: color,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.2,
+                    ),
                   ),
                 ),
-              ),
+                const SizedBox(height: 16),
+                Text(
+                  exerciseName,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    height: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Icon(
+                  icon,
+                  size: 36,
+                  color: color.withAlpha(180),
+                ),
+              ],
             ),
           ),
         ],
