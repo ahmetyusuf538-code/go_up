@@ -27,10 +27,13 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
   Timer? _timer;
   final List<WorkoutExerciseData> _exercises;
   final VoidCallback? onWorkoutComplete;
+  final VoidCallback? onTimedExerciseCompleted;
+  bool _isPaused = false;
 
   WorkoutPhaseNotifier({
     required List<WorkoutExerciseData> exercises,
     this.onWorkoutComplete,
+    this.onTimedExerciseCompleted,
     int startIndex = 0,
   }) : _exercises = exercises {
     _state = WorkoutState(
@@ -51,11 +54,12 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
   }
 
   WorkoutState get state => _state;
+  bool get isPaused => _isPaused;
 
   int _getInitialCountdown(int index) {
     final ex = _exercises[index];
     if (ex.isTimed) return ex.durationSeconds ?? 30;
-    return ex.defaultReps;
+    return 0;
   }
 
   SetState _getSetState(int index) {
@@ -87,16 +91,24 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
   }
 
   void _startExercise() {
+    _isPaused = false;
     _state = _state.copyWith(
         phase: WorkoutPhase.exercise,
         exerciseCountdown:
             _getInitialCountdown(_state.currentExerciseIndex));
     notifyListeners();
     _timer?.cancel();
+    if (_state.setState.isTimed) {
+      _startExerciseTimer();
+    }
+  }
+
+  void _startExerciseTimer() {
+    _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_state.exerciseCountdown <= 1) {
         timer.cancel();
-        _onSetComplete();
+        onTimedExerciseCompleted?.call();
       } else {
         _state = _state.copyWith(
             exerciseCountdown: _state.exerciseCountdown - 1);
@@ -106,6 +118,7 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
   }
 
   void _onSetComplete() {
+    _isPaused = false;
     final s = _state.setState;
     if (s.isLastSet) {
       _onExerciseComplete();
@@ -120,18 +133,9 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
   }
 
   void forceCompleteSet() {
+    _isPaused = false;
     _timer?.cancel();
-    final s = _state.setState;
-    if (s.isLastSet) {
-      _onExerciseComplete();
-    } else {
-      _state = _state.copyWith(
-          setState: s.copyWith(currentSet: s.currentSet + 1),
-          phase: WorkoutPhase.rest,
-          restCountdown: 30);
-      notifyListeners();
-      _startRest();
-    }
+    _onSetComplete();
   }
 
   void _startRest() {
@@ -161,6 +165,7 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
   }
 
   void goToNextExercise() {
+    _isPaused = false;
     final next = _state.currentExerciseIndex + 1;
     if (next >= _exercises.length) {
       _state = _state.copyWith(phase: WorkoutPhase.finished);
@@ -195,6 +200,26 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
     if (_state.phase == WorkoutPhase.preparation) {
       _timer?.cancel();
       _startExercise();
+    }
+  }
+
+  void pauseExercise() {
+    if (_state.phase == WorkoutPhase.exercise &&
+        _state.setState.isTimed &&
+        !_isPaused) {
+      _isPaused = true;
+      _timer?.cancel();
+      notifyListeners();
+    }
+  }
+
+  void resumeExercise() {
+    if (_isPaused) {
+      _isPaused = false;
+      notifyListeners();
+      if (_state.phase == WorkoutPhase.exercise && _state.setState.isTimed) {
+        _startExerciseTimer();
+      }
     }
   }
 

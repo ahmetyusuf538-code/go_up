@@ -28,8 +28,10 @@ class ActiveWorkoutScreen extends ConsumerStatefulWidget {
       _ActiveWorkoutScreenState();
 }
 
-class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
-  late final WorkoutPhaseNotifier _phaseNotifier;
+class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
+    with WidgetsBindingObserver {
+  WorkoutPhaseNotifier? _phaseNotifier;
+  VoidCallback? _phaseListener;
   late List<WorkoutExerciseData> _exerciseDataList;
   ProgramDay? _day;
   bool _isLoading = true;
@@ -38,15 +40,17 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
   bool _timedExerciseCompleted = false;
   final List<String> _difficulties = [];
 
-  int get _currentExerciseIndex => _phaseNotifier.state.currentExerciseIndex;
+  int get _currentExerciseIndex => _phaseNotifier!.state.currentExerciseIndex;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadSession();
   }
 
   Future<void> _loadSession() async {
+    final loadStopwatch = Stopwatch()..start();
     try {
       final repository = WorkoutRepositoryImpl();
       final session = await repository.getWorkoutSession(widget.sessionId);
@@ -61,8 +65,10 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
       final programRepository = ProgramRepositoryImpl(
         exerciseRepository: ExerciseRepositoryImpl(),
       );
-      var program = await programRepository.getProgramById(session.programId);
-      program ??= await programRepository.getActiveProgram();
+      final programByIdFuture = programRepository.getProgramById(session.programId);
+      final activeProgramFuture = programRepository.getActiveProgram();
+      var program = await programByIdFuture;
+      program ??= await activeProgramFuture;
       final day = program?.days.firstWhere(
         (d) => d.id == session.dayId,
         orElse: () => throw Exception('Gun bulunamadi'),
@@ -94,22 +100,61 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
             )).toList();
       }
 
-      _phaseNotifier = WorkoutPhaseNotifier(
+      final notifier = WorkoutPhaseNotifier(
         exercises: _exerciseDataList,
         onWorkoutComplete: _finishWorkout,
+        onTimedExerciseCompleted: _onTimedExerciseCompleted,
         startIndex: session.currentExerciseIndex,
       );
-      _phaseNotifier.addListener(() => setState(() {}));
+      _phaseListener = () => setState(() {});
+      notifier.addListener(_phaseListener!);
+      _phaseNotifier = notifier;
+
+      debugPrint(
+        'Workout session loaded in ${loadStopwatch.elapsedMilliseconds}ms, '
+        'exercises: ${_exerciseDataList.length}',
+      );
 
       setState(() {
         _day = adaptedDay;
         _isLoading = false;
       });
     } catch (e) {
+      debugPrint('Workout session load failed after ${loadStopwatch.elapsedMilliseconds}ms: $e');
       setState(() {
         _error = e.toString();
         _isLoading = false;
       });
+    }
+  }
+
+  void _onTimedExerciseCompleted() {
+    if (mounted) {
+      setState(() => _timedExerciseCompleted = true);
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    final notifier = _phaseNotifier;
+    final listener = _phaseListener;
+    if (notifier != null && listener != null) {
+      notifier.removeListener(listener);
+      notifier.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final notifier = _phaseNotifier;
+    if (notifier == null) return;
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive) {
+      notifier.pauseExercise();
+    } else if (state == AppLifecycleState.resumed) {
+      notifier.resumeExercise();
     }
   }
 
@@ -156,7 +201,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
       return;
     }
 
-    _phaseNotifier.forceCompleteSet();
+    _phaseNotifier!.forceCompleteSet();
 
     setState(() {
       _isCompleting = false;
@@ -261,7 +306,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
         body: SafeArea(
           child: Column(
             children: [
-              if (_phaseNotifier.state.phase != WorkoutPhase.finished)
+              if (_phaseNotifier!.state.phase != WorkoutPhase.finished)
                 _buildProgressBar(theme, colorScheme),
               Expanded(child: _buildBody(theme, colorScheme)),
             ],
@@ -314,7 +359,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
     final exercise = _currentExercise;
     if (exercise == null) return _buildFinishContent(theme, colorScheme);
 
-    final phaseState = _phaseNotifier.state;
+    final phaseState = _phaseNotifier!.state;
     switch (phaseState.phase) {
       case WorkoutPhase.preparation:
         return PreparationPhase(
@@ -322,14 +367,14 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
           exerciseName: phaseState.currentExerciseName,
           currentIndex: phaseState.currentExerciseIndex,
           totalExercises: phaseState.totalExercises,
-          onSkip: () => _phaseNotifier.skipPreparation(),
+          onSkip: () => _phaseNotifier!.skipPreparation(),
         );
       case WorkoutPhase.rest:
         return RestPhase(
           countdown: phaseState.restCountdown,
           currentSet: phaseState.setState.currentSet,
           totalSets: phaseState.setState.totalSets,
-          onSkip: () => _phaseNotifier.skipRest(),
+          onSkip: () => _phaseNotifier!.skipRest(),
         );
       case WorkoutPhase.completed:
         return CompletedPhase(
@@ -339,9 +384,10 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
           currentIndex: phaseState.currentExerciseIndex,
           totalExercises: phaseState.totalExercises,
           onNext: () {
-            _phaseNotifier.goToNextExercise();
+            setState(() => _timedExerciseCompleted = false);
+            _phaseNotifier!.goToNextExercise();
             ref.read(workoutNotifierProvider.notifier).saveWorkoutProgress(
-                widget.sessionId, _phaseNotifier.state.currentExerciseIndex);
+                widget.sessionId, _phaseNotifier!.state.currentExerciseIndex);
           },
         );
       case WorkoutPhase.finished:
@@ -399,10 +445,17 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
                 children: [
                   if (exercise.exercise.exerciseType == ExerciseType.timed)
                     ExerciseTimer(
-                      durationSeconds:
-                          exercise.exercise.durationSeconds ?? 30,
-                      onCompleted: () =>
-                          setState(() => _timedExerciseCompleted = true),
+                      remainingSeconds: _phaseNotifier!.state.exerciseCountdown,
+                      totalSeconds: exercise.exercise.durationSeconds ?? 30,
+                      isPaused: _phaseNotifier!.isPaused,
+                      isCompleted: _timedExerciseCompleted,
+                      onTogglePause: () {
+                        if (_phaseNotifier!.isPaused) {
+                          _phaseNotifier!.resumeExercise();
+                        } else {
+                          _phaseNotifier!.pauseExercise();
+                        }
+                      },
                     )
                   else
                     Container(

@@ -4,7 +4,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 class JsonStore {
   static const _key = 'go_up_db';
 
+  static Map<String, dynamic>? _cache;
+  static Future<Map<String, dynamic>>? _loadFuture;
+
   static Future<Map<String, dynamic>> _load() async {
+    if (_cache != null) return _cache!;
+    if (_loadFuture != null) return _loadFuture!;
+
+    _loadFuture = _loadFromPrefs();
+    final data = await _loadFuture!;
+    _cache = data;
+    _loadFuture = null;
+    return data;
+  }
+
+  static Future<Map<String, dynamic>> _loadFromPrefs() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_key);
     if (raw == null) return {};
@@ -18,6 +32,13 @@ class JsonStore {
   static Future<void> _save(Map<String, dynamic> data) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_key, jsonEncode(data));
+    _cache = data;
+  }
+
+  /// Clears the in-memory cache. Useful for tests and after bulk data changes.
+  static void clearCache() {
+    _cache = null;
+    _loadFuture = null;
   }
 
   static Future<Map<String, dynamic>?> get(String collection, dynamic id) async {

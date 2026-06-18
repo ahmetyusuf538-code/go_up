@@ -58,10 +58,11 @@ class StatsCalculator {
           DateTime(now.year, now.month, now.day).subtract(Duration(days: i));
       final nextDay = date.add(const Duration(days: 1));
       final dayExercises = relevantLogs.where((l) {
-        final session = completed.firstWhere(
-          (s) => s.id == l.sessionId,
-          orElse: () => completed.first,
+        final session = completed.cast<WorkoutSession?>().firstWhere(
+          (s) => s!.id == l.sessionId,
+          orElse: () => null,
         );
+        if (session == null) return false;
         return !session.startedAt.isBefore(date) &&
             session.startedAt.isBefore(nextDay);
       }).length;
@@ -71,7 +72,7 @@ class StatsCalculator {
       ));
     }
 
-    final completionRate = totalSessions > 0 ? 1.0 : 0.0;
+    final completionRate = sessions.isEmpty ? 0.0 : completed.length / sessions.length;
 
     final currentStreak = _calculateCurrentStreak(completed);
     final longestStreak = _calculateLongestStreak(completed);

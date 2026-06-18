@@ -78,6 +78,9 @@ class ExerciseRepositoryImpl implements ExerciseRepository {
 
   @override
   Future<Exercise?> getExerciseById(String id) async {
+    if (_cached != null) {
+      return _cached!.cast<Exercise?>().firstWhere((e) => e!.id == id, orElse: () => null);
+    }
     await _seedIfNeeded();
     final json = await JsonStore.get(_collection, id);
     if (json != null) return _fromJson(json);
