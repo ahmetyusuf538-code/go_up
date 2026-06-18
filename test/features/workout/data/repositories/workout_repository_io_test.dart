@@ -62,14 +62,14 @@ void main() {
       expect(resumable!.id, session.id);
     });
 
-    test('returns null for abandoned session', () async {
+    test('does not reject a freshly saved incomplete session', () async {
       final repo = WorkoutRepositoryImpl();
       final session = await repo.startWorkout(1, 1);
       await repo.saveWorkoutSnapshot(session.id, {'currentExerciseIndex': 1});
 
-      // Note: Without a injectable clock, we can only verify the positive case
-      // directly. The TTL boundary is covered by unit tests on the model's
-      // isAbandoned helper once Task 6.1 lands.
+      // TODO: inject a clock to test the >24h TTL boundary deterministically.
+      // For now, this test documents the method path and verifies it does not
+      // reject a freshly saved session.
       final resumable = await repo.getResumableSession(1, 1);
       expect(resumable, isNotNull);
     });
