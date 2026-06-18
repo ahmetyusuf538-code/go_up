@@ -1,7 +1,8 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'exercise_metadata.dart';
 
-class ExerciseVisualWidget extends StatelessWidget {
+class ExerciseVisualWidget extends StatefulWidget {
   final String exerciseName;
   final String exerciseId;
   final double height;
@@ -12,6 +13,15 @@ class ExerciseVisualWidget extends StatelessWidget {
     required this.exerciseId,
     this.height = 200,
   });
+
+  @override
+  State<ExerciseVisualWidget> createState() => _ExerciseVisualWidgetState();
+}
+
+class _ExerciseVisualWidgetState extends State<ExerciseVisualWidget> {
+  Timer? _timer;
+  late int _remainingSeconds;
+  late final ExerciseMetadata _meta;
 
   static const _groupConfig = {
     'legs':     {'icon': Icons.fitness_center, 'color': Color(0xFFE53935), 'label': 'Bacak'},
@@ -36,16 +46,34 @@ class ExerciseVisualWidget extends StatelessWidget {
   };
 
   Map<String, dynamic> get _config {
-    final group = exerciseId.contains('_') ? exerciseId.split('_')[1] : 'fullbody';
+    final group = widget.exerciseId.contains('_') ? widget.exerciseId.split('_')[1] : 'fullbody';
     return _groupConfig[group] ?? _groupConfig['fullbody']!;
   }
 
-  ExerciseMetadata get _metadata {
-    return ExerciseMetadataDatabase.getMetadata(exerciseId)!;
+  IconData get _equipmentIcon {
+    return _equipmentIcons[_meta.equipment] ?? Icons.fitness_center;
   }
 
-  IconData get _equipmentIcon {
-    return _equipmentIcons[_metadata.equipment] ?? Icons.fitness_center;
+  @override
+  void initState() {
+    super.initState();
+    _meta = ExerciseMetadataDatabase.getMetadata(widget.exerciseId)!;
+    if (_meta.isTimed) {
+      _remainingSeconds = _meta.defaultDurationSeconds!;
+      _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (_remainingSeconds > 0) {
+          setState(() => _remainingSeconds--);
+        } else {
+          _timer?.cancel();
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
 
   @override
@@ -54,10 +82,13 @@ class ExerciseVisualWidget extends StatelessWidget {
     final color = config['color'] as Color;
     final icon = config['icon'] as IconData;
     final label = config['label'] as String;
-    final meta = _metadata;
+
+    final timeText = _meta.isTimed
+        ? '${_remainingSeconds}s'
+        : '${_meta.defaultSets}x${_meta.defaultReps}';
 
     return Container(
-      height: height,
+      height: widget.height,
       margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -120,9 +151,9 @@ class ExerciseVisualWidget extends StatelessWidget {
                     Row(
                       children: List.generate(3, (index) {
                         return Icon(
-                          index < meta.difficulty ? Icons.bolt : Icons.bolt_outlined,
+                          index < _meta.difficulty ? Icons.bolt : Icons.bolt_outlined,
                           size: 16,
-                          color: index < meta.difficulty
+                          color: index < _meta.difficulty
                               ? Colors.amber.withAlpha(230)
                               : Colors.white24,
                         );
@@ -132,7 +163,7 @@ class ExerciseVisualWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  exerciseName,
+                  widget.exerciseName,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 22,
@@ -153,15 +184,13 @@ class ExerciseVisualWidget extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            meta.isTimed ? Icons.timer : Icons.repeat,
+                            _meta.isTimed ? Icons.timer : Icons.repeat,
                             size: 14,
                             color: Colors.white70,
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            meta.isTimed
-                                ? '${meta.defaultDurationSeconds}s'
-                                : '${meta.defaultSets}x${meta.defaultReps}',
+                            timeText,
                             style: const TextStyle(
                               color: Colors.white70,
                               fontSize: 14,
@@ -188,7 +217,7 @@ class ExerciseVisualWidget extends StatelessWidget {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            meta.equipment,
+                            _meta.equipment,
                             style: const TextStyle(
                               color: Colors.white70,
                               fontSize: 13,
