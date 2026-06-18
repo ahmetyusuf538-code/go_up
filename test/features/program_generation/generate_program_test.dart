@@ -1,10 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_up/core/data/json_store.dart';
 import 'package:go_up/core/domain/enums.dart';
 import 'package:go_up/features/exercise_library/domain/models/exercise.dart';
 import 'package:go_up/features/exercise_library/domain/repositories/exercise_repository.dart';
 import 'package:go_up/features/onboarding/domain/models/user_profile.dart';
 import 'package:go_up/features/onboarding/domain/repositories/user_profile_repository.dart';
 import 'package:go_up/features/program_generation/domain/usecases/generate_program.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -13,6 +15,8 @@ void main() {
     late GenerateProgramUseCase useCase;
 
     setUp(() {
+      SharedPreferences.setMockInitialValues({});
+      JsonStore.clearCache();
       useCase = GenerateProgramUseCase(
         exerciseRepository: FakeExerciseRepository(),
         userProfileRepository: FakeUserProfileRepository(),

@@ -3,6 +3,7 @@ import '../../../adaptation/data/repositories/adaptation_repository_io.dart';
 import '../../domain/models/set_log.dart';
 import '../../domain/models/workout_session.dart';
 import '../../domain/repositories/workout_repository.dart';
+import '../../presentation/models/workout_phase.dart';
 
 class WorkoutRepositoryImpl implements WorkoutRepository {
   static const _sessions = 'workout_sessions';

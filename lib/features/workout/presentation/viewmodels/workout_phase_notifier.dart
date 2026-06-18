@@ -192,17 +192,16 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
 
   void _startPhaseTimer() {
     _timer?.cancel();
-    switch (_state.phase) {
-      case WorkoutPhase.preparation:
-        _startPreparation();
-      case WorkoutPhase.exercise when _state.setState.isTimed && !_isPaused:
-        _startExerciseTimer();
-      case WorkoutPhase.rest when !_isPaused:
-        _startRest();
-      case WorkoutPhase.completed:
-      case WorkoutPhase.finished:
-      case WorkoutPhase.exercise:
-        notifyListeners();
+    if (_state.phase == WorkoutPhase.preparation) {
+      _startPreparation();
+    } else if (_state.phase == WorkoutPhase.exercise &&
+        _state.setState.isTimed &&
+        !_isPaused) {
+      _startExerciseTimer();
+    } else if (_state.phase == WorkoutPhase.rest && !_isPaused) {
+      _startRest();
+    } else {
+      notifyListeners();
     }
   }
 

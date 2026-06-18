@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import '../presentation/models/workout_phase.dart';
+import '../../presentation/models/workout_phase.dart';
 import 'set_log.dart';
 
 part 'workout_session.freezed.dart';

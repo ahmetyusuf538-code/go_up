@@ -142,6 +142,10 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
     }
   }
 
+  Future<void> _saveSnapshot() async {
+    // Baseline no-op; P1 implements snapshot persistence here.
+  }
+
   void _onTimedExerciseCompleted() {
     if (mounted) {
       setState(() => _timedExerciseCompleted = true);
