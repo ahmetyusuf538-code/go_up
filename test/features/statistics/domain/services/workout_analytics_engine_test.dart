@@ -118,6 +118,31 @@ void main() {
 
       expect(analytics.totalDurationSeconds, 900);
     });
+
+    test('total duration excludes incomplete sessions', () {
+      final sessions = [
+        _session(
+          id: 1,
+          isCompleted: true,
+          completedAt: _date(2026, 6, 18),
+          durationSeconds: 600,
+        ),
+        _session(
+          id: 2,
+          isCompleted: false,
+          completedAt: null,
+          durationSeconds: 300,
+        ),
+      ];
+
+      final analytics = WorkoutAnalyticsEngine.fromSessionsAndLogs(
+        sessions,
+        [],
+        _date(2026, 6, 18),
+      );
+
+      expect(analytics.totalDurationSeconds, 600);
+    });
   });
 }
 
