@@ -3,6 +3,14 @@ import 'package:go_up/core/data/json_store.dart';
 import 'package:go_up/features/workout/data/repositories/workout_repository_impl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+const _sessionsKey = 'workout_sessions';
+
+Future<void> _setLastSavedAt(String key, int sessionId, DateTime value) async {
+  final json = (await JsonStore.get(key, sessionId))!;
+  json['lastSavedAt'] = value.toIso8601String();
+  await JsonStore.put(key, sessionId, json);
+}
+
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -65,6 +73,22 @@ void main() {
       final updated = await repo.getWorkoutSession(session.id);
       expect(updated!.setLogs, isEmpty);
     });
+
+    test('does nothing when setsCompleted is negative', () async {
+      final repo = WorkoutRepositoryImpl();
+      final session = await repo.startWorkout(1, 1);
+
+      await repo.completeExerciseSets(
+        sessionId: session.id,
+        exerciseId: 'ex_1',
+        reps: 10,
+        difficulty: 'normal',
+        setsCompleted: -1,
+      );
+
+      final updated = await repo.getWorkoutSession(session.id);
+      expect(updated!.setLogs, isEmpty);
+    });
   });
 
   group('WorkoutRepositoryImpl.getResumableSession', () {
@@ -82,10 +106,8 @@ void main() {
       final repo = WorkoutRepositoryImpl();
       final session = await repo.startWorkout(1, 1);
       final now = DateTime(2026, 6, 18, 12, 0);
-      await repo.saveWorkoutSnapshot(
-        session.id,
-        {'currentExerciseIndex': 1, 'lastSavedAt': now.toIso8601String()},
-      );
+      await repo.saveWorkoutSnapshot(session.id, {'currentExerciseIndex': 1});
+      await _setLastSavedAt(_sessionsKey, session.id, now);
 
       final resumable = await repo.getResumableSession(
         1,
@@ -99,10 +121,8 @@ void main() {
       final repo = WorkoutRepositoryImpl();
       final session = await repo.startWorkout(1, 1);
       final now = DateTime(2026, 6, 18, 12, 0);
-      await repo.saveWorkoutSnapshot(
-        session.id,
-        {'currentExerciseIndex': 1, 'lastSavedAt': now.toIso8601String()},
-      );
+      await repo.saveWorkoutSnapshot(session.id, {'currentExerciseIndex': 1});
+      await _setLastSavedAt(_sessionsKey, session.id, now);
 
       final resumable = await repo.getResumableSession(
         1,
@@ -115,20 +135,18 @@ void main() {
     test('prefers newer incomplete session over older one', () async {
       final repo = WorkoutRepositoryImpl();
       final older = await repo.startWorkout(1, 1);
-      await repo.saveWorkoutSnapshot(
+      await repo.saveWorkoutSnapshot(older.id, {'currentExerciseIndex': 1});
+      await _setLastSavedAt(
+        _sessionsKey,
         older.id,
-        {
-          'currentExerciseIndex': 1,
-          'lastSavedAt': DateTime(2026, 6, 17, 10).toIso8601String(),
-        },
+        DateTime(2026, 6, 17, 10),
       );
       final newer = await repo.startWorkout(1, 1);
-      await repo.saveWorkoutSnapshot(
+      await repo.saveWorkoutSnapshot(newer.id, {'currentExerciseIndex': 1});
+      await _setLastSavedAt(
+        _sessionsKey,
         newer.id,
-        {
-          'currentExerciseIndex': 1,
-          'lastSavedAt': DateTime(2026, 6, 18, 10).toIso8601String(),
-        },
+        DateTime(2026, 6, 18, 10),
       );
 
       final resumable = await repo.getResumableSession(
@@ -138,6 +156,40 @@ void main() {
       );
       expect(resumable, isNotNull);
       expect(resumable!.id, newer.id);
+    });
+
+    test('skips sessions with malformed dates', () async {
+      final repo = WorkoutRepositoryImpl();
+      final session = await repo.startWorkout(1, 1);
+      await repo.saveWorkoutSnapshot(session.id, {'currentExerciseIndex': 1});
+
+      final json = (await JsonStore.get(_sessionsKey, session.id))!;
+      json['startedAt'] = 'not-a-date';
+      json['lastSavedAt'] = 'also-not-a-date';
+      await JsonStore.put(_sessionsKey, session.id, json);
+
+      final resumable = await repo.getResumableSession(1, 1);
+      expect(resumable, isNull);
+    });
+  });
+
+  group('WorkoutRepositoryImpl.saveWorkoutSnapshot', () {
+    test('saveWorkoutSnapshot ignores caller-provided lastSavedAt', () async {
+      final repo = WorkoutRepositoryImpl();
+      final session = await repo.startWorkout(1, 1);
+      final before = DateTime.now();
+
+      await repo.saveWorkoutSnapshot(session.id, {
+        'lastSavedAt': DateTime(2000, 1, 1).toIso8601String(),
+      });
+
+      final updated = await repo.getWorkoutSession(session.id);
+      expect(updated!.lastSavedAt, isNotNull);
+      expect(
+        updated.lastSavedAt!.isAfter(before) ||
+            updated.lastSavedAt!.isAtSameMomentAs(before),
+        isTrue,
+      );
     });
   });
 }

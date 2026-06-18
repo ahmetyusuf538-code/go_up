@@ -100,9 +100,13 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
   Future<void> saveWorkoutSnapshot(int sessionId, Map<String, dynamic> snapshot) async {
     final json = await JsonStore.get(_sessions, sessionId);
     if (json == null) return;
-    final updated = Map<String, dynamic>.from(json);
-    updated['lastSavedAt'] = DateTime.now().toIso8601String();
-    updated.addAll(snapshot);
+
+    final cleanedSnapshot = Map<String, dynamic>.from(snapshot)
+      ..remove('lastSavedAt');
+    final updated = Map<String, dynamic>.from(json)
+      ..addAll(cleanedSnapshot)
+      ..['lastSavedAt'] = DateTime.now().toIso8601String();
+
     await JsonStore.put(_sessions, sessionId, updated);
   }
 
