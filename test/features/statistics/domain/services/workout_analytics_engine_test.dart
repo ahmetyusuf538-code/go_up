@@ -93,6 +93,31 @@ void main() {
 
       expect(analytics.totalSets, 0);
     });
+
+    test('total duration sums completed session durations', () {
+      final sessions = [
+        _session(
+          id: 1,
+          isCompleted: true,
+          completedAt: _date(2026, 6, 18),
+          durationSeconds: 600,
+        ),
+        _session(
+          id: 2,
+          isCompleted: true,
+          completedAt: _date(2026, 6, 17),
+          durationSeconds: 300,
+        ),
+      ];
+
+      final analytics = WorkoutAnalyticsEngine.fromSessionsAndLogs(
+        sessions,
+        [],
+        _date(2026, 6, 18),
+      );
+
+      expect(analytics.totalDurationSeconds, 900);
+    });
   });
 }
 
@@ -100,6 +125,7 @@ WorkoutSession _session({
   required int id,
   required bool isCompleted,
   DateTime? completedAt,
+  int durationSeconds = 600,
 }) {
   return WorkoutSession(
     id: id,
@@ -108,7 +134,7 @@ WorkoutSession _session({
     startedAt: completedAt ?? DateTime.now(),
     completedAt: completedAt,
     isCompleted: isCompleted,
-    durationSeconds: 600,
+    durationSeconds: durationSeconds,
     totalSetsCompleted: 3,
     setLogs: [],
   );
