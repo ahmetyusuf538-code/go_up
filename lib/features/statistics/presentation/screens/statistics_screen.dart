@@ -1,53 +1,55 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../workout/data/repositories/workout_repository_io.dart';
-import '../../../workout/domain/models/workout_session.dart';
 import '../../../workout/domain/models/set_log.dart';
-import '../../../program_generation/data/repositories/program_repository_io.dart';
-import '../../data/stats_calculator.dart';
-import '../../domain/progress_stats.dart';
+import '../../../workout/domain/models/workout_session.dart';
+import '../../domain/models/daily_summary.dart';
+import '../../domain/models/workout_analytics.dart';
+import '../viewmodels/statistics_notifier.dart';
 
-class StatisticsScreen extends StatefulWidget {
+class StatisticsScreen extends ConsumerStatefulWidget {
   const StatisticsScreen({super.key});
 
   @override
-  State<StatisticsScreen> createState() => _StatisticsScreenState();
+  ConsumerState<StatisticsScreen> createState() => _StatisticsScreenState();
 }
 
-class _StatisticsScreenState extends State<StatisticsScreen> {
+class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
   late final Future<_LoadedData> _dataFuture;
 
   @override
   void initState() {
     super.initState();
-    _dataFuture = _loadData();
+    _dataFuture = _loadData(ref);
   }
 
-  Future<_LoadedData> _loadData() async {
-    final progRepo = ProgramRepositoryImpl();
-    final workRepo = WorkoutRepositoryImpl();
+  Future<_LoadedData> _loadData(WidgetRef ref) async {
+    final analyticsAsync = ref.read(workoutAnalyticsProvider.future);
+    final historyAsync = ref.read(workoutHistoryProvider.future);
+    return _LoadedData(
+      analytics: await analyticsAsync,
+      history: await historyAsync,
+    );
+  }
 
-    final programs = await progRepo.getAllPrograms();
-    final allSessions = <WorkoutSession>[];
-    for (final p in programs) {
-      final sessions = await workRepo.getSessionsByProgramId(p.id);
-      allSessions.addAll(sessions);
-    }
+  double _averageDifficulty(Map<String, int> counts) {
+    final values = counts.entries.expand((e) {
+      final weight = switch (e.key) {
+        'easy' => 1,
+        'hard' => 3,
+        _ => 2,
+      };
+      return List.generate(e.value, (_) => weight);
+    }).toList();
+    if (values.isEmpty) return 0.0;
+    return values.reduce((a, b) => a + b) / values.length;
+  }
 
-    final allSetLogs = <SetLog>[];
-    for (final s in allSessions) {
-      allSetLogs.addAll(s.setLogs);
-    }
-
-    final stats = StatsCalculator.calculate(allSessions, allSetLogs);
-    final completed =
-        allSessions.where((s) => s.isCompleted).toList()..sort((a, b) {
-          final da = a.completedAt ?? a.startedAt;
-          final db = b.completedAt ?? b.startedAt;
-          return db.compareTo(da);
-        });
-
-    return _LoadedData(stats: stats, history: completed);
+  String _bestDay(List<DailySummary> weekly) {
+    if (weekly.every((d) => d.workoutCount == 0)) return '-';
+    final best = weekly.reduce((a, b) => a.workoutCount > b.workoutCount ? a : b);
+    const names = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+    return names[best.date.weekday - 1];
   }
 
   @override
@@ -62,31 +64,46 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           return Center(child: Text('Hata: ${snapshot.error}'));
         }
         final data = snapshot.data!;
-        if (data.stats.totalSessions == 0) {
+        if (data.analytics.completedWorkouts == 0) {
           return _EmptyState(onStart: () => context.go('/main'));
         }
-        return _DashboardContent(stats: data.stats, history: data.history);
+        return _DashboardContent(
+          analytics: data.analytics,
+          averageDifficulty: _averageDifficulty(data.analytics.difficultyCounts),
+          bestDay: _bestDay(data.analytics.weeklyProgress),
+          history: data.history,
+        );
       },
     );
   }
 }
 
 class _LoadedData {
-  final ProgressStats stats;
+  final WorkoutAnalytics analytics;
   final List<WorkoutSession> history;
-  const _LoadedData({required this.stats, required this.history});
+  const _LoadedData({required this.analytics, required this.history});
 }
 
 class _DashboardContent extends StatelessWidget {
-  final ProgressStats stats;
+  final WorkoutAnalytics analytics;
+  final double averageDifficulty;
+  final String bestDay;
   final List<WorkoutSession> history;
 
-  const _DashboardContent({required this.stats, required this.history});
+  const _DashboardContent({
+    required this.analytics,
+    required this.averageDifficulty,
+    required this.bestDay,
+    required this.history,
+  });
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardColors = _cardColorSet(isDark);
+    final exerciseFrequency = Map<String, int>.fromEntries(
+      analytics.topExercises.map((e) => MapEntry(e.exerciseId, e.count)),
+    );
 
     return Column(
       children: [
@@ -108,14 +125,14 @@ class _DashboardContent extends StatelessWidget {
               const _SectionTitle('Bu Hafta'),
               const SizedBox(height: 8),
               _WeeklyChart(
-                  progress: stats.weeklyProgress,
+                  progress: analytics.weeklyProgress,
                   maxBarHeight: 80),
 
               const SizedBox(height: 14),
               const _SectionTitle('En Cok Yapilan Egzersizler'),
               const SizedBox(height: 8),
-              if (stats.exerciseFrequency.isNotEmpty)
-                ..._topExercises(stats.exerciseFrequency, context)
+              if (exerciseFrequency.isNotEmpty)
+                ..._topExercises(exerciseFrequency, context)
               else
                 const _EmptyHint('Henuz egzersiz verisi yok.'),
 
@@ -132,37 +149,37 @@ class _DashboardContent extends StatelessWidget {
                 children: [
                   _StatCard(
                     icon: Icons.fitness_center_rounded,
-                    value: '${stats.totalSessions}',
+                    value: '${analytics.completedWorkouts}',
                     label: 'Antrenman',
                     color: cardColors[0],
                   ),
                   _StatCard(
                     icon: Icons.repeat_rounded,
-                    value: '${stats.totalExercises}',
+                    value: '${analytics.totalSets}',
                     label: 'Egzersiz',
                     color: cardColors[1],
                   ),
                   _StatCard(
                     icon: Icons.timer_rounded,
-                    value: _formatMinutes(stats.totalMinutes),
+                    value: _formatMinutes(analytics.totalDurationSeconds ~/ 60),
                     label: 'Sure',
                     color: cardColors[2],
                   ),
                   _StatCard(
                     icon: Icons.star_rounded,
-                    value: stats.averageDifficulty.toStringAsFixed(1),
+                    value: averageDifficulty.toStringAsFixed(1),
                     label: 'Ort. Zorluk',
                     color: cardColors[3],
                   ),
                   _StatCard(
                     icon: Icons.calendar_today_rounded,
-                    value: stats.bestDay,
+                    value: bestDay,
                     label: 'En Iyi Gun',
                     color: cardColors[4],
                   ),
                   _StatCard(
                     icon: Icons.trending_up_rounded,
-                    value: '%${(stats.completionRate * 100).toInt()}',
+                    value: '%${(analytics.completionRate * 100).toInt()}',
                     label: 'Tamamlama',
                     color: cardColors[5],
                   ),
@@ -185,7 +202,7 @@ class _DashboardContent extends StatelessWidget {
   }
 
   Widget _buildStreakBanner() {
-    final hasStreak = stats.currentStreak > 0;
+    final hasStreak = analytics.currentStreak > 0;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
@@ -206,7 +223,7 @@ class _DashboardContent extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  hasStreak ? 'Mevcut Seri: ${stats.currentStreak} gün' : 'Bugün başla! 🔥',
+                  hasStreak ? 'Mevcut Seri: ${analytics.currentStreak} gün' : 'Bugün başla! 🔥',
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
@@ -215,7 +232,7 @@ class _DashboardContent extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'En İyi Seri: ${stats.longestStreak} gün',
+                  'En İyi Seri: ${analytics.longestStreak} gün',
                   style: TextStyle(
                     fontSize: 13,
                     color: Colors.white.withAlpha(200),
@@ -234,15 +251,15 @@ class _DashboardContent extends StatelessWidget {
     final lastMonthLabel =
         _monthName(DateTime.now().month == 1 ? 12 : DateTime.now().month - 1);
 
-    final sessionTrend = stats.thisMonthSessions - stats.lastMonthSessions;
+    final sessionTrend = analytics.thisMonth.sessions - analytics.lastMonth.sessions;
 
     return Row(
       children: [
         Expanded(
           child: _MonthCard(
             label: 'Bu Ay ($thisMonthLabel)',
-            sessions: stats.thisMonthSessions,
-            minutes: stats.thisMonthMinutes,
+            sessions: analytics.thisMonth.sessions,
+            minutes: analytics.thisMonth.minutes,
             accent: const Color(0xFF1D9E75),
           ),
         ),
@@ -250,8 +267,8 @@ class _DashboardContent extends StatelessWidget {
         Expanded(
           child: _MonthCard(
             label: 'Geçen Ay ($lastMonthLabel)',
-            sessions: stats.lastMonthSessions,
-            minutes: stats.lastMonthMinutes,
+            sessions: analytics.lastMonth.sessions,
+            minutes: analytics.lastMonth.minutes,
             accent: Colors.grey,
             trend: sessionTrend != 0 ? sessionTrend : null,
           ),
@@ -283,15 +300,14 @@ class _DashboardContent extends StatelessWidget {
             spacing: 4,
             runSpacing: 4,
             children: days.map((day) {
-              final point = stats.monthlyHeatmap.firstWhere(
+              final point = analytics.monthlyHeatmap.firstWhere(
                 (p) =>
                     p.date.year == day.year &&
                     p.date.month == day.month &&
                     p.date.day == day.day,
-                orElse: () =>
-                    MonthlyHeatPoint(date: day, exercisesCompleted: 0),
+                orElse: () => DailySummary(date: day),
               );
-              final intensity = point.exercisesCompleted;
+              final intensity = point.exerciseCount;
               final color = intensity == 0
                   ? Colors.grey[850]!
                   : intensity <= 3
@@ -430,7 +446,7 @@ class _DashboardContent extends StatelessWidget {
 }
 
 class _WeeklyChart extends StatelessWidget {
-  final List<DailyProgress> progress;
+  final List<DailySummary> progress;
   final double maxBarHeight;
 
   const _WeeklyChart({required this.progress, this.maxBarHeight = 100});
@@ -438,7 +454,7 @@ class _WeeklyChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final maxExercises = progress
-        .map((p) => p.exercisesCompleted)
+        .map((p) => p.exerciseCount)
         .fold<int>(0, (a, b) => a > b ? a : b);
 
     return Container(
@@ -453,9 +469,9 @@ class _WeeklyChart extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: progress.map((p) {
               final height = maxExercises > 0
-                  ? (p.exercisesCompleted / maxExercises * maxBarHeight).clamp(8.0, maxBarHeight)
+                  ? (p.exerciseCount / maxExercises * maxBarHeight).clamp(8.0, maxBarHeight)
                   : 8.0;
-              final color = p.exercisesCompleted > 0
+              final color = p.exerciseCount > 0
                   ? const Color(0xFF7F77DD)
                   : Theme.of(context)
                       .colorScheme
@@ -467,11 +483,11 @@ class _WeeklyChart extends StatelessWidget {
                   child: Column(
                     children: [
                       Text(
-                        '${p.exercisesCompleted}',
+                        '${p.exerciseCount}',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: p.exercisesCompleted > 0
+                          color: p.exerciseCount > 0
                               ? const Color(0xFF7F77DD)
                               : Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
@@ -488,7 +504,7 @@ class _WeeklyChart extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        p.dayLabel,
+                        _dayLabel(p.date),
                         style: TextStyle(
                           fontSize: 10,
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -513,6 +529,11 @@ class _WeeklyChart extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  String _dayLabel(DateTime date) {
+    const names = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+    return names[date.weekday - 1];
   }
 }
 
