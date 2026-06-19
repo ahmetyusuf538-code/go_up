@@ -32,6 +32,8 @@ mixin _$WorkoutSession {
   int get exerciseCountdown => throw _privateConstructorUsedError;
   int get restCountdown => throw _privateConstructorUsedError;
   bool get isPaused => throw _privateConstructorUsedError;
+  DateTime? get phaseStartedAt => throw _privateConstructorUsedError;
+  int get activePhaseDurationSeconds => throw _privateConstructorUsedError;
   DateTime? get lastSavedAt => throw _privateConstructorUsedError;
 
   @JsonKey(ignore: true)
@@ -62,6 +64,8 @@ abstract class $WorkoutSessionCopyWith<$Res> {
       int exerciseCountdown,
       int restCountdown,
       bool isPaused,
+      DateTime? phaseStartedAt,
+      int activePhaseDurationSeconds,
       DateTime? lastSavedAt});
 }
 
@@ -94,6 +98,8 @@ class _$WorkoutSessionCopyWithImpl<$Res, $Val extends WorkoutSession>
     Object? exerciseCountdown = null,
     Object? restCountdown = null,
     Object? isPaused = null,
+    Object? phaseStartedAt = freezed,
+    Object? activePhaseDurationSeconds = null,
     Object? lastSavedAt = freezed,
   }) {
     return _then(_value.copyWith(
@@ -161,6 +167,14 @@ class _$WorkoutSessionCopyWithImpl<$Res, $Val extends WorkoutSession>
           ? _value.isPaused
           : isPaused // ignore: cast_nullable_to_non_nullable
               as bool,
+      phaseStartedAt: freezed == phaseStartedAt
+          ? _value.phaseStartedAt
+          : phaseStartedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      activePhaseDurationSeconds: null == activePhaseDurationSeconds
+          ? _value.activePhaseDurationSeconds
+          : activePhaseDurationSeconds // ignore: cast_nullable_to_non_nullable
+              as int,
       lastSavedAt: freezed == lastSavedAt
           ? _value.lastSavedAt
           : lastSavedAt // ignore: cast_nullable_to_non_nullable
@@ -194,6 +208,8 @@ abstract class _$$WorkoutSessionImplCopyWith<$Res>
       int exerciseCountdown,
       int restCountdown,
       bool isPaused,
+      DateTime? phaseStartedAt,
+      int activePhaseDurationSeconds,
       DateTime? lastSavedAt});
 }
 
@@ -224,6 +240,8 @@ class __$$WorkoutSessionImplCopyWithImpl<$Res>
     Object? exerciseCountdown = null,
     Object? restCountdown = null,
     Object? isPaused = null,
+    Object? phaseStartedAt = freezed,
+    Object? activePhaseDurationSeconds = null,
     Object? lastSavedAt = freezed,
   }) {
     return _then(_$WorkoutSessionImpl(
@@ -291,6 +309,14 @@ class __$$WorkoutSessionImplCopyWithImpl<$Res>
           ? _value.isPaused
           : isPaused // ignore: cast_nullable_to_non_nullable
               as bool,
+      phaseStartedAt: freezed == phaseStartedAt
+          ? _value.phaseStartedAt
+          : phaseStartedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      activePhaseDurationSeconds: null == activePhaseDurationSeconds
+          ? _value.activePhaseDurationSeconds
+          : activePhaseDurationSeconds // ignore: cast_nullable_to_non_nullable
+              as int,
       lastSavedAt: freezed == lastSavedAt
           ? _value.lastSavedAt
           : lastSavedAt // ignore: cast_nullable_to_non_nullable
@@ -301,7 +327,7 @@ class __$$WorkoutSessionImplCopyWithImpl<$Res>
 
 /// @nodoc
 
-class _$WorkoutSessionImpl implements _WorkoutSession {
+class _$WorkoutSessionImpl extends _WorkoutSession {
   const _$WorkoutSessionImpl(
       {required this.id,
       required this.programId,
@@ -319,8 +345,11 @@ class _$WorkoutSessionImpl implements _WorkoutSession {
       this.exerciseCountdown = 0,
       this.restCountdown = 30,
       this.isPaused = false,
+      this.phaseStartedAt,
+      this.activePhaseDurationSeconds = 0,
       this.lastSavedAt})
-      : _setLogs = setLogs;
+      : _setLogs = setLogs,
+        super._();
 
   @override
   final int id;
@@ -368,11 +397,16 @@ class _$WorkoutSessionImpl implements _WorkoutSession {
   @JsonKey()
   final bool isPaused;
   @override
+  final DateTime? phaseStartedAt;
+  @override
+  @JsonKey()
+  final int activePhaseDurationSeconds;
+  @override
   final DateTime? lastSavedAt;
 
   @override
   String toString() {
-    return 'WorkoutSession(id: $id, programId: $programId, dayId: $dayId, startedAt: $startedAt, completedAt: $completedAt, isCompleted: $isCompleted, durationSeconds: $durationSeconds, totalSetsCompleted: $totalSetsCompleted, setLogs: $setLogs, currentExerciseIndex: $currentExerciseIndex, currentPhase: $currentPhase, currentSet: $currentSet, preparationCountdown: $preparationCountdown, exerciseCountdown: $exerciseCountdown, restCountdown: $restCountdown, isPaused: $isPaused, lastSavedAt: $lastSavedAt)';
+    return 'WorkoutSession(id: $id, programId: $programId, dayId: $dayId, startedAt: $startedAt, completedAt: $completedAt, isCompleted: $isCompleted, durationSeconds: $durationSeconds, totalSetsCompleted: $totalSetsCompleted, setLogs: $setLogs, currentExerciseIndex: $currentExerciseIndex, currentPhase: $currentPhase, currentSet: $currentSet, preparationCountdown: $preparationCountdown, exerciseCountdown: $exerciseCountdown, restCountdown: $restCountdown, isPaused: $isPaused, phaseStartedAt: $phaseStartedAt, activePhaseDurationSeconds: $activePhaseDurationSeconds, lastSavedAt: $lastSavedAt)';
   }
 
   @override
@@ -409,30 +443,39 @@ class _$WorkoutSessionImpl implements _WorkoutSession {
                 other.restCountdown == restCountdown) &&
             (identical(other.isPaused, isPaused) ||
                 other.isPaused == isPaused) &&
+            (identical(other.phaseStartedAt, phaseStartedAt) ||
+                other.phaseStartedAt == phaseStartedAt) &&
+            (identical(other.activePhaseDurationSeconds,
+                    activePhaseDurationSeconds) ||
+                other.activePhaseDurationSeconds ==
+                    activePhaseDurationSeconds) &&
             (identical(other.lastSavedAt, lastSavedAt) ||
                 other.lastSavedAt == lastSavedAt));
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      id,
-      programId,
-      dayId,
-      startedAt,
-      completedAt,
-      isCompleted,
-      durationSeconds,
-      totalSetsCompleted,
-      const DeepCollectionEquality().hash(_setLogs),
-      currentExerciseIndex,
-      currentPhase,
-      currentSet,
-      preparationCountdown,
-      exerciseCountdown,
-      restCountdown,
-      isPaused,
-      lastSavedAt);
+  int get hashCode => Object.hashAll([
+        runtimeType,
+        id,
+        programId,
+        dayId,
+        startedAt,
+        completedAt,
+        isCompleted,
+        durationSeconds,
+        totalSetsCompleted,
+        const DeepCollectionEquality().hash(_setLogs),
+        currentExerciseIndex,
+        currentPhase,
+        currentSet,
+        preparationCountdown,
+        exerciseCountdown,
+        restCountdown,
+        isPaused,
+        phaseStartedAt,
+        activePhaseDurationSeconds,
+        lastSavedAt
+      ]);
 
   @JsonKey(ignore: true)
   @override
@@ -442,7 +485,7 @@ class _$WorkoutSessionImpl implements _WorkoutSession {
           this, _$identity);
 }
 
-abstract class _WorkoutSession implements WorkoutSession {
+abstract class _WorkoutSession extends WorkoutSession {
   const factory _WorkoutSession(
       {required final int id,
       required final int programId,
@@ -460,7 +503,10 @@ abstract class _WorkoutSession implements WorkoutSession {
       final int exerciseCountdown,
       final int restCountdown,
       final bool isPaused,
+      final DateTime? phaseStartedAt,
+      final int activePhaseDurationSeconds,
       final DateTime? lastSavedAt}) = _$WorkoutSessionImpl;
+  const _WorkoutSession._() : super._();
 
   @override
   int get id;
@@ -494,6 +540,10 @@ abstract class _WorkoutSession implements WorkoutSession {
   int get restCountdown;
   @override
   bool get isPaused;
+  @override
+  DateTime? get phaseStartedAt;
+  @override
+  int get activePhaseDurationSeconds;
   @override
   DateTime? get lastSavedAt;
   @override

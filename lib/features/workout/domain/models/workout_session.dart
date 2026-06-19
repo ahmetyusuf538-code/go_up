@@ -23,6 +23,15 @@ class WorkoutSession with _$WorkoutSession {
     @Default(0) int exerciseCountdown,
     @Default(30) int restCountdown,
     @Default(false) bool isPaused,
+    DateTime? phaseStartedAt,
+    @Default(0) int activePhaseDurationSeconds,
     DateTime? lastSavedAt,
   }) = _WorkoutSession;
+
+  const WorkoutSession._();
+
+  bool isAbandoned(DateTime now, {Duration ttl = const Duration(hours: 24)}) {
+    final saved = lastSavedAt ?? startedAt;
+    return now.difference(saved) > ttl;
+  }
 }
