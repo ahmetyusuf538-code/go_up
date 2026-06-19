@@ -8,7 +8,6 @@ import '../../presentation/models/workout_phase.dart';
 class WorkoutRepositoryImpl implements WorkoutRepository {
   static const _sessions = 'workout_sessions';
   static const _setLogs = 'workout_set_logs';
-  static const _abandonmentTtl = Duration(hours: 24);
 
   WorkoutRepositoryImpl({dynamic isar});
 
@@ -114,6 +113,7 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
   Future<WorkoutSession?> getWorkoutSession(int sessionId) async {
     final json = await JsonStore.get(_sessions, sessionId);
     if (json == null) return null;
+    if (_parseDateTime(json['startedAt']) == null) return null;
 
     final logs = await JsonStore.getAll(_setLogs);
     final sessionLogs = logs.where((l) => l['sessionId'] == sessionId).toList();
@@ -175,12 +175,10 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     });
 
     final latest = candidates.first;
-    final lastSavedAt = _parseDateTime(latest['lastSavedAt']) ??
-        _parseDateTime(latest['startedAt']);
-    if (lastSavedAt == null) return null;
-    if (reference.difference(lastSavedAt) > _abandonmentTtl) return null;
-
-    return getWorkoutSession(latest['id'] as int);
+    final session = await getWorkoutSession(latest['id'] as int);
+    if (session == null) return null;
+    if (session.isAbandoned(reference)) return null;
+    return session;
   }
 
   Map<String, dynamic> _sessionToJson(WorkoutSession s) => {
