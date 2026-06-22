@@ -1,5 +1,7 @@
 enum WorkoutPhase { preparation, exercise, rest, completed, finished }
 
+const int defaultRestSeconds = 30;
+
 class SetState {
   final int currentSet;
   final int totalSets;
@@ -43,7 +45,7 @@ class WorkoutState {
     this.phase = WorkoutPhase.preparation,
     this.preparationCountdown = 5,
     this.exerciseCountdown = 0,
-    this.restCountdown = 30,
+    this.restCountdown = defaultRestSeconds,
     required this.setState,
     required this.currentExerciseIndex,
     required this.totalExercises,

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_up/features/workout/domain/models/workout_session.dart';
 import 'package:go_up/features/workout/presentation/models/workout_phase.dart';
 import 'package:go_up/features/workout/presentation/viewmodels/workout_phase_notifier.dart';
 
@@ -139,6 +140,46 @@ void main() {
 
       await Future<void>.delayed(const Duration(seconds: 2));
       expect(completed, isFalse);
+    });
+
+    test('resume restores rest remaining from absolute phase timestamps', () {
+      final exercises = [
+        const WorkoutExerciseData(
+          id: 'ex_1',
+          name: 'Squat',
+          defaultSets: 3,
+          defaultReps: 10,
+          restSeconds: 60,
+        ),
+      ];
+
+      final session = WorkoutSession(
+        id: 1,
+        programId: 1,
+        dayId: 1,
+        startedAt: DateTime.now().subtract(const Duration(seconds: 10)),
+        isCompleted: false,
+        durationSeconds: 10,
+        totalSetsCompleted: 0,
+        setLogs: [],
+        currentExerciseIndex: 0,
+        currentPhase: WorkoutPhase.rest,
+        currentSet: 2,
+        restCountdown: 60,
+        phaseStartedAt: DateTime.now().subtract(const Duration(seconds: 10)),
+        activePhaseDurationSeconds: 60,
+      );
+
+      final notifier = WorkoutPhaseNotifier.resume(
+        session: session,
+        exercises: exercises,
+        onWorkoutComplete: () {},
+        onTimedExerciseCompleted: () {},
+      );
+
+      expect(notifier.state.phase, WorkoutPhase.rest);
+      expect(notifier.state.restCountdown, inInclusiveRange(49, 51));
+      notifier.dispose();
     });
   });
 }

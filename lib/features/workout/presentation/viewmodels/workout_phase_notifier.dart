@@ -55,6 +55,20 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
   WorkoutState get state => _state;
   bool get isPaused => _isPaused;
 
+  int get _activePhaseDurationSeconds {
+    switch (_state.phase) {
+      case WorkoutPhase.preparation:
+        return _state.preparationCountdown;
+      case WorkoutPhase.exercise:
+        return _state.setState.isTimed ? _state.exerciseCountdown : 0;
+      case WorkoutPhase.rest:
+        return _state.restCountdown;
+      case WorkoutPhase.completed:
+      case WorkoutPhase.finished:
+        return 0;
+    }
+  }
+
   WorkoutState _buildInitialState(int index) {
     final ex = _exercises[index];
     return WorkoutState(
@@ -81,6 +95,8 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
         'exerciseCountdown': _state.exerciseCountdown,
         'restCountdown': _state.restCountdown,
         'isPaused': _isPaused,
+        'phaseStartedAt': DateTime.now().toIso8601String(),
+        'activePhaseDurationSeconds': _activePhaseDurationSeconds,
       };
 
   int _getInitialCountdown(int index) {
@@ -120,9 +136,17 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
           index + 1 < _exercises.length ? _exercises[index + 1].id : null,
     );
 
-    final savedAt = session.lastSavedAt ?? DateTime.now();
-    final elapsed = DateTime.now().difference(savedAt).inSeconds;
-    _fastForward(elapsed);
+    if (session.phaseStartedAt != null && session.activePhaseDurationSeconds > 0) {
+      final now = DateTime.now();
+      final elapsed = now.difference(session.phaseStartedAt!).inSeconds;
+      final remaining = (session.activePhaseDurationSeconds - elapsed)
+          .clamp(0, session.activePhaseDurationSeconds);
+      _applyRemainingToCurrentPhase(remaining);
+    } else {
+      final savedAt = session.lastSavedAt ?? DateTime.now();
+      final elapsed = DateTime.now().difference(savedAt).inSeconds;
+      _fastForward(elapsed);
+    }
 
     _startPhaseTimer();
   }
@@ -156,6 +180,22 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
         case WorkoutPhase.finished:
           return;
       }
+    }
+  }
+
+  void _applyRemainingToCurrentPhase(int remaining) {
+    switch (_state.phase) {
+      case WorkoutPhase.preparation:
+        _state = _state.copyWith(preparationCountdown: remaining);
+      case WorkoutPhase.exercise:
+        if (_state.setState.isTimed) {
+          _state = _state.copyWith(exerciseCountdown: remaining);
+        }
+      case WorkoutPhase.rest:
+        _state = _state.copyWith(restCountdown: remaining);
+      case WorkoutPhase.completed:
+      case WorkoutPhase.finished:
+        break;
     }
   }
 
