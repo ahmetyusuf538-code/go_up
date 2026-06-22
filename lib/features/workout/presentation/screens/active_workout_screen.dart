@@ -193,9 +193,9 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
     if (notifier == null) return;
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive) {
-      notifier.pauseExercise();
+      notifier.pauseExercise(background: true);
     } else if (state == AppLifecycleState.resumed) {
-      notifier.resumeExercise();
+      notifier.handleAppForegrounded();
     }
   }
 

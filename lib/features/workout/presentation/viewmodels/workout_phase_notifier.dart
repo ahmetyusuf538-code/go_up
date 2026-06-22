@@ -33,6 +33,7 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
   final VoidCallback? onTimedExerciseCompleted;
   final DateTime Function() _clock;
   bool _isPaused = false;
+  bool _pausedByBackground = false;
 
   WorkoutPhaseNotifier({
     required List<WorkoutExerciseData> exercises,
@@ -271,6 +272,7 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
 
   void _startExercise() {
     _isPaused = false;
+    _pausedByBackground = false;
     _state = _state.copyWith(
         phase: WorkoutPhase.exercise,
         exerciseCountdown:
@@ -298,6 +300,7 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
 
   void _onSetComplete() {
     _isPaused = false;
+    _pausedByBackground = false;
     final s = _state.setState;
     if (s.isLastSet) {
       _onExerciseComplete();
@@ -346,6 +349,7 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
 
   void goToNextExercise() {
     _isPaused = false;
+    _pausedByBackground = false;
     final next = _state.currentExerciseIndex + 1;
     if (next >= _exercises.length) {
       _state = _state.copyWith(phase: WorkoutPhase.finished);
@@ -383,11 +387,12 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
     }
   }
 
-  void pauseExercise() {
+  void pauseExercise({bool background = false}) {
     if (_state.phase == WorkoutPhase.exercise &&
         _state.setState.isTimed &&
         !_isPaused) {
       _isPaused = true;
+      _pausedByBackground = background;
       _timer?.cancel();
       notifyListeners();
     }
@@ -396,11 +401,24 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
   void resumeExercise() {
     if (_isPaused) {
       _isPaused = false;
+      _pausedByBackground = false;
       notifyListeners();
       if (_state.phase == WorkoutPhase.exercise && _state.setState.isTimed) {
         _startExerciseTimer();
       }
     }
+  }
+
+  void handleAppForegrounded() {
+    if (_pausedByBackground && _isPaused) {
+      _isPaused = false;
+      _pausedByBackground = false;
+      notifyListeners();
+      if (_state.phase == WorkoutPhase.exercise && _state.setState.isTimed) {
+        _startExerciseTimer();
+      }
+    }
+    _pausedByBackground = false;
   }
 
   @override

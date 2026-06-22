@@ -268,5 +268,64 @@ void main() {
       expect(notifier.state.restCountdown, 55);
       notifier.dispose();
     });
+
+    test('manual pause survives background/foreground cycle', () {
+      final exercises = [
+        const WorkoutExerciseData(
+          id: 'ex_1',
+          name: 'Plank',
+          defaultSets: 1,
+          durationSeconds: 5,
+        ),
+      ];
+
+      final notifier = WorkoutPhaseNotifier(
+        exercises: exercises,
+        onTimedExerciseCompleted: () {},
+      );
+
+      notifier.skipPreparation();
+      notifier.pauseExercise(); // background: false (default) — user tap
+      expect(notifier.isPaused, isTrue);
+
+      // Simulate app going to background
+      notifier.pauseExercise(background: true);
+      // Already paused, should not change
+      expect(notifier.isPaused, isTrue);
+
+      // Simulate app returning to foreground
+      notifier.handleAppForegrounded();
+      // Should STILL be paused because original pause was manual
+      expect(notifier.isPaused, isTrue);
+
+      notifier.dispose();
+    });
+
+    test('background pause auto-resumes on foreground', () {
+      final exercises = [
+        const WorkoutExerciseData(
+          id: 'ex_1',
+          name: 'Plank',
+          defaultSets: 1,
+          durationSeconds: 5,
+        ),
+      ];
+
+      final notifier = WorkoutPhaseNotifier(
+        exercises: exercises,
+        onTimedExerciseCompleted: () {},
+      );
+
+      notifier.skipPreparation();
+      // Simulate app going to background
+      notifier.pauseExercise(background: true);
+      expect(notifier.isPaused, isTrue);
+
+      // Simulate app returning to foreground
+      notifier.handleAppForegrounded();
+      expect(notifier.isPaused, isFalse);
+
+      notifier.dispose();
+    });
   });
 }
