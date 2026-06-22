@@ -191,5 +191,24 @@ void main() {
         isTrue,
       );
     });
+
+    test('round-trips phase timestamp fields', () async {
+      final repo = WorkoutRepositoryImpl();
+      final session = await repo.startWorkout(1, 1);
+      final now = DateTime(2026, 6, 18, 12, 0);
+      await repo.saveWorkoutSnapshot(
+        session.id,
+        {
+          'currentPhase': 'rest',
+          'phaseStartedAt': now.toIso8601String(),
+          'activePhaseDurationSeconds': 60,
+        },
+      );
+
+      final updated = await repo.getWorkoutSession(session.id);
+      expect(updated!.currentPhase.name, 'rest');
+      expect(updated.phaseStartedAt, now);
+      expect(updated.activePhaseDurationSeconds, 60);
+    });
   });
 }

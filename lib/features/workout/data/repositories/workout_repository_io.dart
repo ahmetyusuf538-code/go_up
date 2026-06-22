@@ -194,6 +194,8 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     'exerciseCountdown': s.exerciseCountdown,
     'restCountdown': s.restCountdown,
     'isPaused': s.isPaused,
+    'phaseStartedAt': s.phaseStartedAt?.toIso8601String(),
+    'activePhaseDurationSeconds': s.activePhaseDurationSeconds,
     'lastSavedAt': s.lastSavedAt?.toIso8601String(),
   };
 
@@ -218,6 +220,10 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     exerciseCountdown: j['exerciseCountdown'] as int? ?? 0,
     restCountdown: j['restCountdown'] as int? ?? 30,
     isPaused: j['isPaused'] as bool? ?? false,
+    phaseStartedAt: j['phaseStartedAt'] != null
+        ? DateTime.parse(j['phaseStartedAt'] as String)
+        : null,
+    activePhaseDurationSeconds: j['activePhaseDurationSeconds'] as int? ?? 0,
     lastSavedAt: j['lastSavedAt'] != null ? DateTime.parse(j['lastSavedAt'] as String) : null,
     setLogs: logs.map((l) => _setLogFromJson(l)).toList(),
   );
