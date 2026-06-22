@@ -16,35 +16,51 @@ class RestPhase extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
-            '${countdown}s',
-            style: TextStyle(
-              fontSize: 48,
-              fontWeight: FontWeight.w700,
-              color: Colors.white.withAlpha(150),
+          Container(
+            width: 140,
+            height: 140,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: colorScheme.primaryContainer,
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              '$countdown',
+              style: TextStyle(
+                fontSize: 52,
+                fontWeight: FontWeight.w800,
+                color: colorScheme.onPrimaryContainer,
+              ),
             ),
           ),
-          const SizedBox(height: 16),
-          const Text(
+          const SizedBox(height: 20),
+          Text(
             'Dinlenme',
-            style: TextStyle(fontSize: 18, color: Colors.white38),
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: colorScheme.onSurface,
+            ),
           ),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white.withAlpha(25),
+              color: colorScheme.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
               'Sonraki: Set $currentSet/$totalSets',
               style: TextStyle(
                 fontSize: 14,
-                color: Colors.white.withAlpha(150),
+                fontWeight: FontWeight.w500,
+                color: colorScheme.onSurface.withAlpha(180),
               ),
             ),
           ),
@@ -53,7 +69,11 @@ class RestPhase extends StatelessWidget {
             onPressed: onSkip,
             child: Text(
               'Atla',
-              style: TextStyle(color: Colors.white.withAlpha(100)),
+              style: TextStyle(
+                color: colorScheme.primary,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

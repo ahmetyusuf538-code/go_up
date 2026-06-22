@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/data/user_preferences.dart';
 import '../../../../core/domain/enums.dart';
 import '../../../adaptation/data/repositories/adaptation_repository_io.dart';
 import '../../../exercise_library/data/repositories/exercise_repository_impl.dart';
@@ -104,6 +105,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
             .toList();
       }
 
+      final restOverride = await UserPreferences.getRestSeconds();
       final WorkoutPhaseNotifier notifier;
       if (session.lastSavedAt != null && !session.isCompleted) {
         notifier = WorkoutPhaseNotifier.resume(
@@ -111,6 +113,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
           exercises: _exerciseDataList,
           onWorkoutComplete: _finishWorkout,
           onTimedExerciseCompleted: _onTimedExerciseCompleted,
+          restSecondsOverride: restOverride,
         );
       } else {
         notifier = WorkoutPhaseNotifier(
@@ -118,6 +121,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
           onWorkoutComplete: _finishWorkout,
           onTimedExerciseCompleted: _onTimedExerciseCompleted,
           startIndex: session.currentExerciseIndex,
+          restSecondsOverride: restOverride,
         );
       }
       _phaseListener = () {

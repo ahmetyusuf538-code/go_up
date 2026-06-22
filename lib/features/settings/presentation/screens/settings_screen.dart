@@ -4,12 +4,41 @@ import 'package:go_router/go_router.dart';
 import '../../../auth/presentation/viewmodels/auth_notifier.dart';
 import '../../../program_generation/data/repositories/program_repository_impl.dart';
 import '../../../exercise_library/data/repositories/exercise_repository_impl.dart';
+import '../../../../core/data/user_preferences.dart';
 
-class SettingsScreen extends ConsumerWidget {
+class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  int? _restSeconds;
+  bool _loaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRestPreference();
+  }
+
+  Future<void> _loadRestPreference() async {
+    final value = await UserPreferences.getRestSeconds();
+    if (!mounted) return;
+    setState(() {
+      _restSeconds = value;
+      _loaded = true;
+    });
+  }
+
+  Future<void> _saveRestPreference(int? seconds) async {
+    setState(() => _restSeconds = seconds);
+    await UserPreferences.setRestSeconds(seconds);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Ayarlar')),
       body: ListView(
@@ -21,6 +50,42 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => context.push('/profile'),
           ),
           const Divider(),
+          if (_loaded) ...[
+            ListTile(
+              leading: const Icon(Icons.timer),
+              title: const Text('Set Arasi Dinlenme'),
+              subtitle: Text(_restSeconds == null
+                  ? 'Program onerisine gore'
+                  : '${_restSeconds}s (ozel)'),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Row(
+                children: [
+                  const Text('15s', style: TextStyle(fontSize: 12)),
+                  Expanded(
+                    child: Slider(
+                      value: (_restSeconds ?? UserPreferences.defaultRestSeconds).toDouble(),
+                      min: 15,
+                      max: 180,
+                      divisions: 11,
+                      label: _restSeconds == null
+                          ? 'Onerilen'
+                          : '${_restSeconds}s',
+                      onChanged: (v) => _saveRestPreference(v.round()),
+                    ),
+                  ),
+                  const Text('180s', style: TextStyle(fontSize: 12)),
+                ],
+              ),
+            ),
+            if (_restSeconds != null)
+              TextButton(
+                onPressed: () => _saveRestPreference(null),
+                child: const Text('Program Onerisine Don'),
+              ),
+            const Divider(),
+          ],
           ListTile(
             leading: const Icon(Icons.delete_outline),
             title: const Text('Programi Sifirla'),

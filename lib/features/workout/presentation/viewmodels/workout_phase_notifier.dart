@@ -32,6 +32,7 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
   final VoidCallback? onWorkoutComplete;
   final VoidCallback? onTimedExerciseCompleted;
   final DateTime Function() _clock;
+  final int? _restSecondsOverride;
   bool _isPaused = false;
   bool _pausedByBackground = false;
 
@@ -41,8 +42,10 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
     this.onTimedExerciseCompleted,
     int startIndex = 0,
     DateTime Function()? clock,
+    int? restSecondsOverride,
   })  : _exercises = exercises,
-        _clock = clock ?? DateTime.now {
+        _clock = clock ?? DateTime.now,
+        _restSecondsOverride = restSecondsOverride {
     _state = _buildInitialState(startIndex);
     _startPreparation();
   }
@@ -53,8 +56,10 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
     this.onWorkoutComplete,
     this.onTimedExerciseCompleted,
     DateTime Function()? clock,
+    int? restSecondsOverride,
   })  : _exercises = exercises,
-        _clock = clock ?? DateTime.now {
+        _clock = clock ?? DateTime.now,
+        _restSecondsOverride = restSecondsOverride {
     _restore(session);
   }
 
@@ -221,7 +226,8 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
     if (s.isLastSet) {
       _state = _state.copyWith(phase: WorkoutPhase.completed);
     } else {
-      final nextRest = _exercises[_state.currentExerciseIndex].restSeconds;
+      final nextRest = _restSecondsOverride ??
+          _exercises[_state.currentExerciseIndex].restSeconds;
       _state = _state.copyWith(
         setState: s.copyWith(currentSet: s.currentSet + 1),
         phase: WorkoutPhase.rest,
@@ -305,7 +311,8 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
     if (s.isLastSet) {
       _onExerciseComplete();
     } else {
-      final nextRest = _exercises[_state.currentExerciseIndex].restSeconds;
+      final nextRest = _restSecondsOverride ??
+          _exercises[_state.currentExerciseIndex].restSeconds;
       _state = _state.copyWith(
           setState: s.copyWith(currentSet: s.currentSet + 1),
           phase: WorkoutPhase.rest,

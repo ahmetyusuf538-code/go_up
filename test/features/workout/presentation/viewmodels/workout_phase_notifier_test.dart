@@ -327,5 +327,56 @@ void main() {
 
       notifier.dispose();
     });
+
+    test('restSecondsOverride overrides per-exercise restSeconds', () {
+      final exercises = [
+        const WorkoutExerciseData(
+          id: 'ex_1',
+          name: 'Squat',
+          defaultSets: 2,
+          defaultReps: 10,
+          restSeconds: 90,
+        ),
+      ];
+
+      final notifier = WorkoutPhaseNotifier(
+        exercises: exercises,
+        onTimedExerciseCompleted: () {},
+        restSecondsOverride: 45,
+      );
+
+      notifier.skipPreparation();
+      notifier.forceCompleteSet();
+
+      expect(notifier.state.phase, WorkoutPhase.rest);
+      expect(notifier.state.restCountdown, 45);
+
+      notifier.dispose();
+    });
+
+    test('restSecondsOverride null uses per-exercise restSeconds', () {
+      final exercises = [
+        const WorkoutExerciseData(
+          id: 'ex_1',
+          name: 'Squat',
+          defaultSets: 2,
+          defaultReps: 10,
+          restSeconds: 90,
+        ),
+      ];
+
+      final notifier = WorkoutPhaseNotifier(
+        exercises: exercises,
+        onTimedExerciseCompleted: () {},
+      );
+
+      notifier.skipPreparation();
+      notifier.forceCompleteSet();
+
+      expect(notifier.state.phase, WorkoutPhase.rest);
+      expect(notifier.state.restCountdown, 90);
+
+      notifier.dispose();
+    });
   });
 }

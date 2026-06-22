@@ -42,29 +42,33 @@ class ExerciseTimer extends StatelessWidget {
         onTogglePause();
       },
       child: SizedBox(
-        width: 120,
-        height: 120,
+        width: 140,
+        height: 140,
         child: Stack(
           alignment: Alignment.center,
           children: [
             SizedBox(
-              width: 120,
-              height: 120,
+              width: 140,
+              height: 140,
               child: CircularProgressIndicator(
                 value: progress,
-                strokeWidth: 8,
+                strokeWidth: 10,
                 color: color,
                 backgroundColor: color.withAlpha(40),
               ),
             ),
             if (isCompleted)
-              const Icon(Icons.check, size: 40, color: Color(0xFF1D9E75))
+              const Icon(Icons.check, size: 48, color: Color(0xFF1D9E75))
             else if (isPaused)
-              const Icon(Icons.play_arrow_rounded, size: 40, color: Colors.white70)
+              const Icon(Icons.play_arrow_rounded, size: 48, color: Colors.white)
             else
               Text(
                 '$minutes:$seconds',
-                style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  fontSize: 36,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                ),
               ),
           ],
         ),
