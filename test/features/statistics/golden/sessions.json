@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "programId": 1,
+    "dayId": 1,
+    "startedAt": "2026-06-18T10:00:00.000",
+    "completedAt": "2026-06-18T10:30:00.000",
+    "isCompleted": true,
+    "durationSeconds": 1800,
+    "totalSetsCompleted": 6,
+    "setLogs": [],
+    "currentExerciseIndex": 0,
+    "currentPhase": "preparation",
+    "currentSet": 1,
+    "preparationCountdown": 5,
+    "exerciseCountdown": 0,
+    "restCountdown": 30,
+    "isPaused": false
+  },
+  {
+    "id": 2,
+    "programId": 1,
+    "dayId": 1,
+    "startedAt": "2026-06-17T10:00:00.000",
+    "completedAt": "2026-06-17T10:20:00.000",
+    "isCompleted": true,
+    "durationSeconds": 1200,
+    "totalSetsCompleted": 4,
+    "setLogs": [],
+    "currentExerciseIndex": 0,
+    "currentPhase": "preparation",
+    "currentSet": 1,
+    "preparationCountdown": 5,
+    "exerciseCountdown": 0,
+    "restCountdown": 30,
+    "isPaused": false
+  }
+]

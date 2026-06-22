@@ -1,0 +1,6 @@
+[
+  {"id": 1, "sessionId": 1, "exerciseId": "ex_pushup", "setNumber": 1, "reps": 12, "weight": null, "difficulty": "normal", "completed": true, "completedAt": "2026-06-18T10:05:00.000"},
+  {"id": 2, "sessionId": 1, "exerciseId": "ex_pushup", "setNumber": 2, "reps": 12, "weight": null, "difficulty": "normal", "completed": true, "completedAt": "2026-06-18T10:08:00.000"},
+  {"id": 3, "sessionId": 1, "exerciseId": "ex_squat", "setNumber": 1, "reps": 10, "weight": null, "difficulty": "hard", "completed": true, "completedAt": "2026-06-18T10:15:00.000"},
+  {"id": 4, "sessionId": 2, "exerciseId": "ex_pushup", "setNumber": 1, "reps": 12, "weight": null, "difficulty": "easy", "completed": true, "completedAt": "2026-06-17T10:10:00.000"}
+]
