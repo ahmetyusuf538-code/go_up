@@ -20,6 +20,19 @@ import '../widgets/phases/preparation_phase.dart';
 import '../widgets/phases/rest_phase.dart';
 import '../widgets/phases/completed_phase.dart';
 
+@visibleForTesting
+WorkoutExerciseData programExerciseToWorkoutData(ProgramExercise pe) {
+  return WorkoutExerciseData(
+    id: pe.exercise.id,
+    name: pe.exercise.name,
+    defaultSets: pe.sets,
+    defaultReps: int.tryParse(pe.reps) ?? 12,
+    durationSeconds: pe.exercise.durationSeconds,
+    restSeconds: pe.restSeconds,
+    equipment: pe.exercise.equipment.name,
+  );
+}
+
 class ActiveWorkoutScreen extends ConsumerStatefulWidget {
   final int sessionId;
   const ActiveWorkoutScreen({super.key, required this.sessionId});
@@ -82,27 +95,13 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
 
       _exerciseDataList = adaptedDay.exercises
           .where((e) => e.phase == 'main')
-          .map((pe) => WorkoutExerciseData(
-                id: pe.exercise.id,
-                name: pe.exercise.name,
-                defaultSets: pe.sets,
-                defaultReps: int.tryParse(pe.reps) ?? 12,
-                durationSeconds: pe.exercise.durationSeconds,
-                restSeconds: pe.restSeconds,
-                equipment: pe.exercise.equipment.name,
-              ))
+          .map(programExerciseToWorkoutData)
           .toList();
 
       if (_exerciseDataList.isEmpty) {
-        _exerciseDataList = adaptedDay.exercises.map((pe) => WorkoutExerciseData(
-              id: pe.exercise.id,
-              name: pe.exercise.name,
-              defaultSets: pe.sets,
-              defaultReps: int.tryParse(pe.reps) ?? 12,
-              durationSeconds: pe.exercise.durationSeconds,
-              restSeconds: pe.restSeconds,
-              equipment: pe.exercise.equipment.name,
-            )).toList();
+        _exerciseDataList = adaptedDay.exercises
+            .map(programExerciseToWorkoutData)
+            .toList();
       }
 
       final WorkoutPhaseNotifier notifier;

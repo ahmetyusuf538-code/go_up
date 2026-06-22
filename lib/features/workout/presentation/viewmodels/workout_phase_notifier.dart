@@ -18,7 +18,7 @@ class WorkoutExerciseData {
     this.defaultSets = 3,
     this.defaultReps = 12,
     this.durationSeconds,
-    this.restSeconds = 30,
+    this.restSeconds = defaultRestSeconds,
     this.equipment = '',
   });
 
