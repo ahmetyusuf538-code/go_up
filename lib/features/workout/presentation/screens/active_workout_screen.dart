@@ -143,7 +143,24 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
   }
 
   Future<void> _saveSnapshot() async {
-    // Baseline no-op; P1 implements snapshot persistence here.
+    if (_phaseNotifier == null) return;
+    final snapshot = _phaseNotifier!.toSnapshot();
+    final repository = WorkoutRepositoryImpl();
+    final session = await repository.getWorkoutSession(widget.sessionId);
+    if (session == null) return;
+
+    final now = DateTime.now();
+    final lastSaved = session.lastSavedAt ?? session.startedAt;
+    final elapsed = session.isPaused ? 0 : now.difference(lastSaved).inSeconds;
+
+    await repository.saveWorkoutSnapshot(
+      widget.sessionId,
+      {
+        ...snapshot,
+        'durationSeconds': session.durationSeconds + elapsed,
+        'lastSavedAt': now.toIso8601String(),
+      },
+    );
   }
 
   void _onTimedExerciseCompleted() {
