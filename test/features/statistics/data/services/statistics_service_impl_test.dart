@@ -23,6 +23,8 @@ class FakeStatisticsRepository implements StatisticsRepository {
 }
 
 void main() {
+  DateTime fixedClock() => DateTime(2026, 6, 18);
+
   test('getAnalytics delegates to engine', () async {
     final service = StatisticsServiceImpl(
       repository: FakeStatisticsRepository(
@@ -40,6 +42,7 @@ void main() {
           ),
         ],
       ),
+      clock: fixedClock,
     );
 
     final analytics = await service.getAnalytics();
@@ -87,6 +90,7 @@ void main() {
             ),
           ],
         ),
+        clock: fixedClock,
       );
 
       final history = await service.getHistory();
@@ -111,6 +115,7 @@ void main() {
             ),
           ),
         ),
+        clock: fixedClock,
       );
 
       final history = await service.getHistory(limit: 5);
@@ -147,6 +152,7 @@ void main() {
             ),
           ],
         ),
+        clock: fixedClock,
       );
 
       final streak = await service.getStreak();

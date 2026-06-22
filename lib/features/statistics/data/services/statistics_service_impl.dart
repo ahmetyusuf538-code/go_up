@@ -6,9 +6,13 @@ import '../../../workout/domain/models/workout_session.dart';
 
 class StatisticsServiceImpl implements StatisticsService {
   final StatisticsRepository _repository;
+  final DateTime Function() _clock;
 
-  StatisticsServiceImpl({required StatisticsRepository repository})
-      : _repository = repository;
+  StatisticsServiceImpl({
+    required StatisticsRepository repository,
+    DateTime Function()? clock,
+  })  : _repository = repository,
+        _clock = clock ?? DateTime.now;
 
   @override
   Future<WorkoutAnalytics> getAnalytics() async {
@@ -17,7 +21,7 @@ class StatisticsServiceImpl implements StatisticsService {
     return WorkoutAnalyticsEngine.fromSessionsAndLogs(
       sessions,
       logs,
-      DateTime.now(),
+      _clock(),
     );
   }
 
@@ -37,7 +41,7 @@ class StatisticsServiceImpl implements StatisticsService {
     final sessions = await _repository.getAllCompletedSessions();
     return WorkoutAnalyticsEngine.currentStreakFromCompletedSessions(
       sessions,
-      DateTime.now(),
+      _clock(),
     );
   }
 }
