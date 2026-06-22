@@ -8,6 +8,7 @@ import '../../../program_generation/data/repositories/program_repository_impl.da
 import '../../../program_generation/domain/models/program_day.dart';
 import '../../../program_generation/domain/models/program_exercise.dart';
 import '../../data/repositories/workout_repository_impl.dart';
+import '../../domain/repositories/workout_repository.dart';
 import '../viewmodels/workout_notifier.dart';
 import '../widgets/exercise_timer.dart';
 import '../widgets/exercise_visual_widget.dart';
@@ -39,6 +40,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
   bool _isCompleting = false;
   bool _timedExerciseCompleted = false;
   final List<String> _difficulties = [];
+  WorkoutRepository? _repository;
 
   int get _currentExerciseIndex => _phaseNotifier!.state.currentExerciseIndex;
 
@@ -46,13 +48,14 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _repository = WorkoutRepositoryImpl();
     _loadSession();
   }
 
   Future<void> _loadSession() async {
     final loadStopwatch = Stopwatch()..start();
     try {
-      final repository = WorkoutRepositoryImpl();
+      final repository = _repository!;
       final session = await repository.getWorkoutSession(widget.sessionId);
       if (session == null) {
         setState(() {
@@ -143,24 +146,27 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
   }
 
   Future<void> _saveSnapshot() async {
-    if (_phaseNotifier == null) return;
-    final snapshot = _phaseNotifier!.toSnapshot();
-    final repository = WorkoutRepositoryImpl();
-    final session = await repository.getWorkoutSession(widget.sessionId);
-    if (session == null) return;
+    if (_phaseNotifier == null || _repository == null) return;
+    try {
+      final snapshot = _phaseNotifier!.toSnapshot();
+      final repository = _repository!;
+      final session = await repository.getWorkoutSession(widget.sessionId);
+      if (session == null) return;
 
-    final now = DateTime.now();
-    final lastSaved = session.lastSavedAt ?? session.startedAt;
-    final elapsed = session.isPaused ? 0 : now.difference(lastSaved).inSeconds;
+      final now = DateTime.now();
+      final lastSaved = session.lastSavedAt ?? session.startedAt;
+      final elapsed = session.isPaused ? 0 : now.difference(lastSaved).inSeconds;
 
-    await repository.saveWorkoutSnapshot(
-      widget.sessionId,
-      {
-        ...snapshot,
-        'durationSeconds': session.durationSeconds + elapsed,
-        'lastSavedAt': now.toIso8601String(),
-      },
-    );
+      await repository.saveWorkoutSnapshot(
+        widget.sessionId,
+        {
+          ...snapshot,
+          'durationSeconds': session.durationSeconds + elapsed,
+        },
+      );
+    } catch (e, st) {
+      debugPrint('Failed to save workout snapshot: $e\n$st');
+    }
   }
 
   void _onTimedExerciseCompleted() {
