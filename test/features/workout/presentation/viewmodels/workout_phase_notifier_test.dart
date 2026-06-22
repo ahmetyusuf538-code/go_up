@@ -5,6 +5,8 @@ import 'package:go_up/features/workout/presentation/viewmodels/workout_phase_not
 
 void main() {
   group('WorkoutPhaseNotifier', () {
+    DateTime frozenTime = DateTime(2026, 6, 18, 12, 0, 0);
+    DateTime clock() => frozenTime;
     test('rep exercise does not auto-complete on countdown', () async {
       final exercises = [
         const WorkoutExerciseData(
@@ -153,11 +155,12 @@ void main() {
         ),
       ];
 
+      frozenTime = DateTime(2026, 6, 18, 12, 0, 10);
       final session = WorkoutSession(
         id: 1,
         programId: 1,
         dayId: 1,
-        startedAt: DateTime.now().subtract(const Duration(seconds: 10)),
+        startedAt: frozenTime.subtract(const Duration(seconds: 10)),
         isCompleted: false,
         durationSeconds: 10,
         totalSetsCompleted: 0,
@@ -166,7 +169,7 @@ void main() {
         currentPhase: WorkoutPhase.rest,
         currentSet: 2,
         restCountdown: 60,
-        phaseStartedAt: DateTime.now().subtract(const Duration(seconds: 10)),
+        phaseStartedAt: frozenTime.subtract(const Duration(seconds: 10)),
         activePhaseDurationSeconds: 60,
       );
 
@@ -175,10 +178,94 @@ void main() {
         exercises: exercises,
         onWorkoutComplete: () {},
         onTimedExerciseCompleted: () {},
+        clock: clock,
       );
 
       expect(notifier.state.phase, WorkoutPhase.rest);
-      expect(notifier.state.restCountdown, inInclusiveRange(49, 51));
+      expect(notifier.state.restCountdown, 50);
+      notifier.dispose();
+    });
+
+    test('resume does not drain countdown when session is paused', () {
+      final exercises = [
+        const WorkoutExerciseData(
+          id: 'ex_1',
+          name: 'Squat',
+          defaultSets: 3,
+          defaultReps: 10,
+          restSeconds: 60,
+        ),
+      ];
+
+      frozenTime = DateTime(2026, 6, 18, 12, 0, 10);
+      final session = WorkoutSession(
+        id: 1,
+        programId: 1,
+        dayId: 1,
+        startedAt: frozenTime.subtract(const Duration(seconds: 10)),
+        isCompleted: false,
+        durationSeconds: 10,
+        totalSetsCompleted: 0,
+        setLogs: [],
+        currentExerciseIndex: 0,
+        currentPhase: WorkoutPhase.rest,
+        currentSet: 2,
+        restCountdown: 60,
+        phaseStartedAt: frozenTime.subtract(const Duration(seconds: 10)),
+        activePhaseDurationSeconds: 60,
+        isPaused: true,
+      );
+
+      final notifier = WorkoutPhaseNotifier.resume(
+        session: session,
+        exercises: exercises,
+        onWorkoutComplete: () {},
+        onTimedExerciseCompleted: () {},
+        clock: clock,
+      );
+
+      expect(notifier.state.restCountdown, 60);
+      notifier.dispose();
+    });
+
+    test('resume falls back to fast-forward when phase timestamps are missing',
+        () {
+      final exercises = [
+        const WorkoutExerciseData(
+          id: 'ex_1',
+          name: 'Squat',
+          defaultSets: 3,
+          defaultReps: 10,
+          restSeconds: 60,
+        ),
+      ];
+
+      frozenTime = DateTime(2026, 6, 18, 12, 0, 5);
+      final session = WorkoutSession(
+        id: 1,
+        programId: 1,
+        dayId: 1,
+        startedAt: frozenTime.subtract(const Duration(seconds: 10)),
+        lastSavedAt: frozenTime.subtract(const Duration(seconds: 5)),
+        isCompleted: false,
+        durationSeconds: 10,
+        totalSetsCompleted: 0,
+        setLogs: [],
+        currentExerciseIndex: 0,
+        currentPhase: WorkoutPhase.rest,
+        currentSet: 2,
+        restCountdown: 60,
+      );
+
+      final notifier = WorkoutPhaseNotifier.resume(
+        session: session,
+        exercises: exercises,
+        onWorkoutComplete: () {},
+        onTimedExerciseCompleted: () {},
+        clock: clock,
+      );
+
+      expect(notifier.state.restCountdown, 55);
       notifier.dispose();
     });
   });

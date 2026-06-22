@@ -31,6 +31,7 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
   final List<WorkoutExerciseData> _exercises;
   final VoidCallback? onWorkoutComplete;
   final VoidCallback? onTimedExerciseCompleted;
+  final DateTime Function() _clock;
   bool _isPaused = false;
 
   WorkoutPhaseNotifier({
@@ -38,7 +39,9 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
     this.onWorkoutComplete,
     this.onTimedExerciseCompleted,
     int startIndex = 0,
-  }) : _exercises = exercises {
+    DateTime Function()? clock,
+  })  : _exercises = exercises,
+        _clock = clock ?? DateTime.now {
     _state = _buildInitialState(startIndex);
     _startPreparation();
   }
@@ -48,13 +51,16 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
     required List<WorkoutExerciseData> exercises,
     this.onWorkoutComplete,
     this.onTimedExerciseCompleted,
-  }) : _exercises = exercises {
+    DateTime Function()? clock,
+  })  : _exercises = exercises,
+        _clock = clock ?? DateTime.now {
     _restore(session);
   }
 
   WorkoutState get state => _state;
   bool get isPaused => _isPaused;
 
+  // Remaining seconds in the current phase at snapshot time.
   int get _activePhaseDurationSeconds {
     switch (_state.phase) {
       case WorkoutPhase.preparation:
@@ -95,7 +101,7 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
         'exerciseCountdown': _state.exerciseCountdown,
         'restCountdown': _state.restCountdown,
         'isPaused': _isPaused,
-        'phaseStartedAt': DateTime.now().toIso8601String(),
+        'phaseStartedAt': _clock().toIso8601String(),
         'activePhaseDurationSeconds': _activePhaseDurationSeconds,
       };
 
@@ -137,14 +143,16 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
     );
 
     if (session.phaseStartedAt != null && session.activePhaseDurationSeconds > 0) {
-      final now = DateTime.now();
-      final elapsed = now.difference(session.phaseStartedAt!).inSeconds;
+      final elapsed = session.isPaused
+          ? 0
+          : _clock().difference(session.phaseStartedAt!).inSeconds;
       final remaining = (session.activePhaseDurationSeconds - elapsed)
           .clamp(0, session.activePhaseDurationSeconds);
       _applyRemainingToCurrentPhase(remaining);
     } else {
-      final savedAt = session.lastSavedAt ?? DateTime.now();
-      final elapsed = DateTime.now().difference(savedAt).inSeconds;
+      final elapsed = session.isPaused
+          ? 0
+          : _clock().difference(session.lastSavedAt ?? _clock()).inSeconds;
       _fastForward(elapsed);
     }
 
