@@ -7,15 +7,7 @@
     "completedAt": "2026-06-18T10:30:00.000",
     "isCompleted": true,
     "durationSeconds": 1800,
-    "totalSetsCompleted": 6,
-    "setLogs": [],
-    "currentExerciseIndex": 0,
-    "currentPhase": "preparation",
-    "currentSet": 1,
-    "preparationCountdown": 5,
-    "exerciseCountdown": 0,
-    "restCountdown": 30,
-    "isPaused": false
+    "setLogs": []
   },
   {
     "id": 2,
@@ -25,14 +17,6 @@
     "completedAt": "2026-06-17T10:20:00.000",
     "isCompleted": true,
     "durationSeconds": 1200,
-    "totalSetsCompleted": 4,
-    "setLogs": [],
-    "currentExerciseIndex": 0,
-    "currentPhase": "preparation",
-    "currentSet": 1,
-    "preparationCountdown": 5,
-    "exerciseCountdown": 0,
-    "restCountdown": 30,
-    "isPaused": false
+    "setLogs": []
   }
 ]

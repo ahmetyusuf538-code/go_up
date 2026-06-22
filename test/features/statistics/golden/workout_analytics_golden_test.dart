@@ -8,7 +8,7 @@ import 'package:go_up/features/workout/domain/models/workout_session.dart';
 
 void main() {
   test('golden analytics fixture', () {
-    final base = 'test/features/statistics/golden';
+    final base = '${Directory.current.path}/test/features/statistics/golden';
     final sessionsJson = jsonDecode(File('$base/sessions.json').readAsStringSync()) as List<dynamic>;
     final logsJson = jsonDecode(File('$base/set_logs.json').readAsStringSync()) as List<dynamic>;
     final nowJson = jsonDecode(File('$base/now.json').readAsStringSync()) as Map<String, dynamic>;
@@ -18,7 +18,7 @@ void main() {
     final now = DateTime(nowJson['year'] as int, nowJson['month'] as int, nowJson['day'] as int);
 
     final analytics = WorkoutAnalyticsEngine.fromSessionsAndLogs(sessions, logs, now);
-    final output = jsonEncode({
+    final actual = {
       'totalWorkouts': analytics.totalWorkouts,
       'completedWorkouts': analytics.completedWorkouts,
       'completionRate': analytics.completionRate,
@@ -28,16 +28,19 @@ void main() {
       'totalDurationSeconds': analytics.totalDurationSeconds,
       'difficultyCounts': analytics.difficultyCounts,
       'topExercises': analytics.topExercises.map((e) => {'exerciseId': e.exerciseId, 'count': e.count}).toList(),
-    });
+    };
 
     final expectedFile = File('$base/expected_analytics.json');
     if (!expectedFile.existsSync()) {
-      expectedFile.writeAsStringSync(output);
-      fail('Expected analytics file did not exist; generated it. Please review and commit.');
+      if (Platform.environment['GOLDEN_UPDATE'] != 'true') {
+        fail('Expected analytics file did not exist. Run with GOLDEN_UPDATE=true to generate it.');
+      }
+      expectedFile.writeAsStringSync(const JsonEncoder.withIndent('  ').convert(actual));
+      fail('Generated expected_analytics.json. Review and commit it.');
     }
 
-    final expected = expectedFile.readAsStringSync();
-    expect(output, expected);
+    final expected = jsonDecode(expectedFile.readAsStringSync()) as Map<String, dynamic>;
+    expect(actual, equals(expected));
   });
 }
 
@@ -49,7 +52,7 @@ WorkoutSession _sessionFromJson(Map<String, dynamic> j) => WorkoutSession(
       completedAt: j['completedAt'] != null ? DateTime.parse(j['completedAt'] as String) : null,
       isCompleted: j['isCompleted'] as bool,
       durationSeconds: j['durationSeconds'] as int,
-      totalSetsCompleted: j['totalSetsCompleted'] as int,
+      totalSetsCompleted: (j['totalSetsCompleted'] as int?) ?? 0,
       setLogs: [],
     );
 
@@ -59,7 +62,7 @@ SetLog _setLogFromJson(Map<String, dynamic> j) => SetLog(
       exerciseId: j['exerciseId'] as String,
       setNumber: j['setNumber'] as int,
       reps: j['reps'] as int,
-      weight: j['weight'] as double?,
+      weight: (j['weight'] as num?)?.toDouble(),
       difficulty: j['difficulty'] as String?,
       completed: j['completed'] as bool,
       completedAt: DateTime.parse(j['completedAt'] as String),
