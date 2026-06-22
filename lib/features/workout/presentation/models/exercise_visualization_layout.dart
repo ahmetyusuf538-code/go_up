@@ -1,0 +1,1 @@
+enum ExerciseVisualizationLayout { dualPanel, single }
