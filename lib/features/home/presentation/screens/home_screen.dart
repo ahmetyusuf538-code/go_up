@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/domain/enums.dart';
 import '../../../../shared/widgets/app_scaffold_shell.dart';
 import '../../../onboarding/domain/models/user_profile.dart';
+import '../../../program_generation/domain/models/program.dart';
 import '../../../program_generation/presentation/viewmodels/program_notifier.dart';
 import '../viewmodels/home_providers.dart';
 
@@ -40,38 +41,73 @@ class HomeScreen extends ConsumerWidget {
               if (program == null) {
                 return _EmptyProgramCard();
               }
-              return Card(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: () => MainShell.switchTab(1),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(program.name,
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 4),
-                        Text('${program.daysPerWeek} gun / ${program.weeksDuration} hafta',
-                            style: Theme.of(context).textTheme.bodySmall),
-                        const SizedBox(height: 8),
-                        LinearProgressIndicator(
-                          value: (program.daysPerWeek / 7).clamp(0, 1),
-                          backgroundColor: Colors.grey.shade200,
-                        ),
-                        const SizedBox(height: 4),
-                        Text('${program.days.length} gunluk plan',
-                            style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
-                      ],
-                    ),
-                  ),
-                ),
-              );
+              return _ActiveProgramCard(program: program);
             },
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => _EmptyProgramCard(),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ActiveProgramCard extends ConsumerWidget {
+  final Program program;
+  const _ActiveProgramCard({required this.program});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final compAsync = ref.watch(programCompletionProvider(program.id));
+
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => MainShell.switchTab(1),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(program.name,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 4),
+              Text('${program.daysPerWeek} gun / ${program.weeksDuration} hafta',
+                  style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(height: 8),
+              compAsync.when(
+                data: (comp) {
+                  if (comp.planned == 0) {
+                    return LinearProgressIndicator(
+                      value: 0,
+                      backgroundColor: Colors.grey.shade200,
+                    );
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      LinearProgressIndicator(
+                        value: comp.ratio.clamp(0, 1),
+                        backgroundColor: Colors.grey.shade200,
+                      ),
+                      const SizedBox(height: 4),
+                      Text('${comp.completed}/${comp.planned} antrenman',
+                          style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
+                    ],
+                  );
+                },
+                loading: () => LinearProgressIndicator(
+                  value: 0,
+                  backgroundColor: Colors.grey.shade200,
+                ),
+                error: (e, st) => LinearProgressIndicator(
+                  value: 0,
+                  backgroundColor: Colors.grey.shade200,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

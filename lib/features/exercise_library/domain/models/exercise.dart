@@ -22,6 +22,8 @@ class Exercise with _$Exercise {
     required List<String> replacementExercises,
     required ExerciseImages images,
     @Default(4.0) double caloriePerMinute,
+    @Default(ExerciseType.reps) ExerciseType exerciseType,
+    int? durationSeconds,
   }) = _Exercise;
 }
 

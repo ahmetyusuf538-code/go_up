@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_up/core/data/json_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_up/features/program_generation/data/repositories/program_memory_repository_io.dart';
 import 'package:go_up/features/program_generation/domain/services/coaching/program_memory.dart';
@@ -8,6 +9,7 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+    JsonStore.clearCache();
   });
 
   group('ProgramMemory Lifecycle', () {

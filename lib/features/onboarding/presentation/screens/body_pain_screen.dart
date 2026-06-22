@@ -83,12 +83,12 @@ class BodyPainScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 16),
         if (!BodyPart.values.any((p) => data.painRegions[p] ?? false))
-          Center(
+          const Center(
             child: Text(
               'Ağrın yoksa devam et — harika!',
               style: TextStyle(
                 fontSize: 13,
-                color: const Color(0xFF1D9E75),
+                color: Color(0xFF1D9E75),
                 fontWeight: FontWeight.w500,
               ),
             ),

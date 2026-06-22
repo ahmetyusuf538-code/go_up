@@ -45,7 +45,7 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
       children: [
         // Yaş
-        _SectionLabel(label: 'Yaşın'),
+        const _SectionLabel(label: 'Yaşın'),
         const SizedBox(height: 8),
         TextField(
           controller: _ageCtrl,
@@ -67,7 +67,7 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
         const SizedBox(height: 20),
 
         // Cinsiyet
-        _SectionLabel(label: 'Cinsiyet'),
+        const _SectionLabel(label: 'Cinsiyet'),
         const SizedBox(height: 10),
         Row(
           children: [
@@ -96,7 +96,7 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _SectionLabel(label: 'Boy (opsiyonel)'),
+                  const _SectionLabel(label: 'Boy (opsiyonel)'),
                   const SizedBox(height: 8),
                   TextField(
                     controller: _heightCtrl,
@@ -120,7 +120,7 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _SectionLabel(label: 'Kilo (opsiyonel)'),
+                  const _SectionLabel(label: 'Kilo (opsiyonel)'),
                   const SizedBox(height: 8),
                   TextField(
                     controller: _weightCtrl,

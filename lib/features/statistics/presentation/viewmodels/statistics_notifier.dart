@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/repositories/statistics_repository_io.dart';
 import '../../data/services/statistics_service_impl.dart';
-import '../../domain/models/workout_stats.dart';
+import '../../domain/models/workout_analytics.dart';
 import '../../domain/repositories/statistics_repository.dart';
 import '../../domain/services/statistics_service.dart';
 import '../../../workout/domain/models/workout_session.dart';
@@ -21,7 +21,7 @@ final workoutHistoryProvider =
   return service.getHistory();
 });
 
-final workoutStatsProvider = FutureProvider<WorkoutStats>((ref) async {
+final workoutAnalyticsProvider = FutureProvider<WorkoutAnalytics>((ref) async {
   final service = ref.watch(statisticsServiceProvider);
-  return service.getStats();
+  return service.getAnalytics();
 });

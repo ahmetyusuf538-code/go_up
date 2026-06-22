@@ -10,3 +10,4 @@ enum BodyPart { neck, shoulder, elbow, wrist, lowerBack, hip, knee, ankle }
 enum DifficultyLevel { beginner, intermediate, advanced }
 enum MovementPattern { push, pull, squat, hinge, lunge, carry, rotation, core, mobility }
 enum SplitType { fullBody, upperLower, pushPullLegs, custom }
+enum ExerciseType { reps, timed }

@@ -8,9 +8,18 @@ class StatisticsRepositoryImpl implements StatisticsRepository {
   static const _setLogs = 'workout_set_logs';
 
   @override
-  Future<List<WorkoutSession>> getAllCompletedSessions() async {
-    final all = await JsonStore.getAll(_sessions);
-    final completed = all.where((j) => j['isCompleted'] == true).toList();
+  Future<List<WorkoutSession>> getAllSessions() async =>
+      _loadSessions();
+
+  @override
+  Future<List<WorkoutSession>> getAllCompletedSessions() async =>
+      _loadSessions(completedOnly: true);
+
+  Future<List<WorkoutSession>> _loadSessions({bool completedOnly = false}) async {
+    var all = await JsonStore.getAll(_sessions);
+    if (completedOnly) {
+      all = all.where((j) => j['isCompleted'] == true).toList();
+    }
 
     final allLogs = await JsonStore.getAll(_setLogs);
     final logMap = <int, List<Map<String, dynamic>>>{};
@@ -19,7 +28,7 @@ class StatisticsRepositoryImpl implements StatisticsRepository {
       logMap.putIfAbsent(sid, () => []).add(log);
     }
 
-    return completed.map((j) {
+    return all.map((j) {
       final id = j['id'] as int;
       final logs = logMap[id] ?? [];
       return _sessionFromJson(j, logs);

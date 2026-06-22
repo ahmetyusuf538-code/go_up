@@ -3,6 +3,7 @@ import '../../../adaptation/data/repositories/adaptation_repository_io.dart';
 import '../../domain/models/set_log.dart';
 import '../../domain/models/workout_session.dart';
 import '../../domain/repositories/workout_repository.dart';
+import '../../presentation/models/workout_phase.dart';
 
 class WorkoutRepositoryImpl implements WorkoutRepository {
   static const _sessions = 'workout_sessions';
@@ -25,30 +26,37 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
 
   @override
   Future<void> completeSet(SetLog setLog) async {
-    final id = DateTime.now().millisecondsSinceEpoch;
+    var id = DateTime.now().millisecondsSinceEpoch;
+    while (await JsonStore.get(_setLogs, id) != null) {
+      id++;
+    }
     await JsonStore.put(_setLogs, id, _setLogToJson(setLog.copyWith(id: id)));
   }
 
   @override
-  Future<void> completeExercise({
+  Future<void> completeExerciseSets({
     required int sessionId,
     required String exerciseId,
     required int reps,
     required String difficulty,
+    required int setsCompleted,
   }) async {
-    final id = DateTime.now().millisecondsSinceEpoch;
-    final setLog = SetLog(
-      id: id,
-      sessionId: sessionId,
-      exerciseId: exerciseId,
-      setNumber: 1,
-      reps: reps,
-      weight: null,
-      difficulty: difficulty,
-      completed: true,
-      completedAt: DateTime.now(),
-    );
-    await JsonStore.put(_setLogs, id, _setLogToJson(setLog));
+    final now = DateTime.now();
+    for (var i = 1; i <= setsCompleted; i++) {
+      // `id` is recalculated by `completeSet`; 0 is just a placeholder.
+      final setLog = SetLog(
+        id: 0,
+        sessionId: sessionId,
+        exerciseId: exerciseId,
+        setNumber: i,
+        reps: reps,
+        weight: null,
+        difficulty: difficulty,
+        completed: true,
+        completedAt: now,
+      );
+      await completeSet(setLog);
+    }
   }
 
   @override
@@ -88,9 +96,24 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
   }
 
   @override
+  Future<void> saveWorkoutSnapshot(int sessionId, Map<String, dynamic> snapshot) async {
+    final json = await JsonStore.get(_sessions, sessionId);
+    if (json == null) return;
+
+    final cleanedSnapshot = Map<String, dynamic>.from(snapshot)
+      ..remove('lastSavedAt');
+    final updated = Map<String, dynamic>.from(json)
+      ..addAll(cleanedSnapshot)
+      ..['lastSavedAt'] = DateTime.now().toIso8601String();
+
+    await JsonStore.put(_sessions, sessionId, updated);
+  }
+
+  @override
   Future<WorkoutSession?> getWorkoutSession(int sessionId) async {
     final json = await JsonStore.get(_sessions, sessionId);
     if (json == null) return null;
+    if (_parseDateTime(json['startedAt']) == null) return null;
 
     final logs = await JsonStore.getAll(_setLogs);
     final sessionLogs = logs.where((l) => l['sessionId'] == sessionId).toList();
@@ -118,6 +141,46 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     }).toList();
   }
 
+  DateTime? _parseDateTime(dynamic value) {
+    if (value == null) return null;
+    if (value is! String) return null;
+    try {
+      return DateTime.parse(value);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<WorkoutSession?> getResumableSession(
+    int programId,
+    int dayId, {
+    DateTime? now,
+  }) async {
+    final reference = now ?? DateTime.now();
+    final all = await JsonStore.getAll(_sessions);
+    final candidates = all
+        .where((j) =>
+            j['programId'] == programId &&
+            j['dayId'] == dayId &&
+            j['isCompleted'] != true)
+        .toList();
+    if (candidates.isEmpty) return null;
+
+    candidates.sort((a, b) {
+      final da = _parseDateTime(a['lastSavedAt']) ?? _parseDateTime(a['startedAt']);
+      final db = _parseDateTime(b['lastSavedAt']) ?? _parseDateTime(b['startedAt']);
+      if (da == null || db == null) return 0;
+      return db.compareTo(da);
+    });
+
+    final latest = candidates.first;
+    final session = await getWorkoutSession(latest['id'] as int);
+    if (session == null) return null;
+    if (session.isAbandoned(reference)) return null;
+    return session;
+  }
+
   Map<String, dynamic> _sessionToJson(WorkoutSession s) => {
     'id': s.id, 'programId': s.programId, 'dayId': s.dayId,
     'startedAt': s.startedAt.toIso8601String(),
@@ -125,6 +188,15 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     'isCompleted': s.isCompleted, 'durationSeconds': s.durationSeconds,
     'totalSetsCompleted': s.totalSetsCompleted,
     'currentExerciseIndex': s.currentExerciseIndex,
+    'currentPhase': s.currentPhase.name,
+    'currentSet': s.currentSet,
+    'preparationCountdown': s.preparationCountdown,
+    'exerciseCountdown': s.exerciseCountdown,
+    'restCountdown': s.restCountdown,
+    'isPaused': s.isPaused,
+    'phaseStartedAt': s.phaseStartedAt?.toIso8601String(),
+    'activePhaseDurationSeconds': s.activePhaseDurationSeconds,
+    'lastSavedAt': s.lastSavedAt?.toIso8601String(),
   };
 
   Map<String, dynamic> _setLogToJson(SetLog s) => {
@@ -142,7 +214,23 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     durationSeconds: j['durationSeconds'] as int,
     totalSetsCompleted: j['totalSetsCompleted'] as int,
     currentExerciseIndex: j['currentExerciseIndex'] as int? ?? 0,
+    currentPhase: _phaseFromString(j['currentPhase'] as String?),
+    currentSet: j['currentSet'] as int? ?? 1,
+    preparationCountdown: j['preparationCountdown'] as int? ?? 5,
+    exerciseCountdown: j['exerciseCountdown'] as int? ?? 0,
+    restCountdown: j['restCountdown'] as int? ?? 30,
+    isPaused: j['isPaused'] as bool? ?? false,
+    phaseStartedAt: j['phaseStartedAt'] != null
+        ? DateTime.parse(j['phaseStartedAt'] as String)
+        : null,
+    activePhaseDurationSeconds: j['activePhaseDurationSeconds'] as int? ?? 0,
+    lastSavedAt: j['lastSavedAt'] != null ? DateTime.parse(j['lastSavedAt'] as String) : null,
     setLogs: logs.map((l) => _setLogFromJson(l)).toList(),
+  );
+
+  WorkoutPhase _phaseFromString(String? value) => WorkoutPhase.values.firstWhere(
+    (p) => p.name == value,
+    orElse: () => WorkoutPhase.preparation,
   );
 
   SetLog _setLogFromJson(Map<String, dynamic> j) => SetLog(

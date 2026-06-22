@@ -13,7 +13,10 @@ import 'program_memory_repository_io.dart';
 class ProgramRepositoryImpl implements ProgramRepository {
   static const _collection = 'programs';
 
-  ProgramRepositoryImpl({ExerciseRepository? exerciseRepository});
+  final ExerciseRepository _exerciseRepository;
+
+  ProgramRepositoryImpl({ExerciseRepository? exerciseRepository})
+      : _exerciseRepository = exerciseRepository ?? ExerciseRepositoryImpl();
 
   @override
   Future<Program?> getActiveProgram() async {
@@ -126,15 +129,18 @@ class ProgramRepositoryImpl implements ProgramRepository {
       };
 
   Future<Program> _fromJson(Map<String, dynamic> j) async {
-    final exerciseRepo = ExerciseRepositoryImpl();
+    final allExercises = await _exerciseRepository.getAllExercises();
+    final exerciseMap = <String, Exercise>{
+      for (final e in allExercises) e.id: e,
+    };
+
     final days = <ProgramDay>[];
     for (final d in (j['days'] as List<dynamic>? ?? [])) {
       final dm = d as Map<String, dynamic>;
       final exs = <ProgramExercise>[];
       for (final e in (dm['exercises'] as List<dynamic>? ?? [])) {
         final em = e as Map<String, dynamic>;
-        final exercise =
-            await exerciseRepo.getExerciseById(em['exerciseId'] as String);
+        final exercise = exerciseMap[em['exerciseId'] as String];
         exs.add(ProgramExercise(
           id: em['id'] as int,
           dayId: em['dayId'] as int,

@@ -7,6 +7,8 @@ import '../../data/repositories/program_memory_repository_io.dart';
 import '../../domain/models/program.dart';
 import '../../domain/models/program_day.dart';
 import '../../domain/services/coaching/coaching_recommendation.dart';
+import '../../domain/services/coaching/models/recommendation_type.dart';
+import '../../../../shared/widgets/app_scaffold_shell.dart';
 import '../viewmodels/program_notifier.dart';
 
 class ProgramScreen extends ConsumerWidget {
@@ -193,6 +195,11 @@ class ProgramScreen extends ConsumerWidget {
                           ],
                         ),
                       ),
+                      IconButton(
+                        tooltip: 'Ilerleme',
+                        onPressed: () => MainShell.switchTab(3),
+                        icon: const Icon(Icons.trending_up_rounded, size: 20),
+                      ),
                       TextButton.icon(
                         onPressed: genState.isLoading
                             ? null
@@ -244,7 +251,7 @@ class ProgramScreen extends ConsumerWidget {
                       );
                     },
                     loading: () => const SizedBox.shrink(),
-                    error: (_, __) => const SizedBox.shrink(),
+                    error: (_, _) => const SizedBox.shrink(),
                   ),
                 ],
               ),
@@ -339,7 +346,7 @@ class ProgramScreen extends ConsumerWidget {
             return const SizedBox.shrink();
           },
           loading: () => const SizedBox.shrink(),
-          error: (_, __) => const SizedBox.shrink(),
+          error: (_, _) => const SizedBox.shrink(),
         ),
         // Coaching recommendations
         _CoachingSection(programId: program.id),
@@ -523,7 +530,7 @@ class _CoachingSection extends ConsumerWidget {
         );
       },
       loading: () => const SizedBox.shrink(),
-      error: (_, __) => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
     );
   }
 }
@@ -557,9 +564,9 @@ class _CoachingCard extends ConsumerWidget {
         child: Row(
           children: [
             Icon(
-              recommendation.type == CoachingRecommendation.typeLevelUp
+              recommendation.type == RecommendationType.progression
                   ? Icons.trending_up_rounded
-                  : recommendation.type == CoachingRecommendation.typeDeload
+                  : recommendation.type == RecommendationType.recovery
                       ? Icons.self_improvement_rounded
                       : Icons.lightbulb_outline_rounded,
               color: _color,
@@ -580,12 +587,12 @@ class _CoachingCard extends ConsumerWidget {
                 ],
               ),
             ),
-            if (recommendation.type == CoachingRecommendation.typeLevelUp)
+            if (recommendation.type == RecommendationType.progression)
               TextButton(
                 onPressed: () => _acceptLevelUp(ref),
                 child: const Text('Yukselt', style: TextStyle(fontSize: 12)),
               ),
-            if (recommendation.type == CoachingRecommendation.typeReplace &&
+            if (recommendation.type == RecommendationType.replacement &&
                 recommendation.exerciseId != null &&
                 recommendation.replacementId != null)
               TextButton(
@@ -629,10 +636,19 @@ class _CoachingCard extends ConsumerWidget {
 
   void _dismissRecommendation(
       WidgetRef ref, CoachingRecommendation recommendation) async {
-    if (recommendation.exerciseId != null) {
-      final repo = ProgramMemoryRepository();
+    final repo = ProgramMemoryRepository();
+
+    if (recommendation.type == RecommendationType.replacement &&
+        recommendation.exerciseId != null) {
       await repo.dismissReplacement(recommendation.exerciseId!);
     }
+
+    await repo.saveCooldown(
+      recommendation.type.name,
+      recommendation.exerciseId,
+      DateTime.now().add(const Duration(days: 7)),
+    );
+
     ref.invalidate(coachingRecommendationsProvider);
   }
 }
