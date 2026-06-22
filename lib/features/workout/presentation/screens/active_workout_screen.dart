@@ -100,6 +100,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
               defaultSets: pe.sets,
               defaultReps: int.tryParse(pe.reps) ?? 12,
               durationSeconds: pe.exercise.durationSeconds,
+              restSeconds: pe.restSeconds,
               equipment: pe.exercise.equipment.name,
             )).toList();
       }
