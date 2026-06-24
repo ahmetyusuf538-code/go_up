@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../domain/models/workout_session.dart';
 import '../models/workout_phase.dart';
+import '../services/session_clock.dart';
 
 class WorkoutExerciseData {
   final String id;
@@ -27,7 +28,6 @@ class WorkoutExerciseData {
 
 class WorkoutPhaseNotifier extends ChangeNotifier {
   late WorkoutState _state;
-  Timer? _timer;
   final List<WorkoutExerciseData> _exercises;
   final VoidCallback? onWorkoutComplete;
   final VoidCallback? onTimedExerciseCompleted;
@@ -35,6 +35,10 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
   final int? _restSecondsOverride;
   bool _isPaused = false;
   bool _pausedByBackground = false;
+
+  SessionClock? _sessionClock;
+  StreamSubscription<Duration>? _clockSub;
+  Duration? _phaseEndElapsed;
 
   WorkoutPhaseNotifier({
     required List<WorkoutExerciseData> exercises,
@@ -78,6 +82,71 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
       case WorkoutPhase.completed:
       case WorkoutPhase.finished:
         return 0;
+    }
+  }
+
+  int? get remainingSeconds {
+    if (_phaseEndElapsed == null || _sessionClock == null) return null;
+    final remaining = _phaseEndElapsed! - _sessionClock!.elapsed;
+    return remaining.inSeconds.clamp(0, 999);
+  }
+
+  void attachClock(SessionClock clock) {
+    _sessionClock = clock;
+    _startListeningToClock();
+  }
+
+  void _startListeningToClock() {
+    _clockSub?.cancel();
+    _clockSub = _sessionClock?.tick.listen((elapsed) {
+      final remaining = remainingSeconds ?? 0;
+      if (remaining <= 0) {
+        _clockSub?.cancel();
+        _clockSub = null;
+        _onPhaseExpired();
+        return;
+      }
+      _applyTickToCurrentPhase(remaining);
+      notifyListeners();
+    });
+  }
+
+  void _stopListeningToClock() {
+    _clockSub?.cancel();
+    _clockSub = null;
+  }
+
+  void _onPhaseExpired() {
+    switch (_state.phase) {
+      case WorkoutPhase.preparation:
+        _startExercise();
+        break;
+      case WorkoutPhase.exercise:
+        onTimedExerciseCompleted?.call();
+        break;
+      case WorkoutPhase.rest:
+        _startExercise();
+        break;
+      default:
+        break;
+    }
+  }
+
+  void _applyTickToCurrentPhase(int remaining) {
+    switch (_state.phase) {
+      case WorkoutPhase.preparation:
+        _state = _state.copyWith(preparationCountdown: remaining);
+        break;
+      case WorkoutPhase.exercise:
+        if (_state.setState.isTimed) {
+          _state = _state.copyWith(exerciseCountdown: remaining);
+        }
+        break;
+      case WorkoutPhase.rest:
+        _state = _state.copyWith(restCountdown: remaining);
+        break;
+      default:
+        break;
     }
   }
 
@@ -246,7 +315,7 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
   }
 
   void _startPhaseTimer() {
-    _timer?.cancel();
+    _stopListeningToClock();
     if (_state.phase == WorkoutPhase.preparation) {
       _startPreparation();
     } else if (_state.phase == WorkoutPhase.exercise &&
@@ -263,17 +332,8 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
   void _startPreparation() {
     _state = _state.copyWith(phase: WorkoutPhase.preparation);
     notifyListeners();
-    _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_state.preparationCountdown <= 1) {
-        timer.cancel();
-        _startExercise();
-      } else {
-        _state = _state.copyWith(
-            preparationCountdown: _state.preparationCountdown - 1);
-        notifyListeners();
-      }
-    });
+    _phaseEndElapsed = (_sessionClock?.elapsed ?? Duration.zero) + const Duration(seconds: 5);
+    _startListeningToClock();
   }
 
   void _startExercise() {
@@ -284,24 +344,15 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
         exerciseCountdown:
             _getInitialCountdown(_state.currentExerciseIndex));
     notifyListeners();
-    _timer?.cancel();
+    _stopListeningToClock();
     if (_state.setState.isTimed) {
       _startExerciseTimer();
     }
   }
 
   void _startExerciseTimer() {
-    _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_state.exerciseCountdown <= 1) {
-        timer.cancel();
-        onTimedExerciseCompleted?.call();
-      } else {
-        _state = _state.copyWith(
-            exerciseCountdown: _state.exerciseCountdown - 1);
-        notifyListeners();
-      }
-    });
+    _phaseEndElapsed = (_sessionClock?.elapsed ?? Duration.zero) + Duration(seconds: _state.exerciseCountdown);
+    _startListeningToClock();
   }
 
   void _onSetComplete() {
@@ -324,26 +375,17 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
 
   void forceCompleteSet() {
     _isPaused = false;
-    _timer?.cancel();
+    _stopListeningToClock();
     _onSetComplete();
   }
 
   void _startRest() {
-    _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_state.restCountdown <= 1) {
-        timer.cancel();
-        _startExercise();
-      } else {
-        _state = _state.copyWith(
-            restCountdown: _state.restCountdown - 1);
-        notifyListeners();
-      }
-    });
+    _phaseEndElapsed = (_sessionClock?.elapsed ?? Duration.zero) + Duration(seconds: _state.restCountdown);
+    _startListeningToClock();
   }
 
   void _onExerciseComplete() {
-    _timer?.cancel();
+    _stopListeningToClock();
     if (_state.isLastExercise) {
       _state = _state.copyWith(phase: WorkoutPhase.finished);
       notifyListeners();
@@ -382,14 +424,14 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
 
   void skipRest() {
     if (_state.phase == WorkoutPhase.rest) {
-      _timer?.cancel();
+      _stopListeningToClock();
       _startExercise();
     }
   }
 
   void skipPreparation() {
     if (_state.phase == WorkoutPhase.preparation) {
-      _timer?.cancel();
+      _stopListeningToClock();
       _startExercise();
     }
   }
@@ -400,7 +442,8 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
         !_isPaused) {
       _isPaused = true;
       _pausedByBackground = background;
-      _timer?.cancel();
+      _stopListeningToClock();
+      _sessionClock?.pause();
       notifyListeners();
     }
   }
@@ -411,7 +454,8 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
       _pausedByBackground = false;
       notifyListeners();
       if (_state.phase == WorkoutPhase.exercise && _state.setState.isTimed) {
-        _startExerciseTimer();
+        _sessionClock?.start();
+        _startListeningToClock();
       }
     }
   }
@@ -422,7 +466,8 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
       _pausedByBackground = false;
       notifyListeners();
       if (_state.phase == WorkoutPhase.exercise && _state.setState.isTimed) {
-        _startExerciseTimer();
+        _sessionClock?.start();
+        _startListeningToClock();
       }
     }
     _pausedByBackground = false;
@@ -430,7 +475,8 @@ class WorkoutPhaseNotifier extends ChangeNotifier {
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _clockSub?.cancel();
+    _sessionClock?.dispose();
     super.dispose();
   }
 }
