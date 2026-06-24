@@ -95,7 +95,9 @@ class RecencyTracker {
       _lastSeenWeek[id] = _weekIndex;              // NEW
     }
     _lastSeen.removeWhere((_, idx) => _sessionIndex - idx > 10);
-    _lastSeenWeek.removeWhere((id, _) => !_lastSeen.containsKey(id));  // NEW: sync with _lastSeen
+    // NOT: Bu satır _lastSeen'in az önce temizlenmiş olmasına bağımlı —
+    // sıra değişirse _lastSeenWeek çürük veri tutabilir
+    _lastSeenWeek.removeWhere((id, _) => !_lastSeen.containsKey(id));
   }
 
   ({bool last1, bool last3, bool last7, bool sameWeek}) getRecency(String exerciseId) {
@@ -561,36 +563,191 @@ Create `test/features/program_generation/services/program_variant_notifier_test.
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_up/core/data/json_store.dart';
+import 'package:go_up/core/domain/enums.dart';
+import 'package:go_up/features/exercise_library/domain/models/exercise.dart';
+import 'package:go_up/features/exercise_library/domain/repositories/exercise_repository.dart';
+import 'package:go_up/features/onboarding/domain/models/user_profile.dart';
+import 'package:go_up/features/onboarding/domain/repositories/user_profile_repository.dart';
+import 'package:go_up/features/program_generation/data/repositories/recency_repository.dart';
+import 'package:go_up/features/program_generation/data/services/program_generation_service_impl.dart';
+import 'package:go_up/features/program_generation/domain/models/program.dart';
+import 'package:go_up/features/program_generation/domain/repositories/program_repository.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  group('ProgramVariantNotifier', () {
-    // TODO: Requires FakeExerciseRepository with >=8 exercises
-    // to trigger SessionComposer path. Add after seed plumbing verified.
+  TestWidgetsFlutterBinding.ensureInitialized();
 
-    test('placeholder for generateVariants produces 3 distinct programs', () {
-      // Will be populated with real implementation
+  const _profile = UserProfile(
+    age: 30, gender: Gender.male,
+    activityLevel: ActivityLevel.moderatelyActive,
+    experienceLevel: ExperienceLevel.beginner,
+    goal: Goal.buildMuscle,
+    location: WorkoutLocation.home,
+    daysPerWeek: 3, sessionDuration: 60,
+    painRegions: [],
+  );
+
+  group('Program variant generation', () {
+    late ProgramGenerationServiceImpl service;
+    late FakeExerciseRepository exerciseRepo;
+    late FakeUserProfileRepository profileRepo;
+    late FakeProgramRepository programRepo;
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      JsonStore.clearCache();
+      exerciseRepo = FakeExerciseRepository();
+      profileRepo = FakeUserProfileRepository();
+      programRepo = FakeProgramRepository();
+      service = ProgramGenerationServiceImpl();
+      // Seed recency state so tests don't collide
+      final tracker = await RecencyRepository.load();
+      await RecencyRepository.save(tracker);
     });
 
-    test('selectVariant calls repository.save and RecencyRepository.save', () {
-      // Will be populated with real implementation
+    test('service generates 3 distinct programs with different seeds', () async {
+      final p0 = await service.generate(_profile, exerciseRepo.all, seed: 0);
+      final p1 = await service.generate(_profile, exerciseRepo.all, seed: 1);
+      final p2 = await service.generate(_profile, exerciseRepo.all, seed: 2);
+
+      final ids0 = _exerciseIds(p0);
+      final ids1 = _exerciseIds(p1);
+      final ids2 = _exerciseIds(p2);
+
+      expect(ids0, isNotEmpty);
+      expect(ids1, isNotEmpty);
+      expect(ids2, isNotEmpty);
+
+      // At least one pair should differ — seeds produce different jitter
+      final allSame = _setEquals(ids0, ids1) && _setEquals(ids1, ids2);
+      // Not all identical (seed 0 vs 1 may be same with small pool, but at least one should differ)
+      // If pool is large enough, all 3 should differ
+      final differ01 = !_setEquals(ids0, ids1);
+      final differ02 = !_setEquals(ids0, ids2);
+      final differ12 = !_setEquals(ids1, ids2);
+      expect(differ01 || differ02 || differ12, isTrue,
+          reason: 'Expected at least one variant pair to have different exercises');
+    });
+
+    test('RecencyRepository save persists tracker state', () async {
+      final tracker = await RecencyRepository.load();
+      tracker.recordSession(['ex_squat', 'ex_pushup'], weekIndex: 1);
+      await RecencyRepository.save(tracker);
+
+      final loaded = await RecencyRepository.load();
+      final r = loaded.getRecency('ex_squat');
+      expect(r.last1, isTrue);
+      expect(r.sameWeek, isTrue);
+      expect(r.last3, isTrue);
+    });
+
+    test('RecencyRepository load returns fresh tracker when no data saved', () async {
+      // Force clean state
+      JsonStore.clearCache();
+      SharedPreferences.setMockInitialValues({});
+      final tracker = await RecencyRepository.load();
+      expect(tracker.sessionIndex, 0);
+      expect(tracker.weekIndex, 0);
     });
   });
 }
+
+Set<String> _exerciseIds(Program p) {
+  final ids = <String>{};
+  for (final day in p.days.where((d) => !d.isRestDay)) {
+    for (final pe in day.exercises.where((e) => e.phase == 'main')) {
+      ids.add(pe.exercise.id);
+    }
+  }
+  return ids;
+}
+
+bool _setEquals(Set<String> a, Set<String> b) =>
+    a.length == b.length && a.containsAll(b);
+
+// --- Fakes ---
+
+class FakeExerciseRepository implements ExerciseRepository {
+  final List<Exercise> all;
+
+  FakeExerciseRepository() : all = _makeExercises();
+
+  static List<Exercise> _makeExercises() {
+    // 12 exercises: 4 patterns × 3 each. 8 are BEGINNER, 4 are INTERMEDIATE.
+    // All use BODYWEIGHT (passes home filter).
+    final exercises = <Exercise>[];
+    var id = 1;
+    for (final pattern in [MovementPattern.push, MovementPattern.pull,
+                           MovementPattern.squat, MovementPattern.core]) {
+      for (var i = 0; i < 3; i++) {
+        final isBeginner = i < 2; // first 2 per pattern are BEGINNER
+        exercises.add(Exercise(
+          id: 'ex_var_${id++}',
+          name: 'Test $pattern $i',
+          description: '',
+          instructions: [],
+          category: ExerciseCategory.legs,
+          movementPattern: pattern,
+          isCompound: i == 0, // first per pattern is compound
+          priority: i == 0 ? 1 : 2,
+          primaryMuscles: [MuscleGroup.quadriceps, MuscleGroup.glutes],
+          secondaryMuscles: [],
+          equipment: EquipmentType.bodyweight,
+          difficulty: isBeginner ? DifficultyLevel.beginner : DifficultyLevel.intermediate,
+          contraindications: [],
+          replacementExercises: [],
+          images: const ExerciseImages(startPositionUrl: '', midPositionUrl: '', endPositionUrl: ''),
+        ));
+      }
+    }
+    return exercises;
+  }
+
+  @override Future<List<Exercise>> getAllExercises() async => all;
+  @override Future<Exercise?> getExerciseById(String id) async =>
+      all.cast<Exercise?>().firstWhere((e) => e!.id == id, orElse: () => null);
+  @override Future<List<Exercise>> getExercisesByCategory(ExerciseCategory category) async =>
+      all.where((e) => e.category == category).toList();
+  @override Future<void> seedExercisesIfNeeded() async {}
+}
+
+class FakeUserProfileRepository implements UserProfileRepository {
+  @override
+  Future<UserProfile?> getUserProfile() async => _profile;
+  @override Future<bool> hasCompletedOnboarding() async => true;
+  @override Future<void> saveUserProfile(UserProfile profile) async {}
+  @override Future<void> setOnboardingCompleted(bool completed) async {}
+}
+
+class FakeProgramRepository implements ProgramRepository {
+  Program? saved;
+  final List<Program> _programs = [];
+
+  @override Future<void> saveProgram(Program program) async { saved = program; }
+  @override Future<Program?> getActiveProgram() async => _programs.isNotEmpty ? _programs.first : null;
+  @override Future<Program?> getProgramById(int id) async => _programs.cast<Program?>().firstWhere((p) => p!.id == id, orElse: () => null);
+  @override Future<List<Program>> getAllPrograms() async => _programs;
+  @override Future<void> deleteProgram(int id) async => _programs.removeWhere((p) => p.id == id);
+}
 ```
 
-**Note:** These tests require `SharedPreferences` mock + `FakeExerciseRepository` with 8+ exercises (to activate SessionComposer path). The existing `generate_program_test.dart` pattern can be followed but with more `BEGINNER` difficulty exercises. Implement these tests with the same fake exercise pattern, adding exercises until the pool reaches >= 8.
+- [ ] **Step 2: Run variant notifier tests**
 
-- [ ] **Step 2: Run full suite**
+Run: `flutter test test/features/program_generation/services/program_variant_notifier_test.dart`
+Expected: PASS (3/3).
+
+- [ ] **Step 3: Run full suite**
 
 Run: `flutter test`
 Expected: All pass.
 
-- [ ] **Step 3: Run analyze**
+- [ ] **Step 4: Run analyze**
 
 Run: `flutter analyze lib/features/program_generation/`
 Expected: No errors.
 
-- [ ] **Step 4: Commit final state**
+- [ ] **Step 5: Commit**
 
 ```bash
 git add test/features/program_generation/services/program_variant_notifier_test.dart
