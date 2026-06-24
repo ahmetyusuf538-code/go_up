@@ -91,37 +91,32 @@ class ProgramBuilder {
 
         final maxCount = (maxExercises - 2).clamp(1, 99);
 
-        if (allFiltered.length >= 8) {
-          final tracker = await RecencyRepository.load();
-          final sessionExercises = SessionComposer.composeStub(
-            pool: allFiltered.map((e) => _ComposerEntry(
-              id: e.id,
-              movementPattern: e.movementPattern.name,
-              isCompound: e.isCompound,
-              priority: e.priority,
-              category: e.category.name,
-            )).toList(),
+        final tracker = await RecencyRepository.load();
+        final sessionExercises = SessionComposer.composeStub(
+          pool: allFiltered.map((e) => _ComposerEntry(
+            id: e.id,
+            movementPattern: e.movementPattern.name,
+            isCompound: e.isCompound,
+            priority: e.priority,
+            category: e.category.name,
+          )).toList(),
             tracker: tracker,
             seed: seed,
             maxExercises: maxCount,
-          );
+            experienceLevel: profile.experienceLevel.name,
+        );
 
-          for (final se in sessionExercises) {
-            final original = allFiltered.firstWhere((e) => e.id == se.id);
-            mainExercises.add(ProgramExercise(
-              id: 0,
-              dayId: 0,
-              exercise: original,
-              order: mainExercises.length,
-              sets: weekSets,
-              reps: weekReps,
-              restSeconds: goal.restSeconds,
-              phase: 'main',
-            ));
-          }
-        } else {
-          mainExercises.addAll(selector.selectForDay(
-            focus, maxCount, weekSets, weekReps, goal.restSeconds,
+        for (final se in sessionExercises) {
+          final original = allFiltered.firstWhere((e) => e.id == se.id);
+          mainExercises.add(ProgramExercise(
+            id: 0,
+            dayId: 0,
+            exercise: original,
+            order: mainExercises.length,
+            sets: weekSets,
+            reps: weekReps,
+            restSeconds: goal.restSeconds,
+            phase: 'main',
           ));
         }
 
