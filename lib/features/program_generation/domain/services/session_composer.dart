@@ -108,8 +108,37 @@ class SessionComposer {
     }
   }
 
+  static const _guaranteedCategories = {
+    'legs', 'chest', 'back', 'shoulders', 'arms', 'core', 'mobility', 'pelvicFloor',
+  };
+
   List<_ComposableExercise> _compose() {
     final result = <_ComposableExercise>[];
+
+    // Phase 1: Category quota — guarantee 1 from each eligible category
+    final byCategory = <String, List<_ComposableExercise>>{};
+    for (final e in _pool) {
+      final cat = e.category.toLowerCase();
+      if (_guaranteedCategories.contains(cat)) {
+        byCategory.putIfAbsent(cat, () => []).add(e);
+      }
+    }
+
+    for (final cat in _guaranteedCategories) {
+      final candidates = byCategory[cat];
+      if (candidates == null || candidates.isEmpty) continue;
+      if (result.length >= _maxExercises) break;
+
+      final picked = _bestInCandidates(candidates, result, false);
+      if (picked != null) {
+        result.add(picked);
+        _usedPatterns.add(picked.movementPattern);
+        _consecutivePattern[picked.movementPattern] =
+            (_consecutivePattern[picked.movementPattern] ?? 0) + 1;
+      }
+    }
+
+    // Phase 2: Free slots — existing pattern-based round-robin
     final byPattern = <String, List<_ComposableExercise>>{};
     for (final e in _pool) {
       byPattern.putIfAbsent(e.movementPattern, () => []).add(e);
