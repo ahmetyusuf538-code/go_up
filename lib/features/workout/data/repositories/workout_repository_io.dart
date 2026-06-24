@@ -1,5 +1,6 @@
 import '../../../../core/data/json_store.dart';
 import '../../../adaptation/data/repositories/adaptation_repository_io.dart';
+import '../../../program_generation/data/repositories/recency_repository.dart';
 import '../../domain/models/set_log.dart';
 import '../../domain/models/workout_session.dart';
 import '../../domain/repositories/workout_repository.dart';
@@ -78,11 +79,21 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     await JsonStore.put(_sessions, sessionId, updated);
 
     final adaptRepo = AdaptationRepositoryImpl();
+    final exerciseIds = <String>{};
     for (final log in sessionLogs) {
       final diff = log['difficulty'] as String?;
       if (diff != null) {
         await adaptRepo.recordFeedback(log['exerciseId'] as String, diff);
       }
+      if (log['completed'] == true) {
+        exerciseIds.add(log['exerciseId'] as String);
+      }
+    }
+
+    if (exerciseIds.isNotEmpty) {
+      final tracker = await RecencyRepository.load();
+      tracker.recordSession(exerciseIds.toList());
+      await RecencyRepository.save(tracker);
     }
   }
 

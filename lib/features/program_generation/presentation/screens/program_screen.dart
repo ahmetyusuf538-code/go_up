@@ -10,6 +10,7 @@ import '../../domain/services/coaching/coaching_recommendation.dart';
 import '../../domain/services/coaching/models/recommendation_type.dart';
 import '../../../../shared/widgets/app_scaffold_shell.dart';
 import '../viewmodels/program_notifier.dart';
+import 'program_variant_selection_screen.dart';
 
 class ProgramScreen extends ConsumerWidget {
   const ProgramScreen({super.key});
@@ -114,7 +115,7 @@ class ProgramScreen extends ConsumerWidget {
               child: ElevatedButton.icon(
                 onPressed: genState.isLoading
                     ? null
-                    : () => _generateProgram(ref),
+                    : () => _generateProgram(context, ref),
                 icon: genState.isLoading
                     ? const SizedBox(
                         width: 20,
@@ -295,7 +296,7 @@ class ProgramScreen extends ConsumerWidget {
                       FilledButton(
                         onPressed: genState.isLoading
                             ? null
-                            : () => _generateProgram(ref),
+                            : () => _generateProgram(context, ref),
                         style: FilledButton.styleFrom(
                           backgroundColor: const Color(0xFF1D9E75),
                         ),
@@ -446,7 +447,7 @@ class ProgramScreen extends ConsumerWidget {
     final programAsync = ref.read(activeProgramProvider);
     final program = programAsync.valueOrNull;
     if (program == null) {
-      _generateProgram(ref);
+      _generateProgram(context, ref);
       return;
     }
 
@@ -499,13 +500,17 @@ class ProgramScreen extends ConsumerWidget {
       ),
     );
     if (confirm == true) {
-      _generateProgram(ref);
+      _generateProgram(context, ref);
     }
   }
 
-  void _generateProgram(WidgetRef ref) {
-    ref.read(programNotifierProvider.notifier).generateProgram().then((_) {
-      ref.invalidate(activeProgramProvider);
+  void _generateProgram(BuildContext context, WidgetRef ref) {
+    ref.read(programVariantsProvider.notifier).generateVariants().then((_) {
+      if (context.mounted) {
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const ProgramVariantSelectionScreen()),
+        );
+      }
     });
   }
 }

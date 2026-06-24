@@ -13,10 +13,12 @@ import 'rules/duration_rules.dart';
 import 'rules/experience_rules.dart';
 import 'rules/goal_rules.dart';
 import 'rules/split_rules.dart';
+import 'session_composer.dart';
+import '../../data/repositories/recency_repository.dart';
 
 class ProgramBuilder {
-  Program build(UserProfile profile, List<Exercise> filteredExercises,
-      {Map<String, ExerciseAdaptation>? adaptations}) {
+  Future<Program> build(UserProfile profile, List<Exercise> filteredExercises,
+      {Map<String, ExerciseAdaptation>? adaptations, int seed = 0}) async {
     final selector = ExerciseSelector(filteredExercises,
         adaptations: adaptations);
     final warmupExercises = selector.warmupCandidates;
@@ -84,13 +86,40 @@ class ProgramBuilder {
           ));
         }
 
-        final mainExercises = selector.selectForDay(
-          focus,
-          (maxExercises - 2).clamp(1, 99),
-          weekSets,
-          weekReps,
-          goal.restSeconds,
+        final allFiltered = selector.availableForDay(focus);
+        final mainExercises = <ProgramExercise>[];
+
+        final maxCount = (maxExercises - 2).clamp(1, 99);
+
+        final tracker = await RecencyRepository.load();
+        final sessionExercises = SessionComposer.composeStub(
+          pool: allFiltered.map((e) => _ComposerEntry(
+            id: e.id,
+            movementPattern: e.movementPattern.name,
+            isCompound: e.isCompound,
+            priority: e.priority,
+            category: e.category.name,
+          )).toList(),
+            tracker: tracker,
+            seed: seed,
+            maxExercises: maxCount,
+            experienceLevel: profile.experienceLevel.name,
         );
+
+        for (final se in sessionExercises) {
+          final original = allFiltered.firstWhere((e) => e.id == se.id);
+          mainExercises.add(ProgramExercise(
+            id: 0,
+            dayId: 0,
+            exercise: original,
+            order: mainExercises.length,
+            sets: weekSets,
+            reps: weekReps,
+            restSeconds: goal.restSeconds,
+            phase: 'main',
+          ));
+        }
+
         for (final me in mainExercises) {
           exercises.add(me.copyWith(order: order++));
         }
@@ -165,4 +194,19 @@ class ProgramBuilder {
     };
     return '$name ($daysPerWeek gun)';
   }
+}
+
+class _ComposerEntry {
+  final String id;
+  final String movementPattern;
+  final bool isCompound;
+  final int priority;
+  final String category;
+  const _ComposerEntry({
+    required this.id,
+    required this.movementPattern,
+    required this.isCompound,
+    required this.priority,
+    required this.category,
+  });
 }
