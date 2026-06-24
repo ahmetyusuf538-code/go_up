@@ -179,7 +179,9 @@ git commit -m "feat(ux): add SessionClock with Stopwatch + 100ms tick stream"
 **Files:**
 - Create: `lib/features/workout/presentation/services/workout_audio_coordinator.dart`
 - Create: `test/features/workout/presentation/services/workout_audio_coordinator_test.dart`
-- Note: Actual `.wav` audio files must be manually added to `assets/audio/`. For tests, mock the `AudioPlayer`.
+- Note: Actual `.wav` audio files must be manually added to `assets/audio/`.
+
+**Design decision:** `AudioPlayer` instances are injected via constructor for testability. Tests use a `_FakeAudioPlayer` that records play calls instead of subclassing the coordinator (private methods can't be overridden in Dart).
 
 - [ ] **Step 1: Write failing audio coordinator test**
 
@@ -190,25 +192,29 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_up/features/workout/presentation/services/workout_audio_coordinator.dart';
 import 'package:go_up/features/workout/presentation/services/session_clock.dart';
-import 'package:go_up/features/workout/presentation/models/workout_phase.dart';
 
-class _MockAudioCoordinator extends WorkoutAudioCoordinator {
-  _MockAudioCoordinator(super.clock, super.notifier);
+class _FakeAudioPlayer {
+  final List<String> sources = [];
+  int stopCount = 0;
+  bool _isPaused = false;
 
-  final List<int> beeps = [];
-  final List<WorkoutPhase> phases = [];
+  Future<void> setSource(AssetSource source) async {}
+  Future<void> play(AssetSource source) async { sources.add(source.path); }
+  Future<void> stop() async { stopCount++; }
+  Future<void> resume() async {}
+  Future<void> pause() async { _isPaused = true; }
+  Future<void> seek(Duration position) async {}
+  Future<void> dispose() async {}
+}
 
-  @override
-  Future<void> _playBeep() async { beeps.add(notifier.remainingSeconds ?? 0); }
+class _FakeNotifier {
+  _FakeNotifier({required int remaining}) : _remaining = remaining;
+  int _remaining;
+  int? get remainingSeconds => _remaining;
+}
 
-  @override
-  Future<void> onPhaseChange(WorkoutPhase phase) async { phases.add(phase); }
-
-  @override
-  Future<void> init() async {}
-
-  @override
-  void dispose() {}
+class _TestableAudioCoordinator extends WorkoutAudioCoordinator {
+  _TestableAudioCoordinator(super.clock, super.notifier, super.tickPlayer, super.eventPlayer);
 }
 
 void main() {
@@ -216,38 +222,36 @@ void main() {
     test('triggers beeps for last 5 seconds, no duplicates', () {
       final clock = SessionClock();
       final notifier = _FakeNotifier(remaining: 5);
-      final coordinator = _MockAudioCoordinator(clock, notifier);
+      final tickPlayer = _FakeAudioPlayer();
+      final eventPlayer = _FakeAudioPlayer();
+      final coordinator = _TestableAudioCoordinator(clock, notifier, tickPlayer, eventPlayer);
 
       coordinator.startListening();
-      // Simulate 5 ticks — each second different
       for (var sec = 5; sec >= 1; sec--) {
         notifier._remaining = sec;
-        coordinator._onTick(clock.elapsed);
+        coordinator.onTick(clock.elapsed);
       }
-      // Simulate extra tick on same second (should be debounced)
-      coordinator._onTick(clock.elapsed);
+      // Extra tick on same second — debounced
+      coordinator.onTick(clock.elapsed);
 
-      expect(coordinator.beeps, [5, 4, 3, 2, 1]); // no duplicate
+      expect(tickPlayer.sources.length, 5);
+      expect(tickPlayer.stopCount, 5);
       coordinator.dispose();
     });
 
     test('does not beep above 5 seconds', () {
       final clock = SessionClock();
       final notifier = _FakeNotifier(remaining: 10);
-      final coordinator = _MockAudioCoordinator(clock, notifier);
+      final tickPlayer = _FakeAudioPlayer();
+      final eventPlayer = _FakeAudioPlayer();
+      final coordinator = _TestableAudioCoordinator(clock, notifier, tickPlayer, eventPlayer);
 
       coordinator.startListening();
-      coordinator._onTick(clock.elapsed);
-      expect(coordinator.beeps, isEmpty);
+      coordinator.onTick(clock.elapsed);
+      expect(tickPlayer.sources, isEmpty);
       coordinator.dispose();
     });
   });
-}
-
-class _FakeNotifier {
-  _FakeNotifier({required int remaining}) : _remaining = remaining;
-  int _remaining;
-  int? get remainingSeconds => _remaining;
 }
 ```
 
@@ -263,34 +267,38 @@ Expected: FAIL.
 
 import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 import '../models/workout_phase.dart';
-import '../viewmodels/workout_phase_notifier.dart';
 import 'session_clock.dart';
 
 class WorkoutAudioCoordinator {
-  final AudioPlayer _tickPlayer = AudioPlayer();
-  final AudioPlayer _eventPlayer = AudioPlayer();
+  final AudioPlayer tickPlayer;
+  final AudioPlayer eventPlayer;
   final SessionClock clock;
-  final WorkoutPhaseNotifier notifier;
+  final dynamic notifier; // WorkoutPhaseNotifier — typed as dynamic to avoid circular import
   StreamSubscription<Duration>? _sub;
   int _lastBeepSecond = -1;
 
-  WorkoutAudioCoordinator(this.clock, this.notifier);
+  WorkoutAudioCoordinator(this.clock, this.notifier,
+      [AudioPlayer? tickPlayer, AudioPlayer? eventPlayer])
+      : tickPlayer = tickPlayer ?? AudioPlayer(),
+        eventPlayer = eventPlayer ?? AudioPlayer();
 
   Future<void> init() async {
-    await _tickPlayer.setSource(AssetSource('audio/beep_1.wav'));
-    await _eventPlayer.setSource(AssetSource('audio/start.wav'));
-    await _tickPlayer.resume();
-    await _tickPlayer.pause();
-    await _tickPlayer.seek(Duration.zero);
+    await tickPlayer.setSource(AssetSource('audio/beep_1.wav'));
+    await eventPlayer.setSource(AssetSource('audio/start.wav'));
+    await tickPlayer.resume();
+    await tickPlayer.pause();
+    await tickPlayer.seek(Duration.zero);
   }
 
   void startListening() {
     _sub?.cancel();
-    _sub = clock.tick.listen((elapsed) => _onTick(elapsed));
+    _sub = clock.tick.listen((elapsed) => onTick(elapsed));
   }
 
-  void _onTick(Duration elapsed) {
+  @visibleForTesting
+  void onTick(Duration elapsed) {
     final remaining = notifier.remainingSeconds ?? 0;
     if (remaining <= 5 && remaining > 0 && remaining != _lastBeepSecond) {
       _lastBeepSecond = remaining;
@@ -299,26 +307,26 @@ class WorkoutAudioCoordinator {
   }
 
   Future<void> _playBeep() async {
-    await _tickPlayer.stop();
-    await _tickPlayer.play(AssetSource('audio/beep_1.wav'));
+    await tickPlayer.stop();
+    await tickPlayer.play(AssetSource('audio/beep_1.wav'));
   }
 
   Future<void> onPhaseChange(WorkoutPhase phase) async {
     switch (phase) {
       case WorkoutPhase.exercise:
-        await _eventPlayer.stop();
-        await _eventPlayer.play(AssetSource('audio/start.wav'));
+        await eventPlayer.stop();
+        await eventPlayer.play(AssetSource('audio/start.wav'));
       case WorkoutPhase.completed:
-        await _eventPlayer.stop();
-        await _eventPlayer.play(AssetSource('audio/finish.wav'));
+        await eventPlayer.stop();
+        await eventPlayer.play(AssetSource('audio/finish.wav'));
       default: break;
     }
   }
 
   void dispose() {
     _sub?.cancel();
-    _tickPlayer.dispose();
-    _eventPlayer.dispose();
+    tickPlayer.dispose();
+    eventPlayer.dispose();
   }
 }
 ```
@@ -356,12 +364,13 @@ import '../services/session_clock.dart';
 // In class fields:
 SessionClock? _clock;
 StreamSubscription<Duration>? _clockSub;
-DateTime? _phaseEndTime;
+Duration? _phaseEndElapsed;
 
-// Public getter:
+// Public getter — derived purely from clock.elapsed, zero DateTime.now() dependency:
 int? get remainingSeconds {
-  if (_phaseEndTime == null) return null;
-  return _phaseEndTime!.difference(DateTime.now()).inSeconds.clamp(0, 999);
+  if (_phaseEndElapsed == null || _clock == null) return null;
+  final remaining = _phaseEndElapsed! - _clock!.elapsed;
+  return remaining.inSeconds.clamp(0, 999);
 }
 
 // Listener management:
@@ -425,7 +434,7 @@ In `_startPreparation()` — replace `_timer = Timer.periodic(...)` with:
 void _startPreparation() {
   _state = _state.copyWith(phase: WorkoutPhase.preparation);
   notifyListeners();
-  _phaseEndTime = DateTime.now().add(const Duration(seconds: 5));
+  _phaseEndElapsed = (_clock?.elapsed ?? Duration.zero) + const Duration(seconds: 5);
   _startListeningToClock();
 }
 ```
@@ -434,7 +443,7 @@ In `_startExerciseTimer()` — replace `_timer = Timer.periodic(...)` with:
 
 ```dart
 void _startExerciseTimer() {
-  _phaseEndTime = DateTime.now().add(Duration(seconds: _state.exerciseCountdown));
+  _phaseEndElapsed = (_clock?.elapsed ?? Duration.zero) + Duration(seconds: _state.exerciseCountdown);
   _startListeningToClock();
 }
 ```
@@ -443,10 +452,12 @@ In `_startRest()` — replace `_timer = Timer.periodic(...)` with:
 
 ```dart
 void _startRest() {
-  _phaseEndTime = DateTime.now().add(Duration(seconds: _state.restCountdown));
+  _phaseEndElapsed = (_clock?.elapsed ?? Duration.zero) + Duration(seconds: _state.restCountdown);
   _startListeningToClock();
 }
 ```
+
+Key: `_phaseEndElapsed` is in clock.elapsed space. When `clock.pause()` is called, `elapsed` freezes, so `remainingSeconds` also freezes — no drift.
 
 - [ ] **Step 4: Replace timer cancel calls**
 
