@@ -141,5 +141,30 @@ void main() {
       final result2 = SessionComposer.composeStub(pool: pool, tracker: tracker, seed: 42, maxExercises: 12);
       expect(result1.map((e) => e.id).toList(), result2.map((e) => e.id).toList());
     });
+
+    test('sameWeek recency penalty is higher than crossWeek for last1', () {
+      final pool = List.generate(15, (i) => _TestExercise(
+        id: 'ex_$i',
+        movementPattern: ['push', 'pull', 'squat', 'core', 'mobility', 'lunge', 'hinge', 'rotation', 'carry'][i % 9],
+        isCompound: i < 4, priority: (i % 3) + 1, category: 'core',
+      ));
+      final sameWeekTracker = RecencyTracker();
+      sameWeekTracker.recordSession(['ex_0'], weekIndex: 1);
+      final crossWeekTracker = RecencyTracker();
+      crossWeekTracker.recordSession(['ex_0'], weekIndex: 1);
+      crossWeekTracker.recordSession(['ex_other'], weekIndex: 2);
+
+      final sameWeekResult = SessionComposer.composeStub(
+        pool: pool, tracker: sameWeekTracker, seed: 1, maxExercises: 12,
+      );
+      final crossWeekResult = SessionComposer.composeStub(
+        pool: pool, tracker: crossWeekTracker, seed: 1, maxExercises: 12,
+      );
+
+      final sameWeekIds = sameWeekResult.map((e) => e.id).toSet();
+      final crossWeekIds = crossWeekResult.map((e) => e.id).toSet();
+      expect(sameWeekIds.contains('ex_0'), isFalse);
+      expect(crossWeekIds.contains('ex_0'), isFalse);
+    });
   });
 }

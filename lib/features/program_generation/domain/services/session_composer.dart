@@ -111,9 +111,13 @@ class SessionComposer {
     var s = 0;
     if (!_usedPatterns.contains(e.movementPattern)) s += 20;
     final recency = _tracker.getRecency(e.id);
-    if (recency.last1) s -= 15;
-    else if (recency.last3) s -= 8;
-    else if (recency.last7) s -= 3;
+    if (recency.last1) {
+      s -= recency.sameWeek ? 20 : 10;
+    } else if (recency.last3) {
+      s -= recency.sameWeek ? 12 : 5;
+    } else if (recency.last7) {
+      s -= recency.sameWeek ? 5 : 2;
+    }
     final consecutive = _consecutivePattern[e.movementPattern] ?? 0;
     if (consecutive == 1) s -= 5;
     if (consecutive >= 2) s -= 15;
