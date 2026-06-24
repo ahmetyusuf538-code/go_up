@@ -18,7 +18,7 @@ import '../../data/repositories/recency_repository.dart';
 
 class ProgramBuilder {
   Future<Program> build(UserProfile profile, List<Exercise> filteredExercises,
-      {Map<String, ExerciseAdaptation>? adaptations}) async {
+      {Map<String, ExerciseAdaptation>? adaptations, int seed = 0}) async {
     final selector = ExerciseSelector(filteredExercises,
         adaptations: adaptations);
     final warmupExercises = selector.warmupCandidates;
@@ -102,7 +102,7 @@ class ProgramBuilder {
               category: e.category.name,
             )).toList(),
             tracker: tracker,
-            seed: DateTime.now().millisecondsSinceEpoch,
+            seed: seed,
             maxExercises: maxCount,
           );
 

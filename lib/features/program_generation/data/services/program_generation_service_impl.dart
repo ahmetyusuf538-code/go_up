@@ -14,7 +14,7 @@ class ProgramGenerationServiceImpl implements ProgramGenerationService {
 
   @override
   Future<Program> generate(
-      UserProfile profile, List<Exercise> allExercises) async {
+      UserProfile profile, List<Exercise> allExercises, {int? seed}) async {
     final filtered = ExerciseFilter.filter(allExercises, profile);
     if (filtered.isEmpty) {
       throw Exception(
@@ -26,7 +26,8 @@ class ProgramGenerationServiceImpl implements ProgramGenerationService {
 
     final builder = ProgramBuilder();
     final baseProgram =
-        await builder.build(profile, filtered, adaptations: adaptations);
+        await builder.build(profile, filtered,
+            adaptations: adaptations, seed: seed ?? 0);
 
     final memoryRepo = ProgramMemoryRepository();
     final memory = await memoryRepo.getMemory();
