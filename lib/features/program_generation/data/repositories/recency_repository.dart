@@ -17,15 +17,24 @@ class RecencyRepository {
         (k, v) => MapEntry(k, v as int),
       ) ?? {},
     );
+    final lastSeenWeek = Map<String, int>.from(
+      (data['lastSeenWeek'] as Map<String, dynamic>?)?.map(
+        (k, v) => MapEntry(k, v as int),
+      ) ?? {},
+    );
     final sessionIndex = data['sessionIndex'] as int? ?? 0;
-    tracker.restore(lastSeen, sessionIndex);
+    final weekIndex = data['weekIndex'] as int? ?? 0;
+    tracker.restore(lastSeen, sessionIndex,
+        weekIndex: weekIndex, lastSeenWeek: lastSeenWeek);
     return tracker;
   }
 
   static Future<void> save(RecencyTracker tracker) async {
     final data = jsonEncode({
       'lastSeen': tracker.lastSeenMap,
+      'lastSeenWeek': tracker.lastSeenWeekMap,
       'sessionIndex': tracker.sessionIndex,
+      'weekIndex': tracker.weekIndex,
     });
     await JsonStore.put(_collection, _key, {'data': data});
   }
