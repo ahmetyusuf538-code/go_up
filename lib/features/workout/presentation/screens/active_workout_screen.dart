@@ -12,7 +12,7 @@ import '../../data/repositories/workout_repository_impl.dart';
 import '../../domain/repositories/workout_repository.dart';
 import '../viewmodels/workout_notifier.dart';
 import '../widgets/exercise_timer.dart';
-import '../widgets/exercise_visual_widget.dart';
+import '../widgets/exercise_visualization.dart';
 import '../../../movement_engine/domain/exercise_mapper.dart';
 import '../../../movement_engine/presentation/narrative_text.dart';
 import '../models/workout_phase.dart';
@@ -477,9 +477,9 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
                 color: phaseColor,
               )),
         ),
-        ExerciseVisualWidget(
-          exerciseName: exercise.exercise.name,
+        ExerciseVisualization(
           exerciseId: exercise.exercise.id,
+          exerciseName: exercise.exercise.name,
           height: 220,
         ),
         Expanded(

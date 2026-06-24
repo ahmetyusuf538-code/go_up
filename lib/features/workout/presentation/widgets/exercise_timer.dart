@@ -64,7 +64,7 @@ class ExerciseTimer extends StatelessWidget {
             else
               Text(
                 '$minutes:$seconds',
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 36,
                   fontWeight: FontWeight.w800,
                   color: Colors.white,
