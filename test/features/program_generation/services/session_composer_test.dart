@@ -166,5 +166,82 @@ void main() {
       expect(sameWeekIds.contains('ex_0'), isFalse);
       expect(crossWeekIds.contains('ex_0'), isFalse);
     });
+
+    test('guarantees at least 1 exercise from each of 8 core categories', () {
+      final pool = <_TestExercise>[
+        _TestExercise(id: 'ex_l1', movementPattern: 'squat', isCompound: true, priority: 1, category: 'legs'),
+        _TestExercise(id: 'ex_l2', movementPattern: 'squat', category: 'legs'),
+        _TestExercise(id: 'ex_c1', movementPattern: 'push', isCompound: true, priority: 1, category: 'chest'),
+        _TestExercise(id: 'ex_b1', movementPattern: 'pull', isCompound: true, priority: 1, category: 'back'),
+        _TestExercise(id: 'ex_s1', movementPattern: 'push', isCompound: true, priority: 1, category: 'shoulders'),
+        _TestExercise(id: 'ex_a1', movementPattern: 'pull', isCompound: false, priority: 2, category: 'arms'),
+        _TestExercise(id: 'ex_co1', movementPattern: 'core', category: 'core'),
+        _TestExercise(id: 'ex_mo1', movementPattern: 'mobility', category: 'mobility'),
+        _TestExercise(id: 'ex_pf1', movementPattern: 'core', category: 'pelvicFloor'),
+        _TestExercise(id: 'ex_ca1', movementPattern: 'mobility', category: 'cardio'),
+        _TestExercise(id: 'ex_fb1', movementPattern: 'squat', category: 'fullBody'),
+        _TestExercise(id: 'ex_extra', movementPattern: 'push', isCompound: true, priority: 2, category: 'chest'),
+      ];
+
+      final result = SessionComposer.composeStub(
+        pool: pool, tracker: RecencyTracker(), seed: 42, maxExercises: 12,
+      );
+
+      final categoryCounts = <String, int>{};
+      for (final e in result) {
+        categoryCounts[e.category] = (categoryCounts[e.category] ?? 0) + 1;
+      }
+
+      for (final cat in ['legs', 'chest', 'back', 'shoulders', 'arms', 'core', 'mobility', 'pelvicFloor']) {
+        expect(categoryCounts[cat] ?? 0, greaterThanOrEqualTo(1),
+            reason: 'Category $cat must have >=1 exercise');
+      }
+    });
+
+    test('does not crash when a guaranteed category is empty in pool', () {
+      final pool = <_TestExercise>[
+        _TestExercise(id: 'ex_l1', movementPattern: 'squat', isCompound: true, priority: 1, category: 'legs'),
+        _TestExercise(id: 'ex_c1', movementPattern: 'push', isCompound: true, priority: 1, category: 'chest'),
+        _TestExercise(id: 'ex_extra', movementPattern: 'push', isCompound: true, priority: 2, category: 'chest'),
+      ];
+
+      final result = SessionComposer.composeStub(
+        pool: pool, tracker: RecencyTracker(), seed: 1, maxExercises: 12,
+      );
+
+      expect(result.length, greaterThanOrEqualTo(2));
+      final cats = result.map((e) => e.category).toSet();
+      expect(cats, contains('legs'));
+      expect(cats, contains('chest'));
+    });
+
+    test('recency decay changes guaranteed-category exercise across sessions', () {
+      final pool = <_TestExercise>[
+        _TestExercise(id: 'ex_l1', movementPattern: 'squat', isCompound: true, priority: 1, category: 'legs'),
+        _TestExercise(id: 'ex_l2', movementPattern: 'squat', category: 'legs'),
+        _TestExercise(id: 'ex_c1', movementPattern: 'push', isCompound: true, priority: 1, category: 'chest'),
+        _TestExercise(id: 'ex_b1', movementPattern: 'pull', isCompound: true, priority: 1, category: 'back'),
+        _TestExercise(id: 'ex_s1', movementPattern: 'push', isCompound: true, priority: 1, category: 'shoulders'),
+        _TestExercise(id: 'ex_a1', movementPattern: 'pull', isCompound: false, priority: 2, category: 'arms'),
+        _TestExercise(id: 'ex_co1', movementPattern: 'core', category: 'core'),
+        _TestExercise(id: 'ex_mo1', movementPattern: 'mobility', category: 'mobility'),
+        _TestExercise(id: 'ex_pf1', movementPattern: 'core', category: 'pelvicFloor'),
+      ];
+
+      final tracker1 = RecencyTracker();
+      final result1 = SessionComposer.composeStub(
+        pool: pool, tracker: tracker1, seed: 42, maxExercises: 12,
+      );
+      final leg1 = result1.firstWhere((e) => e.category == 'legs');
+
+      tracker1.recordSession([leg1.id]);
+      final result2 = SessionComposer.composeStub(
+        pool: pool, tracker: tracker1, seed: 42, maxExercises: 12,
+      );
+      final leg2 = result2.firstWhere((e) => e.category == 'legs');
+
+      expect(leg2.id, isNot(leg1.id),
+          reason: 'Leg exercise should change across sessions due to recency decay');
+    });
   });
 }
