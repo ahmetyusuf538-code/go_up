@@ -76,5 +76,28 @@ void main() {
       expect(tracker.getRecency('ex_b').last3, isTrue);
       expect(tracker.getRecency('ex_c').last3, isTrue);
     });
+
+    test('sameWeek is true when exercise seen in current week', () {
+      final tracker = RecencyTracker();
+      tracker.recordSession(['ex_a'], weekIndex: 1);
+      final r = tracker.getRecency('ex_a');
+      expect(r.sameWeek, isTrue);
+    });
+
+    test('sameWeek is false when exercise seen in different week', () {
+      final tracker = RecencyTracker();
+      tracker.recordSession(['ex_a'], weekIndex: 1);
+      tracker.recordSession(['ex_b'], weekIndex: 2);
+      final r = tracker.getRecency('ex_a');
+      expect(r.sameWeek, isFalse);
+    });
+
+    test('recordSession auto-increments weekIndex when not provided', () {
+      final tracker = RecencyTracker();
+      tracker.recordSession(['ex_a']);
+      tracker.recordSession(['ex_b']);
+      tracker.recordSession(['ex_c']);
+      expect(tracker.weekIndex, 3);
+    });
   });
 }
