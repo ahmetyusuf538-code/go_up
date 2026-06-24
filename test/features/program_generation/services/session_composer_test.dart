@@ -98,5 +98,48 @@ void main() {
       expect(ids.contains('ex_1'), isFalse);
       expect(ids.contains('ex_2'), isFalse);
     });
+
+    test('different seeds produce different outputs', () {
+      final pool = List.generate(30, (i) => _TestExercise(
+        id: 'ex_$i',
+        movementPattern: ['push', 'pull', 'squat', 'hinge', 'lunge', 'core', 'mobility', 'rotation', 'carry'][i % 9],
+        isCompound: i < 8, priority: (i % 3) + 1, category: 'legs',
+      ));
+      final result1 = SessionComposer.composeStub(pool: pool, tracker: RecencyTracker(), seed: 1, maxExercises: 12);
+      final result2 = SessionComposer.composeStub(pool: pool, tracker: RecencyTracker(), seed: 2, maxExercises: 12);
+      final ids1 = result1.map((e) => e.id).toList();
+      final ids2 = result2.map((e) => e.id).toList();
+      expect(ids1, isNot(equals(ids2)));
+    });
+
+    test('empty pool returns empty', () {
+      final result = SessionComposer.composeStub(
+        pool: <_TestExercise>[], tracker: RecencyTracker(), seed: 1, maxExercises: 12,
+      );
+      expect(result, isEmpty);
+    });
+
+    test('pool smaller than minAcceptable returns all', () {
+      final pool = List.generate(5, (i) => _TestExercise(
+        id: 'ex_$i', movementPattern: 'push', category: 'chest',
+      ));
+      final result = SessionComposer.composeStub(
+        pool: pool, tracker: RecencyTracker(), seed: 1, maxExercises: 12,
+      );
+      expect(result.length, 5);
+    });
+
+    test('deterministic snapshot — seed+pool+tracker = identical result', () {
+      final pool = List.generate(20, (i) => _TestExercise(
+        id: 'ex_$i',
+        movementPattern: ['push', 'pull', 'squat', 'core', 'mobility'][i % 5],
+        isCompound: i < 4, priority: (i % 3) + 1, category: 'legs',
+      ));
+      final tracker = RecencyTracker();
+      tracker.recordSession(['ex_0', 'ex_3', 'ex_7']);
+      final result1 = SessionComposer.composeStub(pool: pool, tracker: tracker, seed: 42, maxExercises: 12);
+      final result2 = SessionComposer.composeStub(pool: pool, tracker: tracker, seed: 42, maxExercises: 12);
+      expect(result1.map((e) => e.id).toList(), result2.map((e) => e.id).toList());
+    });
   });
 }
