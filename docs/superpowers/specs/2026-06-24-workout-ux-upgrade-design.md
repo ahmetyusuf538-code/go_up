@@ -24,7 +24,7 @@ WorkoutScreen
 │   └── debounce (no double-beep on same second)
 ├── WorkoutCardRenderer (UI layer)
 │   ├── AnimatedSwitcher (200ms, easeOut/easeIn)
-│   ├── ValueKey('${phase}_${exerciseId}')
+│   ├──   ValueKey('${phase}_${exerciseId ?? 'none'}')
 │   └── 3 card types (rep, hold, transition)
 └── StreamBuilder<Duration>(clock.tick)
     └── ONLY wraps TimerText + ProgressIndicator
@@ -78,6 +78,31 @@ class SessionClock {
 | **2: Timing replace** | `_startPreparation`, `_startExerciseTimer`, `_startRest` — replace internal `Timer.periodic` countdown with `clock.tick.listen()`. Derive remaining from `phaseEndTime - clock.elapsed` where `phaseEndTime = clock.elapsed + Duration(seconds: countdownTotal)`. `notifyListeners()` still called on every tick. Public API unchanged. | Low (12 existing notifier tests guard) |
 | **3: Cleanup** | Remove old `Timer _timer` field from notifier. Only the `SessionClock` `_ticker` remains. | Low |
 | **4: UI animation + audio** | `AnimatedSwitcher` in screen, `StreamBuilder` wrapping countdown widgets, `WorkoutAudioCoordinator` wired. | Medium (UI change) |
+
+**Stream listener lifecycle (Fix #4 — critical):**
+
+```dart
+class WorkoutPhaseNotifier {
+  StreamSubscription<Duration>? _clockSub;
+
+  void _startListeningToClock() {
+    _clockSub?.cancel();  // prevent duplicate listener
+    _clockSub = clock.tick.listen((elapsed) {
+      final remaining = remainingSeconds;
+      if (remaining <= 0) { _clockSub?.cancel(); _onPhaseExpired(); }
+      notifyListeners();
+    });
+  }
+
+  void _stopListeningToClock() {
+    _clockSub?.cancel();
+    _clockSub = null;
+  }
+}
+```
+
+- Listener starts ONCE per phase. Canceled on phase change or pause. Re-bound on restart.
+- `_clockSub?.cancel()` before rebinding — no duplicate listener leak.
 
 **Remaining-time derivation (Fix #3):**
 
@@ -163,6 +188,29 @@ class WorkoutAudioCoordinator {
 - `_lastBeepSecond` debounce — no double-beep on same second
 - `play()` with `AssetSource` — not `seek()`/`resume()` (Android race condition fix)
 - Silent warm-up play/pause — primes audio pipeline on some devices
+
+**Dependency direction (critical):**
+
+```
+SessionClock ──→ WorkoutPhaseNotifier (reads elapsed, derives remaining)
+WorkoutPhaseNotifier ──→ WorkoutAudioCoordinator (emits events)
+WorkoutAudioCoordinator ──→ SessionClock.tick (reads elapsed, read-only)
+```
+
+Audio is read-only on clock state. Notifier is the emitter. No circular dependency.
+
+**`remainingSeconds` purity rule:**
+
+`remainingSeconds` MUST be a pure derived getter, never stored as internal state:
+
+```dart
+int get remainingSeconds {
+  if (_phaseEndTime == null) return 0;
+  return _phaseEndTime!.difference(DateTime.now()).inSeconds.clamp(0, 999);
+}
+```
+
+Storing `remainingSeconds` as a field reintroduces clock drift — the entire point of SessionClock.
 
 ---
 
