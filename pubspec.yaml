@@ -38,3 +38,4 @@ flutter:
   assets:
     - assets/exercises.json
     - assets/program_rules.json
+    - assets/audio/
