@@ -1,0 +1,138 @@
+import 'dart:math';
+import 'recency_tracker.dart';
+
+class SessionComposer {
+  static const minAcceptable = 8;
+
+  final List<_ComposableExercise> _pool;
+  final RecencyTracker _tracker;
+  final int _seed;
+  final int _maxExercises;
+  final Random _random;
+  final _usedPatterns = <String>{};
+  final _consecutivePattern = <String, int>{};
+  final _patternPicks = <String, int>{};
+
+  SessionComposer._({
+    required List<_ComposableExercise> pool,
+    required RecencyTracker tracker,
+    required int seed,
+    required int maxExercises,
+  })  : _pool = pool,
+        _tracker = tracker,
+        _seed = seed,
+        _maxExercises = maxExercises,
+        _random = Random(seed);
+
+  static List<_ComposableExercise> composeStub({
+    required List<dynamic> pool,
+    required RecencyTracker tracker,
+    required int seed,
+    int maxExercises = 12,
+  }) {
+    final cast = pool.map((e) => _ComposableExercise(
+      id: (e as dynamic).id as String,
+      movementPattern: (e).movementPattern as String,
+      isCompound: (e).isCompound as bool,
+      priority: (e).priority as int,
+      category: (e).category as String,
+    )).toList();
+
+    final composer = SessionComposer._(
+      pool: cast, tracker: tracker, seed: seed, maxExercises: maxExercises,
+    );
+    return composer._compose();
+  }
+
+  _ComposableExercise? _bestInCandidates(
+    List<_ComposableExercise> candidates, List<_ComposableExercise> result, bool strict,
+  ) {
+    _ComposableExercise? best;
+    var bestScore = -99999;
+    for (final c in candidates) {
+      if (result.any((r) => r.id == c.id)) continue;
+      if (strict && _tracker.getRecency(c.id).last1) continue;
+      final s = _score(c);
+      if (s > bestScore) { bestScore = s; best = c; }
+    }
+    return best;
+  }
+
+  void _pickLoop(List<_ComposableExercise> result, Map<String, List<_ComposableExercise>> byPattern, bool strict) {
+    final patterns = byPattern.keys.toList()..shuffle(_random);
+    var patternIndex = 0;
+    _patternPicks.clear();
+    var pickedThisRound = false;
+
+    while (result.length < _maxExercises && result.length < _pool.length) {
+      if (patternIndex >= patterns.length) {
+        if (!pickedThisRound) break;
+        patterns.shuffle(_random);
+        patternIndex = 0;
+        _patternPicks.clear();
+        pickedThisRound = false;
+      }
+      final pattern = patterns[patternIndex];
+      final candidates = byPattern[pattern]!;
+      if ((_patternPicks[pattern] ?? 0) >= 2) { patternIndex++; continue; }
+
+      final picked = _bestInCandidates(candidates, result, strict);
+      if (picked == null) { patternIndex++; continue; }
+
+      result.add(picked);
+      _usedPatterns.add(pattern);
+      _patternPicks[pattern] = (_patternPicks[pattern] ?? 0) + 1;
+      _consecutivePattern[pattern] = (_consecutivePattern[pattern] ?? 0) + 1;
+      for (final p in _consecutivePattern.keys.where((k) => k != pattern)) {
+        _consecutivePattern[p] = 0;
+      }
+      pickedThisRound = true;
+      patternIndex++;
+    }
+  }
+
+  List<_ComposableExercise> _compose() {
+    final result = <_ComposableExercise>[];
+    final byPattern = <String, List<_ComposableExercise>>{};
+    for (final e in _pool) {
+      byPattern.putIfAbsent(e.movementPattern, () => []).add(e);
+    }
+
+    _pickLoop(result, byPattern, true);
+
+    if (result.length < minAcceptable) {
+      _pickLoop(result, byPattern, false);
+    }
+
+    return result;
+  }
+
+  int _score(_ComposableExercise e) {
+    var s = 0;
+    if (!_usedPatterns.contains(e.movementPattern)) s += 20;
+    final recency = _tracker.getRecency(e.id);
+    if (recency.last1) s -= 15;
+    else if (recency.last3) s -= 8;
+    else if (recency.last7) s -= 3;
+    final consecutive = _consecutivePattern[e.movementPattern] ?? 0;
+    if (consecutive == 1) s -= 5;
+    if (consecutive >= 2) s -= 15;
+    if (e.isCompound) s += 3;
+    final input = '$_seed:${e.id}';
+    final hash = input.codeUnits.fold(0, (h, c) => ((h * 31) + c) & 0x3FFFFFFF);
+    s += hash % 5 - 2;
+    return s;
+  }
+}
+
+class _ComposableExercise {
+  final String id;
+  final String movementPattern;
+  final bool isCompound;
+  final int priority;
+  final String category;
+  const _ComposableExercise({
+    required this.id, required this.movementPattern,
+    required this.isCompound, required this.priority, required this.category,
+  });
+}
