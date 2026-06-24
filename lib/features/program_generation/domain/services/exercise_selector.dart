@@ -67,6 +67,23 @@ class ExerciseSelector {
       .take(ProgramConfig.cooldownCount)
       .toList();
 
+  List<Exercise> availableForDay(String focus) {
+    final muscleKeys = SplitRules.getMuscleGroupKeys(focus);
+    final targetMuscles = <MuscleGroup>{};
+    for (final key in muscleKeys) {
+      try {
+        targetMuscles.add(MuscleGroup.values.byName(_toCamel(key)));
+      } catch (_) {}
+    }
+    if (targetMuscles.isEmpty) return [];
+
+    return _available
+        .where((e) =>
+            e.category != ExerciseCategory.mobility &&
+            e.primaryMuscles.any((m) => targetMuscles.contains(m)))
+        .toList();
+  }
+
   List<ProgramExercise> selectForDay(String focus, int maxCount, int sets,
       String reps, int restSeconds) {
     final muscleKeys = SplitRules.getMuscleGroupKeys(focus);
