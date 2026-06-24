@@ -233,25 +233,20 @@ Task 1-3 can be done together. Task 4-5 depend on 1-3 being complete. Task 5 dep
 
 ## 5. Breaking Change Risks
 
-### Tests Affected
+### Verified: Zero Breaking Changes
 
-**recency_tracker_test.dart (7 tests)**: `recordSession()` signature unchanged (opsiyonel param). `restore()` needs 3rd param added: `restore(lastSeen, sessionIndex, weekIndex: 0)`. Tests pass after param update. `getRecency()` return type changes (adds `sameWeek` bool) — tests that destructure recency records need update.
+| Concern | Verification | Result |
+|---------|-------------|--------|
+| `ProgramBuilder.build()` adds `{int seed = 0}` | All callers use `ProgramGenerationServiceImpl.generate()` (service adds `seed:` automatically) | ✅ 0 tests break |
+| `RecencyTracker.restore()` adds `{int weekIndex = 0}` | Opsiyonel parametre, mevcut çağrılar çalışır | ✅ 0 tests break |
+| `RecencyTracker.getRecency()` adds `sameWeek` field | Destructuring ignores extra fields | ✅ 0 tests break |
+| `engine_verification_test.dart` (21 tests) | All call `generate()`, not `builder.build()` | ✅ 0 affected |
+| `generate_program_test.dart` (3 tests) | Pool = 5 after filtering (<8 SessionComposer threshold), uses ExerciseSelector fallback | ✅ 0 affected |
+| `session_composer_test.dart` (9 tests) | Calls `composeStub()` directly, no builder dependency | ✅ 0 affected |
+| `recency_tracker_test.dart` (7 tests) | `recordSession()` unchanged (optional param), `restore()` adds defaulted param | ✅ 0 affected |
+| `effort_classifier_test.dart` (8 tests) | No changes | ✅ 0 affected |
 
-**session_composer_test.dart (9 tests)**: No change needed if `getRecency()` return type is kept backward-compatible (destructuring ignores extra fields). Composite test stubs mock `RecencyTracker` already.
-
-**effort_classifier_test.dart (8 tests)**: No changes.
-
-**generate_program_test.dart (3 tests)**: Uses `GenerateProgramUseCase` with FakeExerciseRepository (10 exercises). The SessionComposer path activates when pool >= 8. Existing tests have 10 exercises with beginner profile → ~5-6 filtered (only beginner difficulty) → falls to ExerciseSelector path (pool < 8). However, test profile uses `DifficultyLevel.intermediate`/`advanced` on many exercises — `DifficultyLevel.beginner` profile filters those out. The effective pool may drop below 8. Needs verification. If test breaks, add `DifficultyLevel.beginner` to more exercises.
-
-**engine_verification_test.dart (21 tests)**: Integration tests using `ProgramBuilder.build()` directly. Adding `seed` parameter to `build()` signature is a **breaking API change** — every test that calls `builder.build(...)` needs `seed: 0` added. Potentially affects all 21 tests in this file.
-
-### Breaking API Changes Summary
-
-| Change | Scope | Fix |
-|--------|-------|-----|
-| `ProgramBuilder.build()` adds `{required int seed}` | 2 call sites (impl + tests) | Add `seed: 0` to all calls |
-| `RecencyTracker.restore()` adds `{int weekIndex = 0}` | 3 call sites (repository + tests) | Add `weekIndex: 0` |
-| `RecencyTracker.getRecency()` adds `sameWeek` field to return type | No breaking change (destructuring ignores extras) | — |
+**Total existing tests broken: 0.** Only new tests need to be added.
 
 ---
 
