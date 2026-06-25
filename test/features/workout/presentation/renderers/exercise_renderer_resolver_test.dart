@@ -1,4 +1,5 @@
 import 'dart:io' as io;
+import 'dart:typed_data';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_up/features/workout/presentation/renderers/exercise_renderer_resolver.dart';
@@ -12,9 +13,10 @@ class _TestAssetBundle extends CachingAssetBundle {
   @override
   Future<ByteData> load(String key) async {
     if (_assets.containsKey(key)) {
-      return _assets[key]!.buffer.asByteData();
+      final bytes = Uint8List.fromList(_assets[key]!);
+      return bytes.buffer.asByteData();
     }
-    throw FlutterError('Unable to load asset: $key');
+    throw Exception('Unable to load asset: $key');
   }
 }
 
