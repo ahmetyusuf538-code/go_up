@@ -6,6 +6,7 @@ import '../../../onboarding/data/repositories/user_profile_repository_impl.dart'
 import '../../../workout/data/repositories/workout_repository_impl.dart';
 import '../../data/repositories/program_repository_impl.dart';
 import '../../data/repositories/program_memory_repository_io.dart';
+import '../../data/repositories/recency_repository.dart';
 import '../../data/services/program_generation_service_impl.dart';
 import '../../domain/models/program.dart';
 import '../../domain/repositories/program_repository.dart';
@@ -55,6 +56,71 @@ final programNotifierProvider =
     ),
   );
 });
+
+final programVariantsProvider =
+    StateNotifierProvider<ProgramVariantNotifier, AsyncValue<List<Program>?>>((ref) {
+  return ProgramVariantNotifier(
+    generationService: ProgramGenerationServiceImpl(),
+    exerciseRepository: ExerciseRepositoryImpl(),
+    programRepository: ProgramRepositoryImpl(
+      exerciseRepository: ExerciseRepositoryImpl(),
+    ),
+  );
+});
+
+class ProgramVariantNotifier extends StateNotifier<AsyncValue<List<Program>?>> {
+  final ProgramGenerationService _generationService;
+  final ExerciseRepository _exerciseRepository;
+  final ProgramRepository _programRepository;
+
+  ProgramVariantNotifier({
+    required ProgramGenerationService generationService,
+    required ExerciseRepository exerciseRepository,
+    required ProgramRepository programRepository,
+  })  : _generationService = generationService,
+        _exerciseRepository = exerciseRepository,
+        _programRepository = programRepository,
+        super(const AsyncValue.data(null));
+
+  Future<void> generateVariants() async {
+    state = const AsyncValue.loading();
+    try {
+      final profileRepo = UserProfileRepositoryImpl();
+      final profile = await profileRepo.getUserProfile();
+      if (profile == null) throw Exception('Profil bulunamadi');
+
+      final allExercises = await _exerciseRepository.getAllExercises();
+      final variants = <Program>[];
+      for (var seed = 0; seed < 3; seed++) {
+        final p = await _generationService.generate(profile, allExercises, seed: seed);
+        variants.add(p);
+      }
+      state = AsyncValue.data(variants);
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+    }
+  }
+
+  Future<void> selectVariant(int index) async {
+    final variants = state.value;
+    if (variants == null || index >= variants.length) return;
+    final selected = variants[index];
+
+    await _programRepository.saveProgram(selected);
+
+    final tracker = await RecencyRepository.load();
+    final exerciseIds = <String>[];
+    for (final day in selected.days.where((d) => !d.isRestDay)) {
+      for (final pe in day.exercises.where((e) => e.phase == 'main')) {
+        exerciseIds.add(pe.exercise.id);
+      }
+    }
+    tracker.recordSession(exerciseIds);
+    await RecencyRepository.save(tracker);
+
+    state = const AsyncValue.data(null);
+  }
+}
 
 class ProgramNotifier extends StateNotifier<AsyncValue<void>> {
   final ProgramGenerationService _generationService;

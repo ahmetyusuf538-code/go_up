@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_up/features/workout/domain/models/workout_session.dart';
 import 'package:go_up/features/workout/presentation/models/workout_phase.dart';
+import 'package:go_up/features/workout/presentation/services/session_clock.dart';
 import 'package:go_up/features/workout/presentation/viewmodels/workout_phase_notifier.dart';
 
 void main() {
@@ -50,6 +51,10 @@ void main() {
         onTimedExerciseCompleted: () => completed = true,
       );
 
+      final clock = SessionClock();
+      notifier.attachClock(clock);
+      clock.start();
+
       notifier.skipPreparation();
       expect(notifier.state.phase, WorkoutPhase.exercise);
 
@@ -74,6 +79,10 @@ void main() {
         exercises: exercises,
         onTimedExerciseCompleted: () => completed = true,
       );
+
+      final clock = SessionClock();
+      notifier.attachClock(clock);
+      clock.start();
 
       notifier.skipPreparation();
       await Future<void>.delayed(const Duration(seconds: 1));
@@ -136,6 +145,10 @@ void main() {
         exercises: exercises,
         onTimedExerciseCompleted: () => completed = true,
       );
+
+      final clock = SessionClock();
+      notifier.attachClock(clock);
+      clock.start();
 
       notifier.skipPreparation();
       notifier.dispose();

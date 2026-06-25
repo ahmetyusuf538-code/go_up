@@ -20,6 +20,8 @@ import '../viewmodels/workout_phase_notifier.dart';
 import '../widgets/phases/preparation_phase.dart';
 import '../widgets/phases/rest_phase.dart';
 import '../widgets/phases/completed_phase.dart';
+import '../services/session_clock.dart';
+import '../services/workout_audio_coordinator.dart';
 
 @visibleForTesting
 WorkoutExerciseData programExerciseToWorkoutData(ProgramExercise pe) {
@@ -55,6 +57,8 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
   bool _timedExerciseCompleted = false;
   final List<String> _difficulties = [];
   WorkoutRepository? _repository;
+  final SessionClock _sessionClock = SessionClock();
+  WorkoutAudioCoordinator? _audioCoordinator;
 
   int get _currentExerciseIndex => _phaseNotifier!.state.currentExerciseIndex;
 
@@ -124,6 +128,13 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
           restSecondsOverride: restOverride,
         );
       }
+      notifier.attachClock(_sessionClock);
+      _sessionClock.start();
+
+      _audioCoordinator = WorkoutAudioCoordinator(_sessionClock, notifier);
+      await _audioCoordinator!.init();
+      _audioCoordinator!.startListening();
+
       _phaseListener = () {
         setState(() {});
         _saveSnapshot();
@@ -188,6 +199,8 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
       notifier.removeListener(listener);
       notifier.dispose();
     }
+    _audioCoordinator?.dispose();
+    _sessionClock.dispose();
     super.dispose();
   }
 
@@ -348,7 +361,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
         }
       },
       child: Scaffold(
-        backgroundColor: colorScheme.surface,
+        backgroundColor: const Color(0xFF121212),
         body: SafeArea(
           child: Column(
             children: [
@@ -406,40 +419,69 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
     if (exercise == null) return _buildFinishContent(theme, colorScheme);
 
     final phaseState = _phaseNotifier!.state;
+    final card = _resolvePhaseCard(phaseState, theme, colorScheme);
+
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 200),
+      switchInCurve: Curves.easeOut,
+      switchOutCurve: Curves.easeIn,
+      child: card,
+    );
+  }
+
+  Widget _resolvePhaseCard(WorkoutState phaseState, ThemeData theme, ColorScheme colorScheme) {
+    final key = ValueKey('${phaseState.phase.name}_${phaseState.currentExerciseId}');
+
     switch (phaseState.phase) {
       case WorkoutPhase.preparation:
-        return PreparationPhase(
-          countdown: phaseState.preparationCountdown,
-          exerciseName: phaseState.currentExerciseName,
-          currentIndex: phaseState.currentExerciseIndex,
-          totalExercises: phaseState.totalExercises,
-          onSkip: () => _phaseNotifier!.skipPreparation(),
+        return KeyedSubtree(
+          key: key,
+          child: PreparationPhase(
+            countdown: phaseState.preparationCountdown,
+            exerciseName: phaseState.currentExerciseName,
+            currentIndex: phaseState.currentExerciseIndex,
+            totalExercises: phaseState.totalExercises,
+            onSkip: () => _phaseNotifier!.skipPreparation(),
+          ),
         );
       case WorkoutPhase.rest:
-        return RestPhase(
-          countdown: phaseState.restCountdown,
-          currentSet: phaseState.setState.currentSet,
-          totalSets: phaseState.setState.totalSets,
-          onSkip: () => _phaseNotifier!.skipRest(),
+        return KeyedSubtree(
+          key: key,
+          child: RestPhase(
+            countdown: phaseState.restCountdown,
+            currentSet: phaseState.setState.currentSet,
+            totalSets: phaseState.setState.totalSets,
+            onSkip: () => _phaseNotifier!.skipRest(),
+          ),
         );
       case WorkoutPhase.completed:
-        return CompletedPhase(
-          completedExerciseName: phaseState.currentExerciseName,
-          nextExerciseName: phaseState.nextExerciseName,
-          nextExerciseId: phaseState.nextExerciseId,
-          currentIndex: phaseState.currentExerciseIndex,
-          totalExercises: phaseState.totalExercises,
-          onNext: () {
-            setState(() => _timedExerciseCompleted = false);
-            _phaseNotifier!.goToNextExercise();
-            ref.read(workoutNotifierProvider.notifier).saveWorkoutProgress(
-                widget.sessionId, _phaseNotifier!.state.currentExerciseIndex);
-          },
+        return KeyedSubtree(
+          key: key,
+          child: CompletedPhase(
+            completedExerciseName: phaseState.currentExerciseName,
+            nextExerciseName: phaseState.nextExerciseName,
+            nextExerciseId: phaseState.nextExerciseId,
+            currentIndex: phaseState.currentExerciseIndex,
+            totalExercises: phaseState.totalExercises,
+            onNext: () {
+              setState(() => _timedExerciseCompleted = false);
+              _phaseNotifier!.goToNextExercise();
+              _audioCoordinator?.onPhaseChange(WorkoutPhase.preparation);
+              ref.read(workoutNotifierProvider.notifier).saveWorkoutProgress(
+                  widget.sessionId, _phaseNotifier!.state.currentExerciseIndex);
+            },
+          ),
         );
       case WorkoutPhase.finished:
-        return _buildFinishContent(theme, colorScheme);
+        return KeyedSubtree(
+          key: key,
+          child: _buildFinishContent(theme, colorScheme),
+        );
       case WorkoutPhase.exercise:
-        return _buildExistingExerciseContent(theme, colorScheme);
+        return KeyedSubtree(
+          key: key,
+          child: _buildExistingExerciseContent(theme, colorScheme),
+        );
     }
   }
 

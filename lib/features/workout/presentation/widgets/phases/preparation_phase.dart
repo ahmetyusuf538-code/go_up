@@ -18,49 +18,55 @@ class PreparationPhase extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            width: 120,
-            height: 120,
+            width: 140,
+            height: 140,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withAlpha(80), width: 3),
-              color: Colors.white.withAlpha(13),
+              color: colorScheme.primaryContainer,
             ),
-            child: Center(
-              child: Text(
-                '$countdown',
-                style: const TextStyle(
-                  fontSize: 56,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white,
-                ),
+            alignment: Alignment.center,
+            child: Text(
+              '$countdown',
+              style: TextStyle(
+                fontSize: 52,
+                fontWeight: FontWeight.w800,
+                color: colorScheme.onPrimaryContainer,
               ),
             ),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 24),
           Text(
             exerciseName,
-            style: const TextStyle(
-              fontSize: 24,
+            style: TextStyle(
+              fontSize: 22,
               fontWeight: FontWeight.w600,
-              color: Colors.white,
+              color: colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             'Hazirlan...',
-            style: TextStyle(fontSize: 16, color: Colors.white.withAlpha(130)),
+            style: TextStyle(
+              fontSize: 16,
+              color: colorScheme.onSurface.withAlpha(150),
+            ),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 24),
           TextButton(
             onPressed: onSkip,
             child: Text(
               'Atla',
-              style: TextStyle(color: Colors.white.withAlpha(100)),
+              style: TextStyle(
+                color: colorScheme.primary,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
