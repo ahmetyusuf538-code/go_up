@@ -6,6 +6,7 @@ import '../renderers/exercise_renderer.dart';
 import '../renderers/exercise_renderer_resolver.dart';
 import '../renderers/skeleton_renderer.dart';
 import '../renderers/webp_renderer.dart';
+import '../renderers/png_renderer.dart';
 
 class ExerciseVisualization extends StatefulWidget {
   final String exerciseId;
@@ -83,6 +84,12 @@ class _ExerciseVisualizationState extends State<ExerciseVisualization> {
         );
       case RendererType.skeleton:
         return _buildSkeletonRenderer();
+      case RendererType.png:
+        return PngRenderer(
+          assetPath: config.assetPath ?? '',
+          exerciseId: config.exerciseId ?? widget.exerciseId,
+          exerciseName: config.exerciseName ?? widget.exerciseName,
+        );
     }
   }
 

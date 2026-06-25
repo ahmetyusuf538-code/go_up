@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum RendererType { webp, skeleton }
+enum RendererType { webp, skeleton, png }
 
 class ExerciseVisualizationConfig {
   final RendererType type;
