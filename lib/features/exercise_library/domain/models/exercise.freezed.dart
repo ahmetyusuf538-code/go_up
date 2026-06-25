@@ -326,7 +326,7 @@ class __$$ExerciseImplCopyWithImpl<$Res>
 
 /// @nodoc
 
-class _$ExerciseImpl implements _Exercise {
+class _$ExerciseImpl extends _Exercise {
   const _$ExerciseImpl(
       {required this.id,
       required this.name,
@@ -350,7 +350,8 @@ class _$ExerciseImpl implements _Exercise {
         _primaryMuscles = primaryMuscles,
         _secondaryMuscles = secondaryMuscles,
         _contraindications = contraindications,
-        _replacementExercises = replacementExercises;
+        _replacementExercises = replacementExercises,
+        super._();
 
   @override
   final String id;
@@ -498,7 +499,7 @@ class _$ExerciseImpl implements _Exercise {
       __$$ExerciseImplCopyWithImpl<_$ExerciseImpl>(this, _$identity);
 }
 
-abstract class _Exercise implements Exercise {
+abstract class _Exercise extends Exercise {
   const factory _Exercise(
       {required final String id,
       required final String name,
@@ -518,6 +519,7 @@ abstract class _Exercise implements Exercise {
       final double caloriePerMinute,
       final ExerciseType exerciseType,
       final int? durationSeconds}) = _$ExerciseImpl;
+  const _Exercise._() : super._();
 
   @override
   String get id;

@@ -25,6 +25,10 @@ class Exercise with _$Exercise {
     @Default(ExerciseType.reps) ExerciseType exerciseType,
     int? durationSeconds,
   }) = _Exercise;
+
+  const Exercise._();
+
+  String get localAssetPath => 'assets/exercises/images/$id.png';
 }
 
 @freezed
