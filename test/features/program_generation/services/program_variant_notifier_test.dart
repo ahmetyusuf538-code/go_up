@@ -100,19 +100,21 @@ class FakeExerciseRepository implements ExerciseRepository {
   static List<Exercise> _makeExercises() {
     final exercises = <Exercise>[];
     var id = 1;
-    for (final pattern in [MovementPattern.push, MovementPattern.pull,
-                           MovementPattern.squat, MovementPattern.core]) {
-      for (var i = 0; i < 3; i++) {
-        final isBeginner = i < 2;
+    for (final category in ExerciseCategory.values) {
+      for (final pattern in [MovementPattern.push, MovementPattern.pull,
+                             MovementPattern.squat, MovementPattern.hinge,
+                             MovementPattern.lunge, MovementPattern.core]) {
+        if (id > 50) break;
+        final isBeginner = id % 4 != 0;
         exercises.add(Exercise(
           id: 'ex_var_${id++}',
-          name: 'Test $pattern $i',
+          name: 'Test $category $pattern',
           description: '',
           instructions: [],
-          category: ExerciseCategory.legs,
+          category: category,
           movementPattern: pattern,
-          isCompound: i == 0,
-          priority: i == 0 ? 1 : 2,
+          isCompound: id % 3 == 0,
+          priority: (id % 3) + 1,
           primaryMuscles: [MuscleGroup.quadriceps, MuscleGroup.glutes],
           secondaryMuscles: [],
           equipment: EquipmentType.bodyweight,

@@ -27,7 +27,7 @@ class ProgramGenerationServiceImpl implements ProgramGenerationService {
     final builder = ProgramBuilder();
     final baseProgram =
         await builder.build(profile, filtered,
-            adaptations: adaptations, seed: seed ?? 0);
+            adaptations: adaptations, seed: seed ?? DateTime.now().millisecondsSinceEpoch);
 
     final memoryRepo = ProgramMemoryRepository();
     final memory = await memoryRepo.getMemory();

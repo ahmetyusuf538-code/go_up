@@ -101,7 +101,7 @@ class ProgramBuilder {
             category: e.category.name,
           )).toList(),
             tracker: tracker,
-            seed: seed,
+            seed: seed + dayNumber * 100,
             maxExercises: maxCount,
             experienceLevel: profile.experienceLevel.name,
         );
